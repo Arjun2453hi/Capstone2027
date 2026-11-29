@@ -1,0 +1,156 @@
+{
+  "topic_id": 3,
+  "assigned_slide_ids": [
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "discovered_slide_ids": [
+    27,
+    32,
+    33,
+    42
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.92,
+  "report_text": "Judged by question group (grouped.py): 43 matched questions.\n\nGap t03-g1 (shallow_coverage, confidence 0.96, after slide 28): Thin provisioning: risks, monitoring, and operational details. Slide 28 mentions thin provisioning and its high‑level benefits but does not explain monitoring, alerts, performance impact, reclamation, out‑of‑space behavior, or provide quantitative examples. Fix: Add a slide after slide 28 that details thin provisioning mechanics: monitoring metrics, threshold alerts, space reclamation, performance considerations, and a numeric example of saved capacity.\n\nGap t03-g2 (shallow_coverage, confidence 0.88, after slide 33, re-checked against a deck-wide keyword search): Location transparency and physical mapping in distributed file systems. Slide 37 discusses distributed file systems and distributed metadata but does not define location transparency or explain how logical partition space is mapped to physical storage locations. Fix: Add a slide after 37 that defines location transparency, explains the abstraction of logical partitions, and shows how partition space is mapped to physical disks or nodes in a distributed file system.\n\nGap t03-g3 (shallow_coverage, low priority, confidence 0.88, after slide 34): Caching in distributed file systems. Slides 34‑36 outline DFS architecture but do not cover caching strategies or their purpose. Fix: Add a slide that explains why DFS cache blocks, how it improves latency and throughput, and typical cache eviction policies.\n\nGap t03-g4 (shallow_coverage, low priority, confidence 0.90, after slide 34): Purpose of lock‑based synchronization in centralized metadata DFS. Slide 34 notes that lock‑based synchronization is used for every read/write but does not explain why; students need the rationale that locks serialize access to shared metadata to preserve consistency and avoid race conditions. Fix: Add a slide after slide 34 that explains lock‑based synchronization’s role in ensuring metadata consistency and handling concurrent operations.\n\nGap t03-g5 (complete_omission, low priority, confidence 0.90, after slide 43): Effect of removing a server without virtual nodes. No slide discusses virtual nodes or consistent‑hashing; the deck only mentions block virtualization (slide 43). Fix: Add a slide explaining virtual nodes, load redistribution, and the impact of a server departure on data placement.\n\nGap t03-g6 (complete_omission, low priority, confidence 0.85, after slide 43): Why WAL is described as low level. The deck contains no mention of Write‑Ahead Logging (WAL). Fix: Add a slide defining WAL, its role in durability, and why it is considered a low‑level storage mechanism.\n\nAnswered by the deck: G94 (1 questions, e.g. \"How are physical volumes, volume groups and logical volumes related in LVM?\").\n\nAnswered by the deck: G12 (8 questions, e.g. \"What are the disadvantages of thin provisioning?\").\n\nAnswered by the deck: G17 (6 questions, e.g. \"How does host-based block virtualization combine multiple disks into one pool?\").\n\nAnswered by the deck: G44 (3 questions, e.g. \"Why are distributed metadata systems more complex than centralized ones?\").\n\nAnswered by the deck: G91 (1 questions, e.g. \"What makes Lustre suitable for very large clusters?\").\n\nAnswered by the deck: G95 (1 questions, e.g. \"How does a client read a file in Lustre?\").\n\nAnswered by the deck: G56 (2 questions, e.g. \"What is a storage brick in GlusterFS?\").\n\nAnswered by the deck: G92 (1 questions, e.g. \"What do translators do in GlusterFS?\").\n\nAnswered by the deck: G93 (1 questions, e.g. \"What is the difference between in-band and out-of-band appliance virtualization?\").",
+  "gaps": [
+    {
+      "gap_id": "t03-g1",
+      "title": "Thin provisioning: risks, monitoring, and operational details",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What are the disadvantages of thin provisioning?",
+        "Can you explain thin provisioning with a real-life analogy?",
+        "Is thin provisioning safe for critical databases?",
+        "What happens if all hosts start using the full capacity they were promised under thin provisioning?",
+        "What is over-subscription in thin provisioning?",
+        "If logical units show more capacity than physically exists, what happens when it fills up?",
+        "How much more capacity can be promised than physically exists?",
+        "What is the difference between allocated capacity and used capacity?",
+        "What does 'provisioning decisions not bound by currently available storage' mean?",
+        "How does the system decide when to actually allocate physical storage?",
+        "What does a storage admin do when a thin pool is almost full?",
+        "How do administrators know when to add more physical storage to a thin pool?",
+        "Who is responsible for adding capacity before a thin pool runs out?",
+        "What alerts or thresholds are used to avoid running out of space in thin provisioning?",
+        "Can you give an example with numbers of how thin provisioning saves space?",
+        "How does thin provisioning affect performance when new blocks are allocated?",
+        "How does thin provisioning handle the case when the physical storage actually runs out?",
+        "How does thin provisioning improve storage utilization?",
+        "How is thin provisioning different from allocating all the storage up front?",
+        "How do you monitor a thin-provisioned storage pool?",
+        "Does deleting files give space back to the shared pool in thin provisioning?",
+        "What happens to an application's writes when the thin pool has no free space left?"
+      ],
+      "explanation": "Slide 28 mentions thin provisioning and its high‑level benefits but does not explain monitoring, alerts, performance impact, reclamation, out‑of‑space behavior, or provide quantitative examples.",
+      "suggested_fix": "Add a slide after slide 28 that details thin provisioning mechanics: monitoring metrics, threshold alerts, space reclamation, performance considerations, and a numeric example of saved capacity.",
+      "related_slide_ids": [
+        27,
+        134
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t03-g2",
+      "title": "Location transparency and physical mapping in distributed file systems",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does location transparency mean in a distributed file system?",
+        "What does 'partition space mapped to physical locations' mean?"
+      ],
+      "explanation": "Slide 37 discusses distributed file systems and distributed metadata but does not define location transparency or explain how logical partition space is mapped to physical storage locations.",
+      "suggested_fix": "Add a slide after 37 that defines location transparency, explains the abstraction of logical partitions, and shows how partition space is mapped to physical disks or nodes in a distributed file system.",
+      "related_slide_ids": [
+        32,
+        36,
+        66
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t03-g3",
+      "title": "Caching in distributed file systems",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why do distributed file systems cache recently accessed blocks?"
+      ],
+      "explanation": "Slides 34‑36 outline DFS architecture but do not cover caching strategies or their purpose.",
+      "suggested_fix": "Add a slide that explains why DFS cache blocks, how it improves latency and throughput, and typical cache eviction policies.",
+      "related_slide_ids": [
+        32,
+        33
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t03-g4",
+      "title": "Purpose of lock‑based synchronization in centralized metadata DFS",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why is lock-based synchronization used in a centralized metadata DFS?"
+      ],
+      "explanation": "Slide 34 notes that lock‑based synchronization is used for every read/write but does not explain why; students need the rationale that locks serialize access to shared metadata to preserve consistency and avoid race conditions.",
+      "suggested_fix": "Add a slide after slide 34 that explains lock‑based synchronization’s role in ensuring metadata consistency and handling concurrent operations.",
+      "related_slide_ids": [
+        33
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t03-g5",
+      "title": "Effect of removing a server without virtual nodes",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What would happen without virtual nodes when one server leaves?"
+      ],
+      "explanation": "No slide discusses virtual nodes or consistent‑hashing; the deck only mentions block virtualization (slide 43).",
+      "suggested_fix": "Add a slide explaining virtual nodes, load redistribution, and the impact of a server departure on data placement.",
+      "related_slide_ids": [
+        42,
+        131
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t03-g6",
+      "title": "Why WAL is described as low level",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is WAL described as low level?"
+      ],
+      "explanation": "The deck contains no mention of Write‑Ahead Logging (WAL).",
+      "suggested_fix": "Add a slide defining WAL, its role in durability, and why it is considered a low‑level storage mechanism.",
+      "related_slide_ids": [
+        42,
+        131
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

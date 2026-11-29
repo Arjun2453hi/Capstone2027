@@ -15,6 +15,7 @@ from typing import List
 import numpy as np
 
 from .agent import run_topic_investigation
+from .grouping import format_question_groups, most_severe_gap_type, renumber
 from .prompts import TOPIC_KICKOFF_TEMPLATE, UNMATCHED_KICKOFF_TEMPLATE
 from .schema import GapReport
 from .severity import GAP_TYPE_WEIGHT
@@ -97,7 +98,7 @@ def build_investigation_context(deck, dossiers, unmatched_questions, embedding_m
     found_threshold = compute_found_threshold(dossiers, deck, embedding_model)
     switch_threshold = compute_switch_threshold(deck, embedding_model)
     deck_embeddings = l2_normalize(np.asarray(embedding_model.embed([s.raw_text for s in deck.slides])))
-    return InvestigationContext(
+    ctx = InvestigationContext(
         deck=deck,
         dossiers_by_id=dossiers_by_id,
         unmatched_questions=unmatched_questions,
@@ -106,10 +107,16 @@ def build_investigation_context(deck, dossiers, unmatched_questions, embedding_m
         switch_threshold=switch_threshold,
         deck_embeddings=deck_embeddings,
     )
+    ctx.question_group_threshold  # computed once over every question, before part contexts copy ctx
+    return ctx
 
 
-def _format_question_list(questions: List[dict]) -> str:
-    return "\n".join(f"- {q['question']} (score {q.get('score', 0):.3f})" for q in questions) or "(none)"
+def _format_question_list(questions: List[dict], ctx: InvestigationContext = None) -> str:
+    """The kickoff's question list. With `ctx`, questions that look alike
+    are listed together -- a starting point for the agent's gaps."""
+    if ctx is None:
+        return "\n".join(f"- {q['question']} (score {q.get('score', 0):.3f})" for q in questions) or "(none)"
+    return format_question_groups(questions, ctx.group_questions([q["question"] for q in questions]))
 
 
 def report_filename(topic_id: int) -> str:
@@ -189,6 +196,11 @@ def merge_part_results(dossier, part_results: list) -> dict:
             f"(confidence {report.confidence:.2f})\n\n{report.report_text.strip()}"
         )
 
+    # Parts hold disjoint questions, so their gaps never share one.
+    gaps = renumber([g for _, r in part_results if r["report"].confidence > 0 for g in r["report"].gaps], dossier.topic_id)
+    if gaps:
+        gap_type = most_severe_gap_type(gaps, gap_type)
+
     outcomes = {r["outcome"] for _, r in part_results}
     outcome = next((o for o in ("request_too_large", "cap_hit") if o in outcomes), "completed")
     report = GapReport(
@@ -198,6 +210,7 @@ def merge_part_results(dossier, part_results: list) -> dict:
         gap_type=gap_type,
         confidence=confidence,
         report_text="\n\n".join(sections),
+        gaps=gaps,
     )
     return {"report": report, "outcome": outcome, "n_tool_calls": sum(r["n_tool_calls"] for _, r in part_results)}
 
@@ -220,7 +233,7 @@ def _investigate_topic(chat_model, ctx: InvestigationContext, dossier) -> dict:
             start=part.slide_ids[0] if part.slide_ids else "?",
             end=part.slide_ids[-1] if part.slide_ids else "?",
             n=len(questions),
-            question_list=_format_question_list(questions),
+            question_list=_format_question_list(questions, part_ctx),
         )
         result = run_topic_investigation(chat_model, part_ctx, part.topic_id, kickoff)
         if result["outcome"] == "rate_limit_failed":
@@ -259,7 +272,8 @@ def run_all_topics(chat_model, ctx: InvestigationContext, dossiers, unmatched_qu
         results.append({"topic_id": dossier.topic_id, **result})
         print(
             f"[{result['outcome']}] topic {dossier.topic_id}: gap_type={result['report'].gap_type} "
-            f"confidence={result['report'].confidence:.2f} (tool calls: {result['n_tool_calls']})"
+            f"confidence={result['report'].confidence:.2f} gaps={len(result['report'].gaps)} "
+            f"(tool calls: {result['n_tool_calls']})"
         )
 
     # Unmatched questions get their own real investigation, not a
@@ -269,7 +283,7 @@ def run_all_topics(chat_model, ctx: InvestigationContext, dossiers, unmatched_qu
         if results:
             time.sleep(INTER_TOPIC_DELAY_SECONDS)
         questions = [{"question": u.question, "score": u.best_score} for u in unmatched_questions]
-        kickoff = UNMATCHED_KICKOFF_TEMPLATE.format(n=len(questions), question_list=_format_question_list(questions))
+        kickoff = UNMATCHED_KICKOFF_TEMPLATE.format(n=len(questions), question_list=_format_question_list(questions, ctx))
         result = run_topic_investigation(chat_model, ctx, -1, kickoff)
         write_report_json(result["report"], output_dir)
         results.append({"topic_id": -1, **result})

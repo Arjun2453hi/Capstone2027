@@ -1,0 +1,107 @@
+{
+  "topic_id": 2,
+  "assigned_slide_ids": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "discovered_slide_ids": [
+    1,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    30,
+    31,
+    33,
+    36,
+    42,
+    61,
+    83,
+    113,
+    121,
+    126,
+    130,
+    131,
+    133,
+    134,
+    136,
+    138,
+    143,
+    156,
+    158,
+    159,
+    160,
+    161
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.9,
+  "report_text": "Part 1 of 2 -- slides 14-22, 8 question(s): complete_omission (confidence 0.90)\n\nThe slides for Topic 2 (slides 14‑22) cover the core concepts of cloud storage comprehensively: they explain the simple key/value abstraction behind rich user interfaces, the need for server‑independent storage, the service‑model definition, the data‑service layer responsibilities, the layered architecture, the pros and cons, and the unlimited scalability claim. The only student question that remains unanswered is the one about why two‑phase commit (2PC) is rarely used across many services in modern cloud systems. A search of the entire deck returned only a generic 2PC slide that does not address this question, indicating a true omission. Adding a concise explanation of 2PC’s drawbacks—such as its blocking nature, high latency, and failure‑propagation issues—would close this gap.\n\nPart 2 of 2 -- slides 20-22, 3 question(s): complete_omission (confidence 0.90)\n\nThe investigation of Topic 2 (slides 20‑22) shows that the deck partially addresses the matched student questions but leaves several key concepts under‑explained or entirely omitted. The cost‑reduction question is answered only at a high level, lacking detail on virtualization and pay‑as‑you‑go mechanisms. The multitenancy question is mentioned but not defined, leaving students unclear about isolation and resource sharing. Most critically, the deck does not explain how cloud storage differs from the familiar file‑system interface that PC users see, a gap that is not covered elsewhere in the deck. These gaps are grouped into three distinct issues, each with a suggested fix that would strengthen the deck’s coverage and improve student understanding.",
+  "gaps": [
+    {
+      "gap_id": "t02-g1",
+      "title": "Why 2PC is rarely used in modern cloud services",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is 2PC rarely used across many services in modern cloud systems?"
+      ],
+      "explanation": "The deck contains a slide on the Two‑Phase Commit protocol but does not explain why it is seldom employed across many cloud services. Students asking this question find no answer in the current slides.",
+      "suggested_fix": "Add a brief explanation after slide 20 (or in a new slide) describing the drawbacks of 2PC in cloud environments—high latency, blocking, failure propagation, and the preference for eventual consistency or other lightweight coordination mechanisms.",
+      "related_slide_ids": [
+        20
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t02-g2",
+      "title": "Difference between cloud storage and local file system interface",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How is cloud storage different from the file system interface a PC user sees?"
+      ],
+      "explanation": "The deck does not explain how cloud storage is accessed via APIs, web UIs, or SDKs, unlike the familiar file system interface a PC user sees. The slides only mention universal access and architecture diagrams, but no comparison of interfaces.",
+      "suggested_fix": "Add a slide after slide 22 that contrasts the local file system interface with cloud storage access methods (API, web UI, SDK) and explains the implications for users.",
+      "related_slide_ids": [
+        22
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t02-g3",
+      "title": "Explanation of TCO reduction mechanisms",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does cloud storage reduce the total cost of ownership?"
+      ],
+      "explanation": "Slides 20‑22 state that cloud storage cuts storage cost by more than 10× and offers pay‑as‑you‑go, but they do not detail the mechanisms (virtualization, scale‑out, resource pooling) that drive the dramatic TCO reduction. The answer is therefore shallow.",
+      "suggested_fix": "Insert a slide after slide 22 that breaks down the cost drivers: virtualization, pay‑as‑you‑go pricing, economies of scale, and reduced management overhead, with concrete examples.",
+      "related_slide_ids": [
+        21
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t02-g4",
+      "title": "Definition and implications of multitenancy",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does multitenancy mean for cloud storage?"
+      ],
+      "explanation": "While slide 22 mentions multitenancy, it only states that it supports centralized management and higher utilization. It does not define multitenancy or explain isolation, security, and resource sharing concepts, leaving the question partially answered.",
+      "suggested_fix": "Add a slide after slide 22 that defines multitenancy, explains isolation mechanisms, and discusses benefits and risks.",
+      "related_slide_ids": [
+        22
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+[
+  {
+    "topic_id": 2,
+    "filename": "topic_02_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.9,
+    "backed_by_questions": 11,
+    "outcome": "unknown",
+    "gaps": [
+      {
+        "gap_id": "t02-g1",
+        "title": "Why 2PC is rarely used in modern cloud services",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8714973875118521
+      },
+      {
+        "gap_id": "t02-g2",
+        "title": "Difference between cloud storage and local file system interface",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8714973875118521
+      },
+      {
+        "gap_id": "t02-g3",
+        "title": "Explanation of TCO reduction mechanisms",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6238324625039507
+      },
+      {
+        "gap_id": "t02-g4",
+        "title": "Definition and implications of multitenancy",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6238324625039507
+      }
+    ],
+    "severity": 6.709247954427601
+  },
+  {
+    "topic_id": 14,
+    "filename": "topic_14_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.9,
+    "backed_by_questions": 9,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t14-g1",
+        "title": "Consistent Prefix Reads",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8714973875118521
+      },
+      {
+        "gap_id": "t14-g2",
+        "title": "Relation of Guarantees to Eventual Consistency",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6238324625039507
+      },
+      {
+        "gap_id": "t14-g3",
+        "title": "Read Repair and Eventual Consistency",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6238324625039507
+      }
+    ],
+    "severity": 6.216979751083924
+  },
+  {
+    "topic_id": 5,
+    "filename": "topic_05_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.35,
+    "backed_by_questions": 7,
+    "outcome": "cap_hit",
+    "gaps": [
+      {
+        "gap_id": "t05-g2",
+        "title": "Consistency Quorums and Repair Mechanisms",
+        "gap_type": "complete_omission",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 1.1535429031015152
+      },
+      {
+        "gap_id": "t05-g1",
+        "title": "Global Secondary Indexes and Partition Distribution",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 0.6271158142298192
+      }
+    ],
+    "severity": 2.183413618763827
+  },
+  {
+    "topic_id": 6,
+    "filename": "topic_06_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.8,
+    "backed_by_questions": 9,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t06-g1",
+        "title": "Why hash partitioning hurts range queries",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.5545177444479562
+      }
+    ],
+    "severity": 1.842068074395237
+  },
+  {
+    "topic_id": 1,
+    "filename": "topic_01_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.9,
+    "backed_by_questions": 5,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t01-g1",
+        "title": "RAID level trade‑offs",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6238324625039507
+      },
+      {
+        "gap_id": "t01-g2",
+        "title": "Differences among DAS, NAS, and SAN",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6238324625039507
+      }
+    ],
+    "severity": 1.6125835223052496
+  },
+  {
+    "topic_id": 0,
+    "filename": "topic_00_report.json",
+    "gap_type": "covered",
+    "confidence": 0.9,
+    "backed_by_questions": 7,
+    "outcome": "completed",
+    "gaps": [],
+    "severity": 0.0
+  },
+  {
+    "topic_id": 10,
+    "filename": "topic_10_report.json",
+    "gap_type": "covered",
+    "confidence": 0.95,
+    "backed_by_questions": 9,
+    "outcome": "cap_hit",
+    "gaps": [],
+    "severity": 0.0
+  }
+]

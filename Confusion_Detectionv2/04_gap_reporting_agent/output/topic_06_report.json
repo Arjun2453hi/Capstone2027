@@ -50,5 +50,35 @@
   ],
   "gap_type": "shallow_coverage",
   "confidence": 0.85,
-  "report_text": "The slide range (80‑106) provides a solid overview of I/O virtualization, the Popek‑Goldberg requirements, and the high‑level mechanics of trap‑and‑emulate. It correctly lists the three I/O virtualization approaches, explains full device emulation vs. direct I/O passthrough, describes the split‑driver model, and details why x86’s push/popf and other instructions break the Popek‑Goldberg criteria (including the count of 17 sensitive‑but‑unprivileged instructions). It also defines privileged vs. sensitive instructions, states the equivalence property, and includes a textual ring diagram illustrating isolation problems.\n\nHowever, two clusters of student questions are only **thinly** addressed:\n* **Detailed trap‑and‑emulate syscall flow** – Slides 34 and 36 outline the generic sequence (user‑mode trap, VMM jump to guest OS handler, return) but do not walk through the exact register/stack changes or show a step‑by‑step ring diagram that students request.\n* **Worked example of why x86 fails Popek‑Goldberg** – The deck mentions the 17 non‑virtualizable instructions and shows a high‑level diagram, yet it lacks a concrete, step‑by‑step walkthrough (e.g., executing a PUSHF in ring 3, the resulting silent ignore, and how the VMM would need to intervene).\n\nBoth topics are mentioned, but the depth required for a full answer is missing. No other slides in the deck provide a more granular explanation (searches for “trap‑and‑emulate syscall step by step” and related terms returned only the same high‑level slides). Therefore the gap is **shallow coverage** rather than a complete omission.\n\n**Recommendation:** Add one or two focused slides:\n1. A detailed ring diagram of a guest‑app syscall under trap‑and‑emulate, labeling the registers, stack pointer changes, and the VMM’s handling of the trap and return.\n2. A step‑by‑step worked example of a non‑virtualizable x86 instruction (e.g., PUSHF) showing the instruction execution in ring 3, the lack of trap, the security breach, and how a VMM would need to emulate or trap it.\nThese additions would turn the current high‑level coverage into a complete, answerable resource for the outstanding student queries.\n"
+  "report_text": "The slide range (80‑106) provides a solid overview of I/O virtualization, the Popek‑Goldberg requirements, and the high‑level mechanics of trap‑and‑emulate. It correctly lists the three I/O virtualization approaches, explains full device emulation vs. direct I/O passthrough, describes the split‑driver model, and details why x86’s push/popf and other instructions break the Popek‑Goldberg criteria (including the count of 17 sensitive‑but‑unprivileged instructions). It also defines privileged vs. sensitive instructions, states the equivalence property, and includes a textual ring diagram illustrating isolation problems.\n\nHowever, two clusters of student questions are only **thinly** addressed:\n* **Detailed trap‑and‑emulate syscall flow** – Slides 34 and 36 outline the generic sequence (user‑mode trap, VMM jump to guest OS handler, return) but do not walk through the exact register/stack changes or show a step‑by‑step ring diagram that students request.\n* **Worked example of why x86 fails Popek‑Goldberg** – The deck mentions the 17 non‑virtualizable instructions and shows a high‑level diagram, yet it lacks a concrete, step‑by‑step walkthrough (e.g., executing a PUSHF in ring 3, the resulting silent ignore, and how the VMM would need to intervene).\n\nBoth topics are mentioned, but the depth required for a full answer is missing. No other slides in the deck provide a more granular explanation (searches for “trap‑and‑emulate syscall step by step” and related terms returned only the same high‑level slides). Therefore the gap is **shallow coverage** rather than a complete omission.\n\n**Recommendation:** Add one or two focused slides:\n1. A detailed ring diagram of a guest‑app syscall under trap‑and‑emulate, labeling the registers, stack pointer changes, and the VMM’s handling of the trap and return.\n2. A step‑by‑step worked example of a non‑virtualizable x86 instruction (e.g., PUSHF) showing the instruction execution in ring 3, the lack of trap, the security breach, and how a VMM would need to emulate or trap it.\nThese additions would turn the current high‑level coverage into a complete, answerable resource for the outstanding student queries.\n",
+  "gaps": [
+    {
+      "gap_id": "t06-g1",
+      "title": "Trap‑and‑Emulate Syscall – Detailed Ring Flow",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+      ],
+      "explanation": "Rebuilt from the reviewed suggestion that answers these questions; this report was written before reports had gaps. Rerun stage 4 for the agent's own grouping.",
+      "suggested_fix": "New slide after slide 99: Trap‑and‑Emulate Syscall – Detailed Ring Flow",
+      "related_slide_ids": [
+        98
+      ],
+      "grouped_by": "backfill"
+    },
+    {
+      "gap_id": "t06-g2",
+      "title": "Worked Example – PUSHF in Ring 3",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why was the x86 pushf/popf instruction a problem for virtualization?"
+      ],
+      "explanation": "Rebuilt from the reviewed suggestion that answers these questions; this report was written before reports had gaps. Rerun stage 4 for the agent's own grouping.",
+      "suggested_fix": "New slide after slide 104: Worked Example – PUSHF in Ring 3",
+      "related_slide_ids": [
+        103
+      ],
+      "grouped_by": "backfill"
+    }
+  ]
 }

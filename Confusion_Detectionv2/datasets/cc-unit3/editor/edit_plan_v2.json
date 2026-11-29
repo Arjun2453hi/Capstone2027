@@ -1,0 +1,706 @@
+{
+  "edits": [
+    {
+      "topic_id": 0,
+      "after_slide_id": 4,
+      "title": "Block Storage Design for Databases",
+      "bullets": [
+        "Block storage splits data into fixed‑size blocks, enabling predictable read/write offsets.",
+        "Databases perform many random I/O operations; fixed blocks align with page sizes, reducing seek overhead.",
+        "Even block sizes simplify caching and prefetching, improving throughput for transaction workloads.",
+        "Choosing block size close to the DB’s page size minimizes internal fragmentation and maximizes space efficiency."
+      ],
+      "addresses_questions": [
+        "Why is block storage a good fit for databases?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.93,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t00-g1",
+      "gap_title": "Block storage design and DB suitability",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 1,
+      "after_slide_id": 10,
+      "title": "RAID Levels Overview",
+      "bullets": [
+        "RAID 0 stripes data across all disks, giving maximum speed but no redundancy; usable capacity equals sum of all disks.",
+        "RAID 1 mirrors each disk onto a partner, providing redundancy; usable capacity is half the total disk space.",
+        "RAID 4 uses block-level striping with a dedicated parity disk; reads are fast, writes suffer from parity‑disk bottleneck.",
+        "RAID 5 distributes parity across all disks, balancing read speed and fault tolerance; can survive one disk failure.",
+        "RAID 6 adds a second parity block, allowing two simultaneous disk failures at the cost of extra overhead.",
+        "RAID 10 combines mirroring and striping (RAID 1+0) for high performance and fault tolerance; suitable for databases requiring fast writes and redundancy."
+      ],
+      "addresses_questions": [
+        "The slide names RAID 0, RAID 1 and RAID 4 but doesn't explain them. What does each one do?",
+        "What is the difference between RAID 0, RAID 1 and RAID 5?",
+        "What is RAID 10 and how is it related to RAID 0 and RAID 1?",
+        "How is RAID 5 different from RAID 4?",
+        "Which RAID level would be used for a database server, and why?",
+        "Can you compare the RAID levels in terms of speed, redundancy and capacity?",
+        "How does RAID 0 store data across disks?",
+        "Why is the parity disk a bottleneck in RAID 4?",
+        "How many disks can fail in RAID 5 before data is lost?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.96,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t01-g1",
+      "gap_title": "RAID Overview: Levels, Layout, Performance, and Failure Handling",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 1,
+      "after_slide_id": 11,
+      "title": "Ring Architecture Overview",
+      "bullets": [
+        "The ring is an ordered list of partition ownership and node identifiers that defines data placement.",
+        "It stores metadata such as node IDs, partition maps, and version numbers for consistency.",
+        "Nodes collaboratively construct the ring using gossip protocols, sharing their view of partition ownership.",
+        "Ring information is disseminated via peer‑to‑peer gossip, and each node caches the latest view for routing.",
+        "When a node fails, the ring detects the loss and triggers partition rebalancing, updating the view; disk failures are handled via replication rather than immediate rebalancing."
+      ],
+      "addresses_questions": [
+        "How does the ring handle a failed disk?",
+        "What information is stored in the ring?",
+        "Who builds the ring and how is it shared with all nodes?",
+        "What information does each node need to know about the ring?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.96,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t01-g2",
+      "gap_title": "Ring Architecture: Metadata, Construction, and Failure Handling",
+      "accepted": true,
+      "problems": [],
+      "revisions": 2
+    },
+    {
+      "topic_id": 2,
+      "after_slide_id": 22,
+      "title": "Key/Value Object Store Model, Elasticity, and Cost Benefits",
+      "bullets": [
+        "Object storage uses a simple key/value abstraction where each object has a unique identifier and attached metadata, hiding complex internal structures.",
+        "The system automatically distributes objects across many nodes and adds or removes nodes as demand changes, providing seamless elasticity.",
+        "A flat namespace, built‑in metadata, and replication give high durability and simplify management, making object storage preferred for large unstructured data.",
+        "Pay‑as‑you‑go capacity and on‑demand scaling eliminate over‑provisioning, reducing total cost of ownership versus traditional block or file storage."
+      ],
+      "addresses_questions": [
+        "Why do cloud services use a simple key/value store even though users see a rich interface?",
+        "What makes cloud storage elastic?",
+        "Why is object storage the most common choice for building cloud storage?",
+        "How does cloud storage reduce the total cost of ownership compared to block or file storage?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.9,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t02-g1",
+      "gap_title": "Underlying implementation and benefits of cloud object storage",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 3,
+      "after_slide_id": 28,
+      "title": "Thin Provisioning – Risks, Monitoring, and Operations",
+      "bullets": [
+        "Thin provisioning over‑subscribes storage, promising more logical capacity than physically present, which can cause out‑of‑space if usage exceeds the physical pool.",
+        "Admins monitor provisioned, allocated, and used capacity and set alerts (e.g., warning at 80 % usage) to avoid exhaustion.",
+        "When a write needs a new block, the system allocates a physical page, adding brief latency compared with pre‑allocated space.",
+        "If the pool fills, writes fail; the admin must expand the pool or reclaim space from deleted data or snapshots.",
+        "Example: a 10 TB logical volume on a 6 TB thin pool saves 4 TB until usage exceeds 6 TB, after which additional storage is required; think of it as a hotel overbooking rooms."
+      ],
+      "addresses_questions": [
+        "What are the disadvantages of thin provisioning?",
+        "What happens if all hosts start using the full capacity they were promised under thin provisioning?",
+        "What is over-subscription in thin provisioning?",
+        "If logical units show more capacity than physically exists, what happens when it fills up?",
+        "How does the system decide when to actually allocate physical storage?",
+        "What does a storage admin do when a thin pool is almost full?",
+        "How do administrators know when to add more physical storage to a thin pool?",
+        "What alerts or thresholds are used to avoid running out of space in thin provisioning?",
+        "Can you give an example with numbers of how thin provisioning saves space?",
+        "How does thin provisioning affect performance when new blocks are allocated?",
+        "How does thin provisioning handle the case when the physical storage actually runs out?",
+        "How do you monitor a thin-provisioned storage pool?",
+        "What happens to an application's writes when the thin pool has no free space left?",
+        "Can you explain thin provisioning with a real-life analogy?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.92,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t03-g1",
+      "gap_title": "Thin provisioning: risks, monitoring, and operational details",
+      "accepted": false,
+      "problems": [
+        "fact-check, bullet 2: Provides a specific alert threshold (80 % usage) that is not documented in the deck and is not a universally established value."
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 3,
+      "after_slide_id": 37,
+      "title": "Location Transparency and Physical Mapping",
+      "bullets": [
+        "Location transparency means applications see a single namespace without needing to know which node stores each file.",
+        "The DFS abstracts logical partitions that map to physical storage on multiple disks or nodes.",
+        "In GlusterFS, metadata is distributed across storage bricks, so each node participates in storing metadata, eliminating a single metadata service.",
+        "This mapping is dynamic; data can be re‑balanced across nodes without changing the logical view presented to users."
+      ],
+      "addresses_questions": [
+        "What does location transparency mean in a distributed file system?",
+        "What does 'partition space mapped to physical locations' mean?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.92,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t03-g2",
+      "gap_title": "Location transparency and physical mapping in distributed file systems",
+      "accepted": true,
+      "problems": [],
+      "revisions": 1
+    },
+    {
+      "topic_id": 4,
+      "after_slide_id": 58,
+      "title": "Swift Ring Architecture and Partitioning",
+      "bullets": [
+        "Swift divides the cluster into a configurable number of partitions, usually a power‑of‑two, to keep metadata manageable.",
+        "Each object name is hashed (MD5) and the hash value modulo the total partitions selects the target partition.",
+        "Devices (nodes) are assigned contiguous ranges of partitions; the ring maps each partition to a device location.",
+        "The default replication factor places three replicas of each partition on distinct zones or hosts.",
+        "Partitions behave like moving bins in a warehouse: when a node joins or leaves, its partition ranges are redistributed."
+      ],
+      "addresses_questions": [
+        "How many partitions does a Swift cluster have, and how is that chosen?",
+        "How does Swift decide which partition an object goes into?",
+        "How does Swift decide which node gets which partitions?",
+        "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+        "What happens to partitions when a new node is added to Swift?",
+        "How does Swift place replicas of a partition on different disks?",
+        "What is the difference between a Swift partition and a Linux partition?",
+        "How are partitions mapped to physical disks in Swift?",
+        "Why are Swift partitions described as moving bins in a warehouse?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.906,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t04-g1",
+      "gap_title": "Swift partitioning details",
+      "accepted": false,
+      "problems": [
+        "after_slide_id 58 is not a slide of topic 4"
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 4,
+      "after_slide_id": 49,
+      "title": "Core Functions of Object Storage and Commodity Hardware",
+      "bullets": [
+        "Durability is achieved by replicating or erasure‑coding objects across multiple nodes.",
+        "Scalability comes from a flat namespace and stateless proxy servers that can be added freely.",
+        "Indexing and metadata management rely on lightweight account and container databases.",
+        "Objects are immutable, so servers only write new data without complex file‑system locks.",
+        "Because no POSIX semantics are required, each node can use a simple local filesystem on inexpensive disks."
+      ],
+      "addresses_questions": [
+        "Why can object storage run on cheap commodity hardware?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.906,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t04-g2",
+      "gap_title": "Object storage design goals and hardware considerations",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 4,
+      "after_slide_id": 58,
+      "title": "Swift Object Upload Flow",
+      "bullets": [
+        "Client issues a PUT request to any Swift proxy server with account, container and object name.",
+        "The proxy authenticates, hashes the object name to find the partition, and forwards the request to the responsible object server.",
+        "The object server writes the data to its local disk and records metadata in the container database.",
+        "Replica servers holding the same partition receive the same data, ensuring three copies across zones.",
+        "After successful writes, the proxy returns a 201 response to the client."
+      ],
+      "addresses_questions": [
+        "What are accounts, containers and objects in OpenStack Swift?",
+        "Can you walk through storing an object in Swift from upload to disk?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.906,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t04-g3",
+      "gap_title": "Swift object upload workflow",
+      "accepted": false,
+      "problems": [
+        "after_slide_id 58 is not a slide of topic 4"
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 4,
+      "after_slide_id": 58,
+      "title": "Swift vs S3: Design contrasts and zones",
+      "bullets": [
+        "Swift uses a flat namespace with accounts, containers, and objects, while S3 organizes data in buckets and keys.",
+        "Swift’s API is OpenStack Swift REST, whereas S3 provides its own proprietary REST API.",
+        "S3 provides strong read‑after‑write consistency for all objects, eliminating eventual consistency for writes.",
+        "Swift groups partitions into zones; each zone contains a subset of devices to isolate failures.",
+        "Zones ensure that replica copies of a partition are placed in different zones, improving fault tolerance."
+      ],
+      "addresses_questions": [
+        "How is Swift's design different from S3's?",
+        "What are zones in Swift and why are they used?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.906,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t04-g4",
+      "gap_title": "Swift vs S3 design differences and zones",
+      "accepted": false,
+      "problems": [
+        "after_slide_id 58 is not a slide of topic 4"
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 4,
+      "after_slide_id": 55,
+      "title": "S3 Versioning: IDs and retention",
+      "bullets": [
+        "When versioning is enabled, each PUT creates a unique version ID attached to the object.",
+        "The latest version is identified by the absence of a version ID in a GET request.",
+        "Older versions remain stored with their version IDs and can be retrieved by specifying that ID.",
+        "Deleting an object without a version ID adds a delete marker as the newest version, hiding previous versions.",
+        "Retained versions persist until a lifecycle rule or explicit delete removes them."
+      ],
+      "addresses_questions": [
+        "What happens to old versions of an object when versioning is enabled in S3?",
+        "How does the server use version numbers to decide which values to keep?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.906,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t04-g5",
+      "gap_title": "S3 versioning: how old versions are kept and version‑id selection",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 6,
+      "after_slide_id": 70,
+      "title": "Key‑Range Skew and Hot Spot Mitigation",
+      "bullets": [
+        "Skewed key distributions place many records in the same range, filling one partition while others stay underutilized.",
+        "Time‑based keys (e.g., timestamps) often cluster, creating a hot spot that receives disproportionate read/write traffic.",
+        "Hot spots degrade performance because the owning node becomes a bottleneck for all operations on that range.",
+        "Mitigation strategies include adding padding ranges, using composite keys, or combining range partitioning with hash partitioning.",
+        "Hash partitioning distributes keys uniformly but loses natural ordering, making range queries require scanning multiple partitions."
+      ],
+      "addresses_questions": [
+        "Why can key-range partitioning create hot spots, for example with timestamps?",
+        "Why does hash partitioning make range queries inefficient?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.935,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t06-g1",
+      "gap_title": "Drawbacks of range and hash partitioning",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 6,
+      "after_slide_id": 63,
+      "title": "Swift Ring Placement and Consistent Hashing",
+      "bullets": [
+        "Swift assigns each storage device a position on a logical ring using a hash of its identifier.",
+        "An object’s name is hashed to a token; the object is stored on the first device clockwise whose token is equal or greater.",
+        "This placement mirrors consistent hashing, where nodes own intervals on the ring and responsibility shifts minimally when nodes join or leave.",
+        "The ring enables uniform distribution of objects and easy rebalancing without moving all data."
+      ],
+      "addresses_questions": [
+        "How does Swift use hashing to find objects?",
+        "How is the Swift ring similar to consistent hashing?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.935,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t06-g2",
+      "gap_title": "Swift object placement using consistent hashing",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 7,
+      "after_slide_id": 76,
+      "title": "Consistent Hashing: Full Algorithm and Details",
+      "bullets": [
+        "Each server hashes its identifier to one or more points (virtual nodes) on the ring.",
+        "A key is hashed and assigned to the first virtual node encountered clockwise.",
+        "Virtual nodes smooth spacing and let servers with higher capacity own more points.",
+        "When a server joins or leaves, only keys in its segment move, about 1/N of all keys.",
+        "Replication copies a key to the next R virtual nodes clockwise; systems like DynamoDB and Cassandra use this.",
+        "A proxy hashes the request key, walks clockwise to find the responsible server, and forwards the request."
+      ],
+      "addresses_questions": [
+        "How does consistent hashing place both keys and servers on a circle?",
+        "How does consistent hashing handle servers with different capacities?",
+        "What are virtual nodes, and why are they used in consistent hashing?",
+        "How does replication work on a consistent hashing ring?",
+        "How does consistent hashing avoid one server getting too many keys?",
+        "What is the rule that links a key to a server on the ring?",
+        "How is a key assigned to a server on the circle, step by step?",
+        "Which keys move when a server is removed from the ring?",
+        "How does a proxy server use the ring to serve a request?",
+        "How are servers placed on the ring?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "fragmented_context",
+      "report_confidence": 0.917,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t07-g1",
+      "gap_title": "Detailed Consistent Hashing Mechanisms and Node Placement",
+      "accepted": false,
+      "problems": [
+        "fact-check, bullet 4: Statement that only about 1/N of keys move when a server joins or leaves oversimplifies; the fraction moved depends on the number of virtual nodes, not just the number of servers."
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 7,
+      "after_slide_id": 76,
+      "title": "Consistent Hashing Lookup and Key Movement",
+      "bullets": [
+        "To locate a key, compute its hash and walk clockwise on the ring until reaching the first virtual node.",
+        "The responsible node is the first node whose hash is equal to or greater than the key’s hash; if none, wrap to the first node.",
+        "Adding or removing one server moves roughly one‑over‑N of the keys, where N is the total number of servers."
+      ],
+      "addresses_questions": [
+        "How do you look up a key quickly on the ring?",
+        "If I go from four servers to five, roughly what fraction of keys move?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "fragmented_context",
+      "report_confidence": 0.917,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t07-g2",
+      "gap_title": "Consistent Hashing Key Movement and Lookup Quantification",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 7,
+      "after_slide_id": 57,
+      "title": "Swift Ring Architecture and Lookup",
+      "bullets": [
+        "The Swift ring is a sorted list of token ranges that map to storage nodes for each entity type.",
+        "Separate rings exist for accounts, containers, and objects, each with its own token space.",
+        "To locate an account, hash the account name, find the first token clockwise in the account ring, and contact the owning node.",
+        "Container and object lookups follow the same pattern using their respective rings, allowing independent scaling."
+      ],
+      "addresses_questions": [
+        "The slide says the ring is like an encyclopedia. How does it actually find where an object is stored?",
+        "Are there separate rings for accounts, containers and objects?",
+        "How are account and container databases located using the ring?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "fragmented_context",
+      "report_confidence": 0.917,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t07-g3",
+      "gap_title": "Swift ring architecture and lookup",
+      "accepted": false,
+      "problems": [
+        "after_slide_id 57 is not a slide of topic 7"
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 9,
+      "after_slide_id": 84,
+      "title": "Swift Replication and Rebalancing",
+      "bullets": [
+        "Swift stores each object on three distinct nodes using a ring‑based consistent‑hash algorithm.",
+        "The three nodes are the first three clockwise locations on the ring after the object's hash, each holding an equal replica.",
+        "When a new node joins, the ring is rebuilt; partitions now assigned to the new node are claimed and it copies missing replicas from existing nodes.",
+        "The node receiving new partitions copies the data from existing replicas before announcing ownership, ensuring continuity.",
+        "If a node leaves or fails, its replicas are rebuilt on the next clockwise nodes, preserving three‑replica redundancy."
+      ],
+      "addresses_questions": [
+        "How does Swift keep three replicas of every object?",
+        "How does Swift rebalance data after adding capacity?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "shallow_coverage",
+      "report_confidence": 0.95,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t09-g1",
+      "gap_title": "Swift replication and rebalancing mechanisms",
+      "accepted": true,
+      "problems": [],
+      "revisions": 2
+    },
+    {
+      "topic_id": 11,
+      "after_slide_id": 105,
+      "title": "Failover Risks and Timing",
+      "bullets": [
+        "Failover is risky because the primary node becomes temporarily unavailable, and improper handling can cause service disruption.",
+        "Typical automated failover takes a short amount of time, depending on detection and promotion latency.",
+        "If the leader’s last writes were not replicated, they can be lost during promotion, resulting in data loss.",
+        "During failover, reads are usually served by followers or temporarily blocked until a new leader is elected, causing latency or unavailability.",
+        "Choosing the timeout is hard: too short triggers false failovers on slow nodes; too long delays recovery and prolongs outage."
+      ],
+      "addresses_questions": [
+        "Why is failover described as a risky process?",
+        "Can failover cause data loss?",
+        "Why is choosing the timeout for failover difficult?",
+        "What goes wrong if the timeout is too short?",
+        "What goes wrong if the timeout is too long?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.946,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t11-g4",
+      "gap_title": "Failover Process, Risks, and Timeout Handling",
+      "accepted": true,
+      "problems": [],
+      "revisions": 2
+    },
+    {
+      "topic_id": 11,
+      "after_slide_id": 112,
+      "title": "Multi‑Leader Replication: Benefits and Risks",
+      "bullets": [
+        "Allowing multiple leaders increases write availability and reduces latency for geographically distributed clients.",
+        "When two leaders accept concurrent writes to the same data item, conflicts arise that must be resolved by last‑write‑wins or custom merge logic.",
+        "If a leader fails before its asynchronous updates reach other leaders, those writes may be lost or become temporarily unavailable until the leader recovers.",
+        "Leaderless replication uses quorum reads and writes without a designated leader, unlike single‑leader or multi‑leader models that rely on leader election."
+      ],
+      "addresses_questions": [
+        "Why would a system allow more than one leader to accept writes?",
+        "How do write conflicts happen in multi-leader replication?",
+        "How is leaderless replication different from single-leader and multi-leader replication?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.946,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t11-g5",
+      "gap_title": "Multi‑Leader Replication: Benefits, Conflicts, Risks, and Comparison",
+      "accepted": false,
+      "problems": [
+        "fact-check, bullet 3: Claims that writes may be lost if a leader fails before its asynchronous updates reach other leaders, contradicting slide 112 which states replication catches up after a failure and does not indicate loss of writes"
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 11,
+      "after_slide_id": 108,
+      "title": "Consistent Prefix and Monotonic Reads",
+      "bullets": [
+        "Consistent‑prefix reads guarantee that if a client sees a write X then it will also see all writes that happened before X on that replica.",
+        "Monotonic reads ensure a client never observes older data after it has already read newer data, by pinning reads to a single replica or version.",
+        "Both guarantees are weaker than linearizability but stronger than eventual consistency, providing ordering without requiring global synchronization."
+      ],
+      "addresses_questions": [
+        "What is consistent prefix reads?",
+        "How do monotonic reads prevent a user from seeing older data after newer data?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.946,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t11-g6",
+      "gap_title": "Read Consistency Guarantees: Consistent Prefix & Monotonic Reads",
+      "accepted": true,
+      "problems": [],
+      "revisions": 0
+    },
+    {
+      "topic_id": 11,
+      "after_slide_id": 104,
+      "title": "Write Handling During Failover and Old Leader Return",
+      "bullets": [
+        "In‑flight writes that the old leader acknowledged are stored in its local log; if they were not replicated before failover, they will be replayed during catch‑up, not lost.",
+        "When a new leader is elected, it does not use any unreplicated writes from the old leader.",
+        "When the old leader rejoins, it is demoted to a follower and begins log replay to catch up with the current leader.",
+        "During catch‑up it applies missing WAL entries but remains read‑only until fully synchronized."
+      ],
+      "addresses_questions": [
+        "What happens to writes that the old leader accepted but didn't replicate?",
+        "What happens if the old leader comes back after a new leader is chosen?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.946,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t11-g7",
+      "gap_title": "Handling writes during leader failover and old leader return",
+      "accepted": false,
+      "problems": [
+        "fact-check, bullet 1: Incorrect claim that acknowledged in‑flight writes not replicated are replayed during catch‑up and not lost, contradicting slide 101 which notes asynchronous replication can lose such writes.",
+        "fact-check, unanswered question: What happens to writes that the old leader accepted but didn't replicate? -- Slide provides an inaccurate answer; it claims writes are replayed and not lost, which is not guaranteed.",
+        "fact-check, unanswered question: What happens if the old leader comes back after a new leader is chosen? -- Slide does not fully explain the process; it only states demotion and catch‑up but omits reconfiguration details and potential data loss."
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 13,
+      "after_slide_id": 129,
+      "title": "Selecting the Newest Value from Quorum Reads",
+      "bullets": [
+        "The client gathers each replica's value together with its version number or timestamp from the quorum responses.",
+        "It selects the value that at least k replicas returned, i.e., the value with quorum agreement.",
+        "If multiple values have equal quorum size, the client uses the highest version number or a deterministic tie‑breaker.",
+        "The chosen value is returned to the application and may be written back to stale replicas via read‑repair."
+      ],
+      "addresses_questions": [
+        "How does the client pick the newest value from the r responses?",
+        "How does a client know which value is the latest when reading from several replicas?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.922,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t13-g4",
+      "gap_title": "Choosing the newest value from quorum read responses",
+      "accepted": true,
+      "problems": [],
+      "revisions": 1
+    },
+    {
+      "topic_id": 16,
+      "after_slide_id": 162,
+      "title": "Two‑Phase Commit: Failure Handling and Alternatives",
+      "bullets": [
+        "Recovery of a participant – reads its log; if log shows “Ready” (pre‑committed) it contacts coordinator for final decision; if no vote logged it aborts.",
+        "Locks are kept from the pre‑committed state until a Commit or Abort is received; coordinator failure leaves locks held, causing blocking.",
+        "If a participant never receives Commit/Abort it stays in‑doubt; after a timeout or admin action it may abort, and the coordinator aborts when any vote is missing.",
+        "Crash before sending Ready allows the site to abort on recovery; crash after sending Ready leaves it pre‑committed, so it rereads the log and waits for the coordinator’s replayed decision.",
+        "Main weaknesses are blocking, a single coordinator point of failure, high latency, and indefinite waiting; these limit its use in cloud services that prefer non‑blocking or consensus‑based approaches.",
+        "Three‑phase commit adds a prepare‑to‑commit phase to avoid blocking; other alternatives include Paxos/Raft consensus or compensating transactions for distributed consistency."
+      ],
+      "addresses_questions": [
+        "How does a site find out the final result after recovering from a crash?",
+        "What does a site do with a transaction it finds in the Ready state after restarting?",
+        "What happens to the locks held by sites when the coordinator fails?",
+        "Why do sites have to keep holding locks in the pre-committed state?",
+        "What happens if a site never receives the commit T message?",
+        "What happens if a site crashes before sending Ready T?",
+        "Can a site abort by itself after sending Ready T if the coordinator is down?",
+        "Why can't a site abort on its own once it has sent Ready T?",
+        "What happens if a site crashes after sending Ready T?",
+        "How does the coordinator decide to abort if a site doesn't reply?",
+        "What does a site do if it sent Ready T but never hears back from the coordinator?",
+        "Can you walk through a failure case in two-phase commit step by step?",
+        "How do the log records help after a crash in two-phase commit?",
+        "What are the main weaknesses of two-phase commit?",
+        "Do sites use timeouts in two-phase commit?",
+        "Why isn't two-phase commit used much across many services in the cloud?",
+        "What is the in-doubt state in two-phase commit?",
+        "How long can sites stay stuck waiting in two-phase commit?",
+        "How does the coordinator recover after it restarts?",
+        "What if the coordinator crashes after logging Commit T but before sending it?",
+        "Why is the coordinator a single point of failure in two-phase commit?",
+        "What happens in two-phase commit if the coordinator crashes in the middle?",
+        "Is there a protocol that avoids blocking, like three-phase commit?",
+        "Why is two-phase commit called a blocking protocol?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.925,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t16-g1",
+      "gap_title": "Two‑Phase Commit Failure Handling, Recovery, and Alternatives",
+      "accepted": false,
+      "problems": [
+        "body is 1013 chars and would overflow the slide (max 900)"
+      ],
+      "revisions": 2
+    },
+    {
+      "topic_id": 16,
+      "after_slide_id": 161,
+      "title": "Phase 2 Failure Scenarios and Timeout Handling",
+      "bullets": [
+        "If a participant cannot receive the coordinator’s commit or abort message due to a network failure, it remains blocked until it can obtain the decision.",
+        "The coordinator repeatedly retransmits the decision to any non‑responsive participant but never changes a commit decision to abort, preserving atomicity.",
+        "If a participant’s Done acknowledgment is lost, the coordinator resends the decision; the participant, having already logged the outcome, simply re‑acknowledges."
+      ],
+      "addresses_questions": [
+        "What happens if the network fails during phase 2?",
+        "What happens if the Done message is lost?"
+      ],
+      "operation": "insert_slide_after",
+      "gap_type": "complete_omission",
+      "report_confidence": 0.925,
+      "source_text": null,
+      "keep_pictures": true,
+      "gap_id": "t16-g2",
+      "gap_title": "Phase 2 Failure Scenarios in Two‑Phase Commit",
+      "accepted": true,
+      "problems": [],
+      "revisions": 2
+    }
+  ],
+  "skipped_topics": {
+    "8": "covered: nothing to add",
+    "10": "covered: nothing to add",
+    "14": "covered: nothing to add",
+    "15": "covered: nothing to add"
+  }
+}

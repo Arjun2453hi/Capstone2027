@@ -1,0 +1,90 @@
+{
+  "topic_id": 7,
+  "assigned_slide_ids": [
+    73,
+    74,
+    75,
+    76
+  ],
+  "discovered_slide_ids": [
+    75
+  ],
+  "gap_type": "fragmented_context",
+  "confidence": 0.917,
+  "report_text": "Judged by question group (grouped.py): 21 matched questions.\n\nGap t07-g1 (fragmented_context, confidence 0.95, after slide 76): Detailed Consistent Hashing Mechanisms and Node Placement. Slides 76 introduces consistent hashing with a circle diagram, slide 84 mentions hot‑spot mitigation, and slide 92 covers request routing, but the detailed algorithm, virtual nodes, capacity weighting, replication, real‑world examples, step‑by‑step key lookup, and proxy usage are scattered or missing, making it hard for students to get a complete picture. Fix: Insert a comprehensive slide after slide 76 that details the consistent‑hashing algorithm, virtual nodes, capacity weighting, key‑to‑node mapping rule, clockwise search, key movement on node churn, replication strategy, and brief examples from DynamoDB/Cassandra.\n\nGap t07-g2 (shallow_coverage, confidence 0.90, after slide 76): Consistent Hashing Key Movement and Lookup Quantification. Slide 76 introduces consistent hashing and notes that key movement is minimized, but it does not describe the actual lookup procedure (hash then walk clockwise to the first node) nor quantify the expected fraction of keys that relocate when the number of servers changes. Fix: Add a slide that explains the lookup algorithm on the hash ring and shows that adding/removing one server moves roughly 1/N of the keys (where N is the number of servers).\n\nGap t07-g3 (shallow_coverage, confidence 0.90, after slide 76, re-checked against a deck-wide keyword search): Swift ring architecture and lookup. The ring analogy appears but the deck lacks any detailed description of the ring data structure, separate rings for different entity types, and the lookup process for accounts, containers and objects. Fix: Add a slide after 57 that details the ring architecture, the three separate rings, and the lookup algorithm used to locate objects and databases.\n\nAnswered by the deck: G18 (6 questions, e.g. \"What happens to a failed server's keys in consistent hashing?\").\n\nAnswered by the deck: G2 (13 questions, e.g. \"Why does hash partitioning make range queries inefficient?\").\n\nAnswered by the deck: G31 (4 questions, e.g. \"How does consistent hashing solve the rehashing problem from the earlier slide?\").",
+  "gaps": [
+    {
+      "gap_id": "t07-g1",
+      "title": "Detailed Consistent Hashing Mechanisms and Node Placement",
+      "gap_type": "fragmented_context",
+      "questions": [
+        "Why does consistent hashing not depend on the number of servers?",
+        "How does consistent hashing place both keys and servers on a circle?",
+        "How does consistent hashing handle servers with different capacities?",
+        "What are virtual nodes, and why are they used in consistent hashing?",
+        "Can you explain consistent hashing without the circle diagram?",
+        "How does replication work on a consistent hashing ring?",
+        "How do real systems like DynamoDB or Cassandra use consistent hashing?",
+        "Can you give a small numeric example of consistent hashing with three servers?",
+        "Why is consistent hashing better for elastic cloud systems?",
+        "How does consistent hashing avoid one server getting too many keys?",
+        "What is the rule that links a key to a server on the ring?",
+        "How is a key assigned to a server on the circle, step by step?",
+        "Why do we go clockwise around the ring to find a key's server?",
+        "Which keys move when a server is removed from the ring?",
+        "How does a proxy server use the ring to serve a request?",
+        "How are servers placed on the ring?",
+        "What happens if the servers end up unevenly spaced on the ring?"
+      ],
+      "explanation": "Slides 76 introduces consistent hashing with a circle diagram, slide 84 mentions hot‑spot mitigation, and slide 92 covers request routing, but the detailed algorithm, virtual nodes, capacity weighting, replication, real‑world examples, step‑by‑step key lookup, and proxy usage are scattered or missing, making it hard for students to get a complete picture.",
+      "suggested_fix": "Insert a comprehensive slide after slide 76 that details the consistent‑hashing algorithm, virtual nodes, capacity weighting, key‑to‑node mapping rule, clockwise search, key movement on node churn, replication strategy, and brief examples from DynamoDB/Cassandra.",
+      "related_slide_ids": [
+        75,
+        83,
+        91,
+        131
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t07-g2",
+      "title": "Consistent Hashing Key Movement and Lookup Quantification",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How many keys actually move when a server joins compared to hash mod N?",
+        "How do you look up a key quickly on the ring?",
+        "If I go from four servers to five, roughly what fraction of keys move?"
+      ],
+      "explanation": "Slide 76 introduces consistent hashing and notes that key movement is minimized, but it does not describe the actual lookup procedure (hash then walk clockwise to the first node) nor quantify the expected fraction of keys that relocate when the number of servers changes.",
+      "suggested_fix": "Add a slide that explains the lookup algorithm on the hash ring and shows that adding/removing one server moves roughly 1/N of the keys (where N is the number of servers).",
+      "related_slide_ids": [
+        69,
+        75,
+        83,
+        85
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t07-g3",
+      "title": "Swift ring architecture and lookup",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "The slide says the ring is like an encyclopedia. How does it actually find where an object is stored?",
+        "Are there separate rings for accounts, containers and objects?",
+        "How are account and container databases located using the ring?"
+      ],
+      "explanation": "The ring analogy appears but the deck lacks any detailed description of the ring data structure, separate rings for different entity types, and the lookup process for accounts, containers and objects.",
+      "suggested_fix": "Add a slide after 57 that details the ring architecture, the three separate rings, and the lookup algorithm used to locate objects and databases.",
+      "related_slide_ids": [
+        5,
+        57,
+        75
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    }
+  ]
+}

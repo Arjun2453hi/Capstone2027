@@ -453,3 +453,37 @@ Specifically:
     traces so I can inspect the actual investigation process, not just
     the final text.
 ```
+
+## 15. Gaps — similar questions grouped (added after the first full run)
+
+A report now also lists its **gaps**: each separate thing the deck
+explains badly, with the student questions that exposed it
+(`schema.Gap`: `gap_id`, `title`, `gap_type`, `questions`,
+`explanation`, `suggested_fix`, `related_slide_ids`, `grouped_by`).
+
+- **Grouping hint.** The kickoff message lists questions that look alike
+  together (`grouping.group_similar_questions`, complete linkage). The
+  threshold is the 75th percentile of similarities between questions of
+  the same topic (0.74 on the real deck with bge-small) -- the
+  deck-wide 90th percentile (0.67) chained 11 namespace/veth questions
+  of topic 11 into one group.
+- **The model writes the gaps** in `write_report(gaps=[...])`; the
+  prompt says similar questions share one gap, a question sits in at
+  most one gap, and answered questions sit in none.
+- **Plain code checks them** (`grouping.normalize_gaps`): every question
+  is snapped to a real matched question or dropped, a question claimed
+  twice stays in the first gap, "covered" gaps and empty gaps are
+  dropped, related slides come from Stage 3's best matches. The topic's
+  gap_type becomes the most serious of its gaps.
+- **A gap finding with no usable gaps** is sent back once
+  (`MISSING_GAPS_NUDGE`); after that, or on the last step or a forced
+  conclusion, the questions are grouped by similarity alone and marked
+  `grouped_by="similarity"`.
+- Part reports (large topics) concatenate their gaps with fresh ids.
+- `index.json` lists each topic's gaps with their own severity.
+
+The reports in `output/` were written before gaps existed. Their gaps
+were rebuilt without a model call by `backfill_gaps.py`, from the
+reviewed suggestions that answer each question group
+(`grouped_by="backfill"`). Rerun this stage to get the agent's own
+grouping.

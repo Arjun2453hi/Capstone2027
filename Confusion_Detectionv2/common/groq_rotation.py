@@ -236,3 +236,34 @@ class RotatingCompletions:
                               final_outcome="success", success=True, rotation_count=rotations,
                               request_duration_seconds=self._clock() - started)
             return response
+
+
+def usable_credentials(path=None, fallback_key=None):
+    """Every configured key Groq accepts (one model-list call each, no
+    generation). Rejected keys are reported by slot and skipped, never
+    printed; RotatingCompletions treats an auth error as fatal, so a
+    single bad key in .env.groq-rotation must not reach it."""
+    from groq import Groq
+
+    good = []
+    for credential in load_credentials(path, fallback_key=fallback_key or os.getenv("GROQ_API_KEY")):
+        try:
+            Groq(api_key=credential.value, max_retries=0, timeout=20).models.list()
+            good.append(credential)
+        except Exception as exc:  # noqa: BLE001 -- any failure means the key is not usable
+            print(f"[groq] skipping {credential.identifier}: {type(exc).__name__}")
+    return good
+
+
+class RotatingClient:
+    """A groq.Groq-shaped object (client.chat.completions.create) backed by
+    RotatingCompletions, for code written against a single client, such as
+    the editor's harness. SDK retries are off: the caller owns retries."""
+
+    def __init__(self, credentials, monitor=None):
+        from types import SimpleNamespace
+        from groq import Groq
+
+        self.completions = RotatingCompletions(
+            credentials, monitor=monitor, client_factory=lambda key: Groq(api_key=key.value, max_retries=0))
+        self.chat = SimpleNamespace(completions=self.completions)

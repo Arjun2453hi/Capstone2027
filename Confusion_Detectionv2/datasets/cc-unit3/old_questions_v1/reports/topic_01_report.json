@@ -1,0 +1,66 @@
+{
+  "topic_id": 1,
+  "assigned_slide_ids": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "discovered_slide_ids": [
+    1,
+    3,
+    6,
+    7,
+    9,
+    34,
+    38,
+    41,
+    42,
+    45,
+    61,
+    63,
+    82,
+    83,
+    110,
+    118,
+    127,
+    130,
+    148
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.9,
+  "report_text": "The topic’s slides provide a solid foundation on storage architectures, RAID fundamentals, disk latency, and controller roles. However, two key areas lack depth:\n\n1. RAID level trade‑offs – while RAID is defined, the deck does not explain how each level balances redundancy and performance, leaving students uncertain about the practical implications of choosing a particular RAID configuration.\n\n2. DAS vs. NAS vs. SAN – the slide list these three architectures but does not compare them, so learners cannot see the distinctions in connectivity, use cases, or performance.\n\nAdding concise, focused slides that cover these missing explanations will close the gaps and give students a clearer, more actionable understanding of storage design choices.",
+  "gaps": [
+    {
+      "gap_id": "t01-g1",
+      "title": "RAID level trade‑offs",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do RAID levels trade off redundancy against performance?"
+      ],
+      "explanation": "The slides list RAID levels but do not explain how each level balances redundancy against performance, leaving students unclear about why RAID 0 favors speed while RAID 1 favors safety.",
+      "suggested_fix": "Add a slide after slide 9 that details each common RAID level (0, 1, 5, 6, 10) and discusses its redundancy, fault tolerance, and performance characteristics.",
+      "related_slide_ids": [
+        9
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t01-g2",
+      "title": "Differences among DAS, NAS, and SAN",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is the difference between DAS, NAS and SAN?"
+      ],
+      "explanation": "The slides enumerate DAS, NAS, and SAN but omit a comparison of their connectivity, use cases, and performance characteristics, so students cannot distinguish them.",
+      "suggested_fix": "Insert a slide after slide 6 that contrasts DAS, NAS, and SAN in terms of architecture, typical workloads, and performance trade‑offs.",
+      "related_slide_ids": [
+        6
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

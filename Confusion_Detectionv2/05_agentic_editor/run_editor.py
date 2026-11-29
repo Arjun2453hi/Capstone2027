@@ -46,7 +46,7 @@ DEFAULT_SOURCE_PDF = _PROJECT_ROOT / "data" / "cc-unit2-slides.pdf"
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 # The fact-check's answer is a short list, so it asks for a smaller reply
 # budget than the planner and waits less on the tokens/minute limit.
-FACT_CHECK_MAX_TOKENS = 1500
+FACT_CHECK_MAX_TOKENS = 2500  # 1500 ran out mid-JSON on unit 3 (Groq json_validate_failed), blocking good slides
 
 
 def load_reports(reports_dir: Path) -> dict:
@@ -76,12 +76,18 @@ def plan(deck, dossiers_by_id: dict, reports: dict, topic_ids, min_confidence: f
             skipped[topic_id] = reason
             print(f"[skipped] topic {topic_id}: {reason}")
             continue
-        topic_checked = revise.suggest_for_topic(
-            report, dossier, deck, dossiers_by_id, planner, verifier,
-            earlier=[c.edit for c in checked if c.accepted],
-            progress=lambda message, t=topic_id: print(f"  topic {t}: {message}"),
-            room=room,
-        )
+        # A report with gaps is planned a few gaps per run (one run's call
+        # budget covers MAX_GAPS_PER_RUN of them); one without, as a whole.
+        chunks = [[g.gap_id for g in chunk] for chunk in planner_module.gap_chunks(planner_module.report_gaps(report))] or [None]
+        topic_checked = []
+        for gap_ids in chunks:
+            topic_checked += revise.suggest_for_topic(
+                report, dossier, deck, dossiers_by_id, planner, verifier,
+                earlier=[c.edit for c in checked + topic_checked if c.accepted],
+                progress=lambda message, t=topic_id, g=gap_ids: print(f"  topic {t}{' ' + ','.join(g) if g else ''}: {message}"),
+                room=room,
+                gap_ids=gap_ids,
+            )
         print(f"[planned] topic {topic_id}: {sum(c.accepted for c in topic_checked)} of {len(topic_checked)} accepted")
         checked.extend(topic_checked)
     return checked, skipped
@@ -126,7 +132,8 @@ def main():
 
     deck = upstream.load_deck_json(args.deck)
     gap_input = upstream.load_gap_verification_input_json(args.gap_input)
-    dossiers_by_id = {d.topic_id: d for d in gap_input.topics}
+    dossiers_by_id = importlib.import_module("05_agentic_editor.src.planner").with_gap_questions(
+        {d.topic_id: d for d in gap_input.topics}, load_reports(args.reports_dir))
     plan_path = args.output_dir / "edit_plan.json"
 
     if args.apply_plan is not None:

@@ -32,11 +32,13 @@ from common.llm_monitoring import invoke_monitored
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import ValidationError
 
-from .prompts import FORCED_CONCLUSION_NUDGE, SYSTEM_PROMPT
+from .grouping import most_severe_gap_type, normalize_gaps, similarity_gaps
+from .prompts import FORCED_CONCLUSION_NUDGE, MISSING_GAPS_NUDGE, SYSTEM_PROMPT
 from .schema import GapReport
 from .tools import InvestigationContext, build_tools
 
 MAX_ITERATIONS = 10  # claude.md Section 3: AgentExecutor(max_iterations=10) -- same cap, hand-rolled
+MAX_MISSING_GAP_NUDGES = 1  # asks for missing gaps before grouping by similarity instead
 MAX_RATE_LIMIT_RETRIES = 5  # claude.md Section 11: "e.g. 3 attempts" -- raised after measuring the real backoff needed
 
 # A per-minute limit clears in under a minute. A wait longer than this
@@ -129,6 +131,32 @@ def _is_tool_call_parse_error(exc: Exception) -> bool:
     status = getattr(exc, "status_code", None)
     text = str(exc)
     return status == 400 and ("tool_use_failed" in text or "Failed to parse tool call" in text)
+
+
+def _salvaged_report_args(exc: Exception) -> Optional[dict]:
+    """The write_report arguments inside a call Groq rejected
+    (tool_use_failed), when they parse -- e.g. the model left out a field
+    an older schema required. None if there is nothing usable."""
+    body = getattr(exc, "body", None)
+    error = body.get("error", body) if isinstance(body, dict) else {}
+    raw = error.get("failed_generation") if isinstance(error, dict) else None
+    if not isinstance(raw, str):
+        return None
+    try:
+        call = json.loads(raw)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(call, dict) or call.get("name") != "write_report":
+        return None
+    args = call.get("arguments")
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except (json.JSONDecodeError, TypeError):
+            return None
+    if not isinstance(args, dict) or "gap_type" not in args or "confidence" not in args:
+        return None
+    return args
 
 
 TOOL_CALL_PARSE_ERROR_NUDGE = (
@@ -261,15 +289,55 @@ def _extract_discovered_slide_ids(tool_name: str, result) -> List[int]:
     return []
 
 
-def _build_report(topic_id: int, args: dict, assigned_slide_ids: List[int], discovered_slide_ids: List[int]) -> GapReport:
-    return GapReport(
-        topic_id=args.get("topic_id", topic_id),
+def _topic_questions(ctx: InvestigationContext, topic_id: int):
+    """(questions, best slide per question) this investigation may cite."""
+    if topic_id == -1:
+        return [u.question for u in ctx.unmatched_questions], {}
+    dossier = ctx.dossiers_by_id.get(topic_id)
+    matches = dossier.matched_questions if dossier is not None else []
+    return [m.question for m in matches], {m.question: getattr(m, "best_slide_id", None) for m in matches}
+
+
+SIMILARITY_FALLBACK_NOTE = (
+    "Grouped by question similarity only: the investigation did not say which questions "
+    "belong together, so every matched question is included. Not judged by the agent."
+)
+
+
+def _build_report(
+    topic_id: int,
+    args: dict,
+    assigned_slide_ids: List[int],
+    discovered_slide_ids: List[int],
+    ctx: Optional[InvestigationContext] = None,
+    similarity_fallback: bool = False,
+) -> GapReport:
+    """The report the model wrote, with its gaps cleaned (grouping.py).
+    The topic-level gap_type becomes the most serious of its gaps. With
+    `similarity_fallback`, a non-covered report the model gave no usable
+    gaps gets gaps grouped by question similarity instead."""
+    report = GapReport(
+        topic_id=topic_id,  # the investigation's own topic, whatever the model wrote
         assigned_slide_ids=assigned_slide_ids,
         discovered_slide_ids=sorted(set(discovered_slide_ids)),
         gap_type=args["gap_type"],
         confidence=args["confidence"],
-        report_text=args["report_text"],
+        report_text=str(args.get("report_text") or ""),
     )
+    if ctx is None:
+        return report
+    known, best_slides = _topic_questions(ctx, topic_id)
+    gaps = normalize_gaps(args.get("gaps"), topic_id, known, best_slides)
+    if not report.report_text.strip():
+        # The model may leave the write-up out once it has listed gaps.
+        report.report_text = "\n\n".join(f"{g.title}: {g.explanation}".strip() for g in gaps) or "(The model gave no write-up.)"
+    if not gaps and similarity_fallback and report.gap_type != "covered":
+        gaps = similarity_gaps(
+            topic_id, known, ctx.embed, ctx.question_group_threshold, report.gap_type, best_slides, SIMILARITY_FALLBACK_NOTE
+        )
+    report.gaps = gaps
+    report.gap_type = most_severe_gap_type(gaps, report.gap_type)
+    return report
 
 
 def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int, kickoff_message: str) -> dict:
@@ -285,6 +353,7 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
     assigned_slide_ids: List[int] = list(dossier.slide_ids) if dossier is not None else []
     discovered_slide_ids: List[int] = []
     search_tool_calls_made = 0
+    missing_gap_nudges = 0
 
     messages: List = [
         SystemMessage(content=SYSTEM_PROMPT.format(MAX_STEPS=MAX_ITERATIONS)),
@@ -307,6 +376,17 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
                     "n_tool_calls": step - 1,
                 }
             if _is_tool_call_parse_error(e):
+                salvaged = _salvaged_report_args(e)
+                if salvaged is not None and not (
+                    _claims_unverified_omission(salvaged.get("gap_type", ""), str(salvaged.get("report_text") or ""))
+                    and search_tool_calls_made == 0
+                ):
+                    try:
+                        report = _build_report(topic_id, salvaged, assigned_slide_ids, discovered_slide_ids, ctx, similarity_fallback=True)
+                        print(f"[warn] {topic_label}: write_report call rejected by the provider, its arguments recovered")
+                        return {"report": report, "outcome": "completed", "n_tool_calls": step}
+                    except ValidationError:
+                        pass
                 print(f"[warn] malformed tool-call JSON on {topic_label}, step {step} -- asking for a more concise retry")
                 messages.append(HumanMessage(content=TOOL_CALL_PARSE_ERROR_NUDGE))
                 continue
@@ -341,7 +421,11 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
                 )
                 continue
             try:
-                report = _build_report(topic_id, args, assigned_slide_ids, discovered_slide_ids)
+                report = _build_report(
+                    topic_id, args, assigned_slide_ids, discovered_slide_ids, ctx,
+                    # No nudge left, or no step left to answer one in.
+                    similarity_fallback=missing_gap_nudges >= MAX_MISSING_GAP_NUDGES or step == MAX_ITERATIONS,
+                )
             except ValidationError as e:
                 # e.g. an invalid gap_type -- GapReportArgs types it as
                 # a plain str (the tool schema can't express the
@@ -354,6 +438,19 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
                 messages.append(
                     ToolMessage(
                         content=json.dumps({"error": "invalid_arguments", "reason": str(e)}),
+                        tool_call_id=write_report_call["id"],
+                    )
+                )
+                continue
+            if report.gap_type != "covered" and not report.gaps and _topic_questions(ctx, topic_id)[0]:
+                # A gap finding with no gaps gives the editor nothing to
+                # trace its slides to. Ask once; after that, fall back to
+                # grouping the questions by similarity (above).
+                missing_gap_nudges += 1
+                print(f"[warn] {topic_label}: report had no usable gaps -- asking for them")
+                messages.append(
+                    ToolMessage(
+                        content=json.dumps({"error": "missing_gaps", "reason": MISSING_GAPS_NUDGE.format(gap_type=report.gap_type)}),
                         tool_call_id=write_report_call["id"],
                     )
                 )
@@ -393,10 +490,15 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
             }
         if not (_is_tool_call_parse_error(e) or isinstance(e, GroqRequestTooLarge)):
             raise
-        # Neither has a further loop iteration to retry into here --
-        # fall through to the "model didn't conclude" flagged report
-        # below rather than raising past the step budget.
-        print(f"[warn] {type(e).__name__} on {topic_label} during forced conclusion -- giving up on this topic")
+        salvaged = _salvaged_report_args(e) if _is_tool_call_parse_error(e) else None
+        if salvaged is not None:
+            print(f"[warn] {topic_label}: forced-conclusion write_report rejected by the provider, its arguments recovered")
+            response = AIMessage(content="", tool_calls=[{"name": "write_report", "args": salvaged, "id": "salvaged"}])
+        else:
+            # Neither has a further loop iteration to retry into here --
+            # fall through to the "model didn't conclude" flagged report
+            # below rather than raising past the step budget.
+            print(f"[warn] {type(e).__name__} on {topic_label} during forced conclusion -- giving up on this topic")
 
     tool_calls = getattr(response, "tool_calls", None) or []
     write_report_call = next((c for c in tool_calls if c["name"] == "write_report"), None)
@@ -408,7 +510,7 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
         # the generic cut-short report below instead of being accepted.
         if not (_claims_unverified_omission(args.get("gap_type", ""), args.get("report_text", "")) and search_tool_calls_made == 0):
             try:
-                report = _build_report(topic_id, args, assigned_slide_ids, discovered_slide_ids)
+                report = _build_report(topic_id, args, assigned_slide_ids, discovered_slide_ids, ctx, similarity_fallback=True)
                 return {"report": report, "outcome": "cap_hit", "n_tool_calls": MAX_ITERATIONS + 1}
             except ValidationError:
                 # No further loop iteration to retry into here either --

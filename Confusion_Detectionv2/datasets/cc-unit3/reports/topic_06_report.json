@@ -1,0 +1,92 @@
+{
+  "topic_id": 6,
+  "assigned_slide_ids": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+  ],
+  "discovered_slide_ids": [
+    63,
+    68,
+    69
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.935,
+  "report_text": "Judged by question group (grouped.py): 13 matched questions.\n\nGap t06-g1 (shallow_coverage, confidence 0.92, after slide 70): Drawbacks of range and hash partitioning. Slide 70 explains range partitioning but does not discuss how skewed key distributions (e.g., timestamps) can concentrate many items in a single partition, causing hot spots. Fix: Add a slide that illustrates key‑range skew, shows examples (e.g., time‑based data), and explains why hot spots arise and mitigation strategies.\n\nGap t06-g2 (fragmented_context, confidence 0.95, after slide 64, re-checked against a deck-wide keyword search): Swift object placement using consistent hashing. Slide 57 introduces Swift but does not explain how the Swift ring uses a hash ring to locate objects or its similarity to consistent hashing. Fix: Add a slide that explains the Swift ring, its hash‑based placement algorithm, and how it mirrors consistent hashing.\n\nGap t06-g3 (complete_omission, low priority, confidence 0.95, after slide 69): Vertical vs horizontal partitioning. Slide 69 explains horizontal partitioning but does not mention vertical partitioning at all. Fix: Add a slide that defines vertical partitioning and contrasts it with horizontal partitioning.\n\nGap t06-g4 (shallow_coverage, low priority, confidence 0.90, after slide 69): Why combine partitioning with replication. Replication is mentioned later (slide 132) but the deck never explains the reasons for using replication together with partitioning. Fix: Insert a slide that explains the benefits of pairing partitioning with replication (fault‑tolerance, load balancing, availability).\n\nAnswered by the deck: G101 (1 questions, e.g. \"How does a composite key like (user_id, timestamp) help with range queries?\").\n\nAnswered by the deck: G30 (4 questions, e.g. \"What is the goal of schema-based partitioning?\").\n\nAnswered by the deck: G66 (2 questions, e.g. \"Why isn't random assignment of records to nodes used much, even though it spreads data evenly?\").",
+  "gaps": [
+    {
+      "gap_id": "t06-g1",
+      "title": "Drawbacks of range and hash partitioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why can key-range partitioning create hot spots, for example with timestamps?",
+        "Why does hash partitioning make range queries inefficient?"
+      ],
+      "explanation": "Slide 70 explains range partitioning but does not discuss how skewed key distributions (e.g., timestamps) can concentrate many items in a single partition, causing hot spots.",
+      "suggested_fix": "Add a slide that illustrates key‑range skew, shows examples (e.g., time‑based data), and explains why hot spots arise and mitigation strategies.",
+      "related_slide_ids": [
+        69,
+        71
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t06-g2",
+      "title": "Swift object placement using consistent hashing",
+      "gap_type": "fragmented_context",
+      "questions": [
+        "How does Swift use hashing to find objects?",
+        "How is the Swift ring similar to consistent hashing?"
+      ],
+      "explanation": "Slide 57 introduces Swift but does not explain how the Swift ring uses a hash ring to locate objects or its similarity to consistent hashing.",
+      "suggested_fix": "Add a slide that explains the Swift ring, its hash‑based placement algorithm, and how it mirrors consistent hashing.",
+      "related_slide_ids": [
+        56,
+        63,
+        75
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t06-g3",
+      "title": "Vertical vs horizontal partitioning",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How is vertical partitioning different from horizontal partitioning?"
+      ],
+      "explanation": "Slide 69 explains horizontal partitioning but does not mention vertical partitioning at all.",
+      "suggested_fix": "Add a slide that defines vertical partitioning and contrasts it with horizontal partitioning.",
+      "related_slide_ids": [
+        67,
+        68
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t06-g4",
+      "title": "Why combine partitioning with replication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why is partitioning usually combined with replication?"
+      ],
+      "explanation": "Replication is mentioned later (slide 132) but the deck never explains the reasons for using replication together with partitioning.",
+      "suggested_fix": "Insert a slide that explains the benefits of pairing partitioning with replication (fault‑tolerance, load balancing, availability).",
+      "related_slide_ids": [
+        68,
+        97
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

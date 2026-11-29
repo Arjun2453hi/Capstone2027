@@ -1,0 +1,76 @@
+{
+  "topic_id": 5,
+  "assigned_slide_ids": [
+    58,
+    59,
+    60,
+    61,
+    62
+  ],
+  "discovered_slide_ids": [
+    1,
+    54,
+    58,
+    60,
+    61,
+    76,
+    78,
+    79,
+    80,
+    82,
+    96,
+    103,
+    107,
+    116,
+    124,
+    130,
+    131,
+    132,
+    136,
+    140,
+    141,
+    142,
+    148
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.35,
+  "report_text": "The investigation into Topic 5 (slides 58-62) revealed that while the slides provide a solid foundation on DynamoDB basics—covering tables, items, attributes, primary keys, and secondary indexes—they fall short on two key areas. First, the deck does not explain global secondary indexes or how data is partitioned and distributed across nodes, leaving students with incomplete answers to questions about these topics. Second, the slides omit discussion of Dynamo-style consistency quorums (w and r) and the mechanisms used to repair missing data, which are essential for understanding Dynamo’s fault tolerance. The investigation was cut short before a full verification of the entire deck, so the confidence in these conclusions is moderate. Adding targeted slides that cover global secondary indexes, partition distribution, quorum consistency, and repair mechanisms would close these gaps and provide a more comprehensive understanding of DynamoDB for students.",
+  "gaps": [
+    {
+      "gap_id": "t05-g1",
+      "title": "Global Secondary Indexes and Partition Distribution",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is DynamoDB?",
+        "How does DynamoDB handle global secondary indexes?",
+        "What are tables, items and attributes in DynamoDB?",
+        "What are secondary indexes in DynamoDB used for?",
+        "How does DynamoDB distribute data across partitions?"
+      ],
+      "explanation": "The slides cover basic DynamoDB concepts, tables, items, attributes, primary keys, and secondary indexes, but they do not explain how global secondary indexes work or how data is distributed across partitions in detail. Students asking about global secondary indexes and partition distribution find the information incomplete.",
+      "suggested_fix": "Add a new slide after slide 62 that explains the concept of global secondary indexes, their partitioning strategy, and how DynamoDB distributes data across partitions, including hash functions and partition management.",
+      "related_slide_ids": [
+        58,
+        59,
+        60
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t05-g2",
+      "title": "Consistency Quorums and Repair Mechanisms",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How do Dynamo-style databases use w and r?",
+        "What are the two mechanisms Dynamo-style stores use to repair missing data?"
+      ],
+      "explanation": "The topic slides do not mention the use of w and r parameters for write and read quorums, nor do they describe the two mechanisms Dynamo-style stores use to repair missing data. These concepts are not covered in the deck, and searches for related terms did not find relevant content within this topic or its neighbors.",
+      "suggested_fix": "Insert a slide after slide 62 that introduces the quorum model (w and r), explains how Dynamo achieves consistency, and outlines the repair mechanisms such as hinted handoff and anti-entropy processes.",
+      "related_slide_ids": [
+        58,
+        61
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

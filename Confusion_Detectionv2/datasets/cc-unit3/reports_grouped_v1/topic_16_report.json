@@ -1,0 +1,210 @@
+{
+  "topic_id": 16,
+  "assigned_slide_ids": [
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162
+  ],
+  "discovered_slide_ids": [
+    154,
+    158,
+    159,
+    160
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.892,
+  "report_text": "Judged by question group (grouped.py): 34 matched questions.\n\nGap t16-g1 (fragmented_context, confidence 0.90, after slide 161): Failure handling, timeouts, and in‑doubt state in 2PC. Slides 160‑161 describe the normal two‑phase commit flow but omit any discussion of participant or coordinator crashes, message loss, timeout mechanisms, the in‑doubt state, or recovery actions, leaving these questions unanswered and scattered across the deck. Fix: Insert a dedicated slide (or slides) that outlines all failure scenarios, timeout policies, the definition of the in‑doubt state, and the actions participants and the coordinator take when messages are missing.\n\nGap t16-g2 (shallow_coverage, confidence 0.95, after slide 160): Coordinator failure and recovery in Two-Phase Commit. Slides 160‑162 describe the phases of 2PC but do not explain what occurs when the coordinator crashes, how it recovers, or why it is a single point of failure. Fix: Add a slide that details coordinator crash scenarios, recovery procedures, and the resulting blocking behavior.\n\nGap t16-g3 (complete_omission, confidence 0.96, after slide 161, re-checked against a deck-wide keyword search): Network failure handling during 2PC Phase 2. Slide 161 outlines commit/abort decisions in Phase 2 but does not discuss the scenario where network communication is lost while messages are being exchanged. Fix: Include a slide that details timeout, retry, and abort strategies for network failures during the commit phase of two‑phase commit.\n\nGap t16-g4 (complete_omission, confidence 0.95, after slide 160, re-checked against a deck-wide keyword search): Two‑Phase Commit recovery after crash. Slide 160 only describes Phase 1 of the Two‑Phase Commit protocol; it does not cover the recovery procedure when a participant restarts, nor how it determines the final commit/abort decision for a transaction left in the Ready state. Fix: Insert a slide detailing the 2PC recovery protocol, including coordinator logs, participant queries, and handling of Ready‑state transactions after a crash.\n\nGap t16-g5 (complete_omission, confidence 0.80, after slide 159): Weaknesses and limited cloud adoption of 2PC. The presented slides focus on the protocol steps and do not discuss its well‑known drawbacks (blocking, performance cost, need for synchronous communication) nor why cloud services prefer non‑blocking alternatives. Fix: Create a slide summarizing the primary weaknesses of 2PC and why modern cloud architectures favor protocols like Paxos or Raft.\n\nGap t16-g6 (complete_omission, confidence 0.90, after slide 159): Blocking nature of Two-Phase Commit and non‑blocking alternatives. The deck’s commit‑protocol slides (159‑162) never mention that 2PC can block or introduce three‑phase commit as a non‑blocking alternative. Fix: Insert a slide explaining why 2PC is a blocking protocol and briefly describe the three‑phase commit as a non‑blocking solution.\n\nGap t16-g7 (shallow_coverage, confidence 0.85, after slide 159, re-checked against a deck-wide keyword search): Inter‑site decision communication. Slide 132 covers leaderless replication writes when a node is down but does not address how sites (nodes) communicate decisions to each other. Fix: Add a slide describing the coordination protocol (e.g., quorum, gossip) that lets nodes share decision outcomes.\n\nGap t16-g8 (shallow_coverage, confidence 0.95, after slide 155): Concrete examples for each ACID property. Slide 155 defines the ACID properties but only gives a concrete example for Consistency (money‑transfer total). Atomicity, Isolation and Durability are described without real‑world illustrations, so students cannot see how they apply in practice. Fix: Add a slide after 155 that provides a clear, practical example for Atomicity, Isolation, and Durability (e.g., atomic rollback of a failed transfer, isolation of concurrent transfers, durability via write‑ahead logging).\n\nGap t16-g9 (complete_omission, confidence 0.90, after slide 160, re-checked against a deck-wide keyword search): Locks after coordinator failure. Slide 160 mentions pre‑committed state but gives no information about what participants do with their locks if the coordinator crashes. Fix: Add a slide that explains that participants must retain their locks until the coordinator recovers or a recovery protocol aborts the transaction.\n\nGap t16-g10 (shallow_coverage, confidence 0.85, after slide 160): Why locks are kept in pre‑committed state. Slide 160 states a site cannot abort after entering the pre‑committed state, but it does not explain that the locks are kept to preserve atomicity and prevent other transactions from accessing the data. Fix: Extend slide 160 with a brief note that locks are retained to guarantee consistency until the final commit/abort decision.\n\nGap t16-g11 (shallow_coverage, confidence 0.80, after slide 159): Role of log records in crash recovery. Slide 159 mentions that log records exist but does not explain how they are used by the coordinator or participants to recover the transaction state after a crash. Fix: Add a slide that walks through the recovery algorithm using the prepare, commit, and abort log entries.\n\nAnswered by the deck: G37 (4 questions, e.g. \"How does a private workspace solve the nested transaction problem?\").\n\nAnswered by the deck: G124 (1 questions, e.g. \"What is the job of the transaction coordinator?\").\n\nAnswered by the deck: G86 (2 questions, e.g. \"What does the local transaction manager at each site do?\").\n\nAnswered by the deck: G53 (3 questions, e.g. \"Is there a protocol that avoids blocking, like three-phase commit?\").\n\nNot judged (no verdict in the reply): 4 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t16-g1",
+      "title": "Failure handling, timeouts, and in‑doubt state in 2PC",
+      "gap_type": "fragmented_context",
+      "questions": [
+        "What happens if a site never receives the commit T message?",
+        "What happens if a site crashes before sending Ready T?",
+        "Can a site abort by itself after sending Ready T if the coordinator is down?",
+        "What happens if a site crashes after sending Ready T?",
+        "How does the coordinator decide to abort if a site doesn't reply?",
+        "What does a site do if it sent Ready T but never hears back from the coordinator?",
+        "Can you walk through a failure case in two-phase commit step by step?",
+        "Do sites use timeouts in two-phase commit?",
+        "What is the in-doubt state in two-phase commit?",
+        "How long can sites stay stuck waiting in two-phase commit?"
+      ],
+      "explanation": "Slides 160‑161 describe the normal two‑phase commit flow but omit any discussion of participant or coordinator crashes, message loss, timeout mechanisms, the in‑doubt state, or recovery actions, leaving these questions unanswered and scattered across the deck.",
+      "suggested_fix": "Insert a dedicated slide (or slides) that outlines all failure scenarios, timeout policies, the definition of the in‑doubt state, and the actions participants and the coordinator take when messages are missing.",
+      "related_slide_ids": [
+        158,
+        159,
+        160,
+        161
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g2",
+      "title": "Coordinator failure and recovery in Two-Phase Commit",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does the coordinator recover after it restarts?",
+        "What if the coordinator crashes after logging Commit T but before sending it?",
+        "Why is the coordinator a single point of failure in two-phase commit?",
+        "What happens in two-phase commit if the coordinator crashes in the middle?"
+      ],
+      "explanation": "Slides 160‑162 describe the phases of 2PC but do not explain what occurs when the coordinator crashes, how it recovers, or why it is a single point of failure.",
+      "suggested_fix": "Add a slide that details coordinator crash scenarios, recovery procedures, and the resulting blocking behavior.",
+      "related_slide_ids": [
+        103,
+        159,
+        160
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g3",
+      "title": "Network failure handling during 2PC Phase 2",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens if the network fails during phase 2?",
+        "What happens if the Done message is lost?"
+      ],
+      "explanation": "Slide 161 outlines commit/abort decisions in Phase 2 but does not discuss the scenario where network communication is lost while messages are being exchanged.",
+      "suggested_fix": "Include a slide that details timeout, retry, and abort strategies for network failures during the commit phase of two‑phase commit.",
+      "related_slide_ids": [
+        132,
+        160
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g4",
+      "title": "Two‑Phase Commit recovery after crash",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How does a site find out the final result after recovering from a crash?",
+        "What does a site do with a transaction it finds in the Ready state after restarting?"
+      ],
+      "explanation": "Slide 160 only describes Phase 1 of the Two‑Phase Commit protocol; it does not cover the recovery procedure when a participant restarts, nor how it determines the final commit/abort decision for a transaction left in the Ready state.",
+      "suggested_fix": "Insert a slide detailing the 2PC recovery protocol, including coordinator logs, participant queries, and handling of Ready‑state transactions after a crash.",
+      "related_slide_ids": [
+        103,
+        154,
+        159
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g5",
+      "title": "Weaknesses and limited cloud adoption of 2PC",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What are the main weaknesses of two-phase commit?",
+        "Why isn't two-phase commit used much across many services in the cloud?"
+      ],
+      "explanation": "The presented slides focus on the protocol steps and do not discuss its well‑known drawbacks (blocking, performance cost, need for synchronous communication) nor why cloud services prefer non‑blocking alternatives.",
+      "suggested_fix": "Create a slide summarizing the primary weaknesses of 2PC and why modern cloud architectures favor protocols like Paxos or Raft.",
+      "related_slide_ids": [
+        158,
+        161
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g6",
+      "title": "Blocking nature of Two-Phase Commit and non‑blocking alternatives",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Is there a protocol that avoids blocking, like three-phase commit?",
+        "Why is two-phase commit called a blocking protocol?"
+      ],
+      "explanation": "The deck’s commit‑protocol slides (159‑162) never mention that 2PC can block or introduce three‑phase commit as a non‑blocking alternative.",
+      "suggested_fix": "Insert a slide explaining why 2PC is a blocking protocol and briefly describe the three‑phase commit as a non‑blocking solution.",
+      "related_slide_ids": [
+        158
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g7",
+      "title": "Inter‑site decision communication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can the sites ask each other what the decision was?"
+      ],
+      "explanation": "Slide 132 covers leaderless replication writes when a node is down but does not address how sites (nodes) communicate decisions to each other.",
+      "suggested_fix": "Add a slide describing the coordination protocol (e.g., quorum, gossip) that lets nodes share decision outcomes.",
+      "related_slide_ids": [
+        91,
+        158
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g8",
+      "title": "Concrete examples for each ACID property",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does each of the ACID properties mean, with an example?"
+      ],
+      "explanation": "Slide 155 defines the ACID properties but only gives a concrete example for Consistency (money‑transfer total). Atomicity, Isolation and Durability are described without real‑world illustrations, so students cannot see how they apply in practice.",
+      "suggested_fix": "Add a slide after 155 that provides a clear, practical example for Atomicity, Isolation, and Durability (e.g., atomic rollback of a failed transfer, isolation of concurrent transfers, durability via write‑ahead logging).",
+      "related_slide_ids": [
+        154
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g9",
+      "title": "Locks after coordinator failure",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens to the locks held by sites when the coordinator fails?"
+      ],
+      "explanation": "Slide 160 mentions pre‑committed state but gives no information about what participants do with their locks if the coordinator crashes.",
+      "suggested_fix": "Add a slide that explains that participants must retain their locks until the coordinator recovers or a recovery protocol aborts the transaction.",
+      "related_slide_ids": [
+        131,
+        159
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g10",
+      "title": "Why locks are kept in pre‑committed state",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why do sites have to keep holding locks in the pre-committed state?"
+      ],
+      "explanation": "Slide 160 states a site cannot abort after entering the pre‑committed state, but it does not explain that the locks are kept to preserve atomicity and prevent other transactions from accessing the data.",
+      "suggested_fix": "Extend slide 160 with a brief note that locks are retained to guarantee consistency until the final commit/abort decision.",
+      "related_slide_ids": [
+        158,
+        159
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t16-g11",
+      "title": "Role of log records in crash recovery",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do the log records help after a crash in two-phase commit?"
+      ],
+      "explanation": "Slide 159 mentions that log records exist but does not explain how they are used by the coordinator or participants to recover the transaction state after a crash.",
+      "suggested_fix": "Add a slide that walks through the recovery algorithm using the prepare, commit, and abort log entries.",
+      "related_slide_ids": [
+        158,
+        161
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "topic_id": 0,
+  "assigned_slide_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "discovered_slide_ids": [
+    4,
+    5
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.92,
+  "report_text": "Judged by question group (grouped.py): 8 matched questions.\n\nGap t00-g1 (complete_omission, confidence 0.95, after slide 6): Ring metadata and construction not covered. The shown slides discuss storage types, Swift partitions, and various replication strategies, but none mention a ring structure, its contents, or how it is built and distributed among nodes. Fix: Add a slide explaining the ring concept, its stored metadata (e.g., node IDs, token ranges), the component that builds it, and how it is propagated to all nodes.\n\nGap t00-g2 (shallow_coverage, confidence 0.95, after slide 5): Reason for evenly sized blocks in block storage. Slide 5 mentions that block storage chunks data into evenly sized volumes but does not explain why this design choice is made. Fix: Add a slide that explains the benefits of fixed‑size blocks (e.g., alignment, reduced fragmentation, efficient indexing and I/O scheduling).\n\nGap t00-g3 (complete_omission, confidence 0.90, after slide 5): Risks of over‑subscribing storage. None of the shown slides discuss storage over‑subscription or its potential hazards. Fix: Insert a slide describing what storage over‑subscription is and why it can lead to performance degradation and SLA violations.\n\nGap t00-g4 (shallow_coverage, confidence 0.92, after slide 6): Missing description of core object storage tasks. Slides 6 and 49 describe structure and metadata but do not list the primary functions such as storing, retrieving, replication, durability, and lifecycle management. Fix: Add a slide enumerating and briefly explaining the main tasks of an object storage system.\n\nGap t00-g5 (shallow_coverage, confidence 0.88, after slide 6): Missing explanation why object storage runs on cheap commodity hardware. The slides discuss architecture but do not explain how the stateless, flat‑namespace design enables use of inexpensive hardware. Fix: Insert a slide that explains the cost advantages of object storage, e.g., commodity servers, no need for complex RAID, etc.\n\nAnswered by the deck: G87 (1 questions, e.g. \"Where would something like photos or videos usually be stored, and why?\").\n\nAnswered by the deck: G39 (3 questions, e.g. \"Why is unstructured data harder to store in a database than structured data?\").\n\nNot judged (no verdict in the reply): 1 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t00-g1",
+      "title": "Ring metadata and construction not covered",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What information is stored in the ring?",
+        "Who builds the ring and how is it shared with all nodes?",
+        "What information does each node need to know about the ring?"
+      ],
+      "explanation": "The shown slides discuss storage types, Swift partitions, and various replication strategies, but none mention a ring structure, its contents, or how it is built and distributed among nodes.",
+      "suggested_fix": "Add a slide explaining the ring concept, its stored metadata (e.g., node IDs, token ranges), the component that builds it, and how it is propagated to all nodes.",
+      "related_slide_ids": [
+        5,
+        114
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t00-g2",
+      "title": "Reason for evenly sized blocks in block storage",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why does block storage split data into evenly sized blocks?"
+      ],
+      "explanation": "Slide 5 mentions that block storage chunks data into evenly sized volumes but does not explain why this design choice is made.",
+      "suggested_fix": "Add a slide that explains the benefits of fixed‑size blocks (e.g., alignment, reduced fragmentation, efficient indexing and I/O scheduling).",
+      "related_slide_ids": [
+        4
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t00-g3",
+      "title": "Risks of over‑subscribing storage",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is over-subscribing storage risky?"
+      ],
+      "explanation": "None of the shown slides discuss storage over‑subscription or its potential hazards.",
+      "suggested_fix": "Insert a slide describing what storage over‑subscription is and why it can lead to performance degradation and SLA violations.",
+      "related_slide_ids": [
+        4,
+        20
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t00-g4",
+      "title": "Missing description of core object storage tasks",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What are the most important tasks an object storage system has to handle?"
+      ],
+      "explanation": "Slides 6 and 49 describe structure and metadata but do not list the primary functions such as storing, retrieving, replication, durability, and lifecycle management.",
+      "suggested_fix": "Add a slide enumerating and briefly explaining the main tasks of an object storage system.",
+      "related_slide_ids": [
+        5,
+        49
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t00-g5",
+      "title": "Missing explanation why object storage runs on cheap commodity hardware",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why can object storage run on cheap commodity hardware?"
+      ],
+      "explanation": "The slides discuss architecture but do not explain how the stateless, flat‑namespace design enables use of inexpensive hardware.",
+      "suggested_fix": "Insert a slide that explains the cost advantages of object storage, e.g., commodity servers, no need for complex RAID, etc.",
+      "related_slide_ids": [
+        5,
+        49
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

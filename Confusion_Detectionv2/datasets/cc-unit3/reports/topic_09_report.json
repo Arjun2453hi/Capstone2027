@@ -1,0 +1,41 @@
+{
+  "topic_id": 9,
+  "assigned_slide_ids": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+  ],
+  "discovered_slide_ids": [
+    89
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.95,
+  "report_text": "Judged by question group (grouped.py): 17 matched questions.\n\nGap t09-g1 (shallow_coverage, confidence 0.95, after slide 90, re-checked against a deck-wide keyword search): Swift replication and rebalancing mechanisms. No slide describes Swift's default three‑replica placement or the rebalancing process triggered by node addition/removal; existing slides only mention partitions and generic rebalancing. Fix: Insert a slide after 58 that explains the ring’s replica placement (default 3) and the algorithm for rebalancing partitions when capacity changes.\n\nAnswered by the deck: G13 (8 questions, e.g. \"How is vertical partitioning different from horizontal partitioning?\").\n\nAnswered by the deck: G68 (2 questions, e.g. \"How does adding a random number to a hot key help, and what does it cost on reads?\").",
+  "gaps": [
+    {
+      "gap_id": "t09-g1",
+      "title": "Swift replication and rebalancing mechanisms",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does Swift keep three replicas of every object?",
+        "How does Swift rebalance data after adding capacity?"
+      ],
+      "explanation": "No slide describes Swift's default three‑replica placement or the rebalancing process triggered by node addition/removal; existing slides only mention partitions and generic rebalancing.",
+      "suggested_fix": "Insert a slide after 58 that explains the ring’s replica placement (default 3) and the algorithm for rebalancing partitions when capacity changes.",
+      "related_slide_ids": [
+        57,
+        84,
+        89
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    }
+  ]
+}

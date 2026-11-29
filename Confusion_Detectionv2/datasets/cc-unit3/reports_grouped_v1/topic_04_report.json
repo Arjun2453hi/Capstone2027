@@ -1,0 +1,200 @@
+{
+  "topic_id": 4,
+  "assigned_slide_ids": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "discovered_slide_ids": [
+    48,
+    55,
+    56,
+    57
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.905,
+  "report_text": "Judged by question group (grouped.py): 34 matched questions.\n\nGap t04-g1 (shallow_coverage, confidence 0.90, after slide 58): Swift partition‑to‑node assignment and ring mapping. Slide 58 notes that adding a node leads to reassigning partitions but does not describe the ring‑based mapping process or the exact steps taken during node addition. Fix: Add a slide that explains the ring’s partition‑to‑node mapping, the rebalancing steps, and how physical disks are selected.\n\nGap t04-g2 (complete_omission, confidence 0.95, after slide 56, re-checked against a deck-wide keyword search): Missing explanation of version vectors. None of the shown slides (135‑136) discuss version vectors or vector clocks; they only talk about single version numbers per key, so students have no material to answer any of these questions. Fix: Insert a slide that defines version vectors, shows how to compare them, explains incrementing, and distinguishes them from simple version numbers and vector clocks.\n\nGap t04-g3 (complete_omission, confidence 0.95, after slide 58, re-checked against a deck-wide keyword search): Swift ring architecture and lookup mechanism. None of the shown slides describe the Swift ring, its structure, or how it maps objects, accounts, and containers to locations. Fix: Insert a slide that introduces the Swift ring, its purpose, and the lookup process for objects, accounts, and containers.\n\nGap t04-g4 (shallow_coverage, confidence 0.85, after slide 58): Swift partition count and selection algorithm. Slide 58 mentions that storage is broken into partitions but does not explain how many partitions exist or the hashing algorithm used to map objects to partitions. Fix: Add a slide detailing the default number of partitions, the hash function, and how objects are assigned to partitions.\n\nGap t04-g5 (shallow_coverage, confidence 0.90, after slide 57): Swift ring hashing mechanism. Slide 57 shows an illustration of OpenStack Swift but does not explain how Swift hashes object identifiers or how its ring maps to consistent hashing concepts. Fix: Add a slide that details Swift's ring architecture, the hash function used for object placement, and a comparison to consistent hashing.\n\nGap t04-g6 (shallow_coverage, confidence 0.95, after slide 49): Why REST messages are stateless. Slide 49 states that REST messages are \"stateless\" but does not explain the rationale behind statelessness (i.e., each request carries all needed information and the server keeps no session state). Fix: Add a slide that explains the concept of statelessness in REST, why it matters, and how it simplifies scaling.\n\nGap t04-g7 (shallow_coverage, confidence 0.90, after slide 58): Swift object upload workflow. Slides 57 and 58 only introduce Swift components (accounts, containers, objects, partitions) but provide no step‑by‑step description of how an object is uploaded, mapped to a partition, and persisted on disks. Fix: Insert a slide that walks through the upload process: client PUT request, authentication, container lookup, partition assignment, replication, and disk write.\n\nGap t04-g8 (shallow_coverage, confidence 0.90, after slide 58): Swift replication factor of three. Slide 58 mentions a replication system but does not explain that Swift keeps exactly three replicas per object. Fix: Add a slide describing Swift's default three‑replica policy and how it is enforced.\n\nGap t04-g9 (complete_omission, confidence 0.90, after slide 58): Swift zones purpose. The slides do not mention Swift zones at all. Fix: Add a slide explaining Swift zones, their role in fault isolation and data placement.\n\nGap t04-g10 (complete_omission, confidence 0.90, after slide 58): Design differences between Swift and S3. Slide 56 covers S3 features, while slide 58 covers Swift basics, but no comparative discussion is provided. Fix: Add a comparative slide highlighting key architectural differences between Swift and S3.\n\nGap t04-g11 (shallow_coverage, confidence 0.85, after slide 58): Swift replica placement across disks. Slide 58 mentions replication but does not describe the strategy for distributing replicas across disks or failure domains. Fix: Add a slide describing Swift’s replica placement policy (e.g., different nodes, different zones).\n\nAnswered by the deck: G15 (6 questions, e.g. \"What kind of metadata is kept with each object in object storage?\").\n\nAnswered by the deck: G98 (1 questions, e.g. \"What are the different ways of accessing Amazon S3?\").\n\nAnswered by the deck: G60 (2 questions, e.g. \"How can I control who can access my objects in S3?\").\n\nAnswered by the deck: G62 (2 questions, e.g. \"How does S3 protect data against device failures?\").\n\nAnswered by the deck: G58 (2 questions, e.g. \"What are accounts, containers and objects in OpenStack Swift?\").\n\nAnswered by the deck: G64 (2 questions, e.g. \"What happens to old versions of an object when versioning is enabled in S3?\").\n\nNot judged (no verdict in the reply): 3 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t04-g1",
+      "title": "Swift partition‑to‑node assignment and ring mapping",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does Swift rebalance data after adding capacity?",
+        "How does Swift decide which node gets which partitions?",
+        "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+        "What happens to partitions when a new node is added to Swift?",
+        "How are partitions mapped to physical disks in Swift?"
+      ],
+      "explanation": "Slide 58 notes that adding a node leads to reassigning partitions but does not describe the ring‑based mapping process or the exact steps taken during node addition.",
+      "suggested_fix": "Add a slide that explains the ring’s partition‑to‑node mapping, the rebalancing steps, and how physical disks are selected.",
+      "related_slide_ids": [
+        57,
+        84
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g2",
+      "title": "Missing explanation of version vectors",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What does it mean if one version vector is greater than another?",
+        "How is a version vector incremented, step by step?",
+        "What is the difference between a version number and a version vector?",
+        "Can you explain version vectors in simple terms?",
+        "Is a version vector the same as a vector clock?"
+      ],
+      "explanation": "None of the shown slides (135‑136) discuss version vectors or vector clocks; they only talk about single version numbers per key, so students have no material to answer any of these questions.",
+      "suggested_fix": "Insert a slide that defines version vectors, shows how to compare them, explains incrementing, and distinguishes them from simple version numbers and vector clocks.",
+      "related_slide_ids": [
+        55,
+        135
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g3",
+      "title": "Swift ring architecture and lookup mechanism",
+      "gap_type": "complete_omission",
+      "questions": [
+        "The slide says the ring is like an encyclopedia. How does it actually find where an object is stored?",
+        "Are there separate rings for accounts, containers and objects?",
+        "How are account and container databases located using the ring?"
+      ],
+      "explanation": "None of the shown slides describe the Swift ring, its structure, or how it maps objects, accounts, and containers to locations.",
+      "suggested_fix": "Insert a slide that introduces the Swift ring, its purpose, and the lookup process for objects, accounts, and containers.",
+      "related_slide_ids": [
+        5,
+        57
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g4",
+      "title": "Swift partition count and selection algorithm",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How many partitions does a Swift cluster have, and how is that chosen?",
+        "How does Swift decide which partition an object goes into?"
+      ],
+      "explanation": "Slide 58 mentions that storage is broken into partitions but does not explain how many partitions exist or the hashing algorithm used to map objects to partitions.",
+      "suggested_fix": "Add a slide detailing the default number of partitions, the hash function, and how objects are assigned to partitions.",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g5",
+      "title": "Swift ring hashing mechanism",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does Swift use hashing to find objects?",
+        "How is the Swift ring similar to consistent hashing?"
+      ],
+      "explanation": "Slide 57 shows an illustration of OpenStack Swift but does not explain how Swift hashes object identifiers or how its ring maps to consistent hashing concepts.",
+      "suggested_fix": "Add a slide that details Swift's ring architecture, the hash function used for object placement, and a comparison to consistent hashing.",
+      "related_slide_ids": [
+        56,
+        75
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g6",
+      "title": "Why REST messages are stateless",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why are REST messages described as stateless?"
+      ],
+      "explanation": "Slide 49 states that REST messages are \"stateless\" but does not explain the rationale behind statelessness (i.e., each request carries all needed information and the server keeps no session state).",
+      "suggested_fix": "Add a slide that explains the concept of statelessness in REST, why it matters, and how it simplifies scaling.",
+      "related_slide_ids": [
+        48
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g7",
+      "title": "Swift object upload workflow",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can you walk through storing an object in Swift from upload to disk?"
+      ],
+      "explanation": "Slides 57 and 58 only introduce Swift components (accounts, containers, objects, partitions) but provide no step‑by‑step description of how an object is uploaded, mapped to a partition, and persisted on disks.",
+      "suggested_fix": "Insert a slide that walks through the upload process: client PUT request, authentication, container lookup, partition assignment, replication, and disk write.",
+      "related_slide_ids": [
+        56,
+        57
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g8",
+      "title": "Swift replication factor of three",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does Swift keep three replicas of every object?"
+      ],
+      "explanation": "Slide 58 mentions a replication system but does not explain that Swift keeps exactly three replicas per object.",
+      "suggested_fix": "Add a slide describing Swift's default three‑replica policy and how it is enforced.",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g9",
+      "title": "Swift zones purpose",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What are zones in Swift and why are they used?"
+      ],
+      "explanation": "The slides do not mention Swift zones at all.",
+      "suggested_fix": "Add a slide explaining Swift zones, their role in fault isolation and data placement.",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g10",
+      "title": "Design differences between Swift and S3",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How is Swift's design different from S3's?"
+      ],
+      "explanation": "Slide 56 covers S3 features, while slide 58 covers Swift basics, but no comparative discussion is provided.",
+      "suggested_fix": "Add a comparative slide highlighting key architectural differences between Swift and S3.",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t04-g11",
+      "title": "Swift replica placement across disks",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does Swift place replicas of a partition on different disks?"
+      ],
+      "explanation": "Slide 58 mentions replication but does not describe the strategy for distributing replicas across disks or failure domains.",
+      "suggested_fix": "Add a slide describing Swift’s replica placement policy (e.g., different nodes, different zones).",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

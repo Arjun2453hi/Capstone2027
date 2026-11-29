@@ -1,0 +1,44 @@
+{
+  "topic_id": 2,
+  "assigned_slide_ids": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "discovered_slide_ids": [
+    22
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 12 matched questions.\n\nGap t02-g1 (shallow_coverage, confidence 0.90, after slide 23): Underlying implementation and benefits of cloud object storage. Slides 17, 18, 20, 21 and 23 cover architecture layers, universal access, multitenancy, pros/cons and service model, but they do not explain the key/value store abstraction, elasticity mechanisms, why object storage is preferred, or the cost‑benefit analysis. Fix: Insert a slide that explains the key/value/object store model, automatic scaling (elasticity), advantages of object storage (metadata, durability, cost), and how these lead to lower total cost of ownership.\n\nAnswered by the deck: G3 (11 questions, e.g. \"Why should cloud storage be independent of the VM the application runs on?\").",
+  "gaps": [
+    {
+      "gap_id": "t02-g1",
+      "title": "Underlying implementation and benefits of cloud object storage",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why do cloud services use a simple key/value store even though users see a rich interface?",
+        "What makes cloud storage elastic?",
+        "Why is object storage the most common choice for building cloud storage?",
+        "How does cloud storage reduce the total cost of ownership compared to block or file storage?"
+      ],
+      "explanation": "Slides 17, 18, 20, 21 and 23 cover architecture layers, universal access, multitenancy, pros/cons and service model, but they do not explain the key/value store abstraction, elasticity mechanisms, why object storage is preferred, or the cost‑benefit analysis.",
+      "suggested_fix": "Insert a slide that explains the key/value/object store model, automatic scaling (elasticity), advantages of object storage (metadata, durability, cost), and how these lead to lower total cost of ownership.",
+      "related_slide_ids": [
+        15,
+        21,
+        22,
+        46
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    }
+  ]
+}

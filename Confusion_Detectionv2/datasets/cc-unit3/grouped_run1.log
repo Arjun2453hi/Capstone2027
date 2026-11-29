@@ -1,0 +1,14 @@
+W1129 21:02:06.551000 86480 .venv/lib/python3.14/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3764.08it/s]
+410 questions -> 124 groups -> 29 batches (sizes: [13, 20, 28, 19, 12, 9, 15, 9, 30, 5, 17, 6, 18, 19, 13, 9, 5, 5, 21, 13, 17, 29, 14, 6, 9, 13, 9, 20, 7])
+[groq] skipping KEY_4: AuthenticationError
+[groq] skipping KEY_16: AuthenticationError
+[groq] 14 usable key(s), model openai/gpt-oss-120b; monitoring: /Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/.cache/groq-monitoring/events-ab522f1b5bb647f4a9ed796847910f2b.jsonl
+batch 1/29: 13 questions, 2 gap(s), 6 group(s) answered, 0 unjudged
+batch 2/29: 20 questions, 1 gap(s), 1 group(s) answered, 0 unjudged
+[groq] call failed: BadRequestError: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed'
+batch 3/29: reply could not be parsed (28 questions unjudged)
+batch 4/29: 19 questions, 3 gap(s), 3 group(s) answered, 3 unjudged
+/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-86480-kr0fn1_2'}
+  warnings.warn(

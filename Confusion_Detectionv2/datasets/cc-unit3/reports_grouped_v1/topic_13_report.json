@@ -1,0 +1,302 @@
+{
+  "topic_id": 13,
+  "assigned_slide_ids": [
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139
+  ],
+  "discovered_slide_ids": [
+    128,
+    129,
+    133,
+    134,
+    135,
+    136,
+    137
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.909,
+  "report_text": "Judged by question group (grouped.py): 85 matched questions.\n\nGap t13-g1 (complete_omission, confidence 0.97, after slide 136, re-checked against a deck-wide keyword search): Version vectors are not explained. Slide 136 only covers a single version number per key and a basic concurrency check; it does not introduce version vectors, their structure, update rules, storage, or how they resolve conflicts across replicas. Fix: Insert a slide (or series) that introduces version vectors, shows a three‑replica example, explains growth, update mechanics, storage location, and conflict detection when vectors are incomparable.\n\nGap t13-g2 (shallow_coverage, confidence 0.90, after slide 136): Guidelines and safety considerations for last write wins. The slides describe the mechanism of LWW but do not provide practical guidance on when it is appropriate, its trade‑offs, or safety patterns for developers. Fix: Add a slide outlining use‑cases, durability vs. consistency trade‑offs, and best‑practice patterns (e.g., write‑once keys, version vectors).\n\nGap t13-g3 (shallow_coverage, confidence 0.93, after slide 137, re-checked against a deck-wide keyword search): Quorum parameters w and r impact on read/write speed. None of the shown slides cover quorum‑based replication or the trade‑offs of read (r) and write (w) quorum sizes. Fix: Add a slide explaining read/write quorum concepts, how larger w slows writes, larger r speeds reads, and typical settings for read‑heavy workloads.\n\nGap t13-g4 (shallow_coverage, confidence 0.92, after slide 136): Clock skew and timestamp reliability. Slides 134‑135 mention using timestamps to resolve conflicts but do not explain how clock skew or differing node clocks affect the ordering, nor what kind of timestamps (e.g., logical vs. physical) are required. Fix: Add a slide explaining clock skew, logical clocks (e.g., Lamport), and why physical clock differences can cause incorrect \"most recent\" decisions.\n\nGap t13-g5 (shallow_coverage, confidence 0.88, after slide 135): Concrete examples where last write wins loses updates. Slides explain that older values are overwritten, but they lack a step‑by‑step example showing two concurrent writes and the resulting loss of one update. Fix: Add a slide with a detailed example (two clients writing concurrently, timestamps, and the overwritten value).\n\nGap t13-g6 (shallow_coverage, confidence 0.90, after slide 130): Quorum parameters for up-to-date reads and monotonic reads. Slides 130‑131 introduce read/write quorum but do not present the w + r > n rule, the reasoning behind w = r = (n+1)/2, or the concept of monotonic reads that guarantee a client never sees older data after newer data. Fix: Add a slide that explains quorum formulas (w + r > n), why w = r = (n+1)/2 ensures the latest value, and how monotonic reads are achieved.\n\nGap t13-g7 (shallow_coverage, confidence 0.95, after slide 137): Effect of w=1 and r=1 with three replicas. Slide 137 presents the quorum formula but does not explain that with w=1, r=1 and n=3 the read and write quorums may not overlap, so a read can miss a recent write, breaking consistency. Fix: Add a slide that walks through the w=1, r=1 scenario, showing why lack of quorum overlap can cause stale reads.\n\nGap t13-g8 (shallow_coverage, confidence 0.85, after slide 136): Alternative conflict‑resolution strategies to last write wins. The deck mentions LWW but does not discuss other strategies such as sibling (multi‑value) storage, CRDTs, or merge functions. Fix: Add a slide comparing LWW with sibling values and other conflict‑resolution techniques.\n\nGap t13-g9 (shallow_coverage, confidence 0.95, after slide 130): Visual illustration of quorum concept. Slides 130 and 137 explain read/write quorum only in text; they lack a simple diagram that visually shows how a quorum works. Fix: Add a slide with a clear diagram (e.g., three replica nodes with highlighted read and write quorum subsets) to illustrate the concept.\n\nGap t13-g10 (shallow_coverage, confidence 0.94, after slide 138, re-checked against a deck-wide keyword search): Staleness monitoring in leaderless replication. Slides 129,131,132,139 describe how writes and reads work in leaderless replication but give no guidance on measuring or monitoring data staleness. Fix: Insert a slide describing staleness metrics (e.g., read‑repair, version vectors) and monitoring techniques for leaderless systems.\n\nGap t13-g11 (shallow_coverage, confidence 0.92, after slide 129): Comparison of leaderless vs single‑leader/multi‑leader replication. The deck contains separate sections for leaderless (slides 129‑139) and for single/multi‑leader (slides 113‑121) but does not explicitly contrast their architectures, consistency guarantees, or use‑cases. Fix: Add a comparative slide that highlights key differences in topology, write path, consistency, and failure handling.\n\nGap t13-g12 (shallow_coverage, confidence 0.87, after slide 134): Databases that employ last write wins. No slide lists real‑world systems that adopt LWW, leaving students without concrete references. Fix: Add a slide listing examples (e.g., Riak, DynamoDB with \"last writer wins\" mode) and brief notes on their configurations.\n\nGap t13-g13 (shallow_coverage, confidence 0.90, after slide 135): Effect of last‑write‑wins on a shopping cart. Slide 135 mentions the last‑write‑wins rule and the happens‑before relation but never shows how it would affect a concrete shopping‑cart example, leaving students without a clear picture of which update survives. Fix: Add a slide illustrating two concurrent adds to a cart and how the last‑write‑wins policy discards one of them.\n\nGap t13-g14 (shallow_coverage, confidence 0.90, after slide 137): Reason for choosing odd n in quorum. Slide 137 states that n is commonly odd but does not explain why this choice is made. Fix: Explain that an odd n simplifies achieving a majority quorum and maximizes fault‑tolerance (⌊n/2⌋ failures).\n\nGap t13-g15 (shallow_coverage, confidence 0.85, after slide 137): Fault‑tolerance explanation for quorum condition. The slides mention quorum numbers but do not connect them to the number of node failures the system can tolerate. Fix: Include a sentence that with n nodes, a quorum of (n+1)/2 tolerates up to ⌊(n‑1)/2⌋ simultaneous failures while still providing consistency.\n\nAnswered by the deck: G50 (3 questions, e.g. \"Can you show with n = 3 why two writes and two reads are enough?\").\n\nAnswered by the deck: G35 (4 questions, e.g. \"What happens when one replica is down during a write?\").\n\nAnswered by the deck: G80 (2 questions, e.g. \"How is the anti-entropy process different from read repair?\").\n\nAnswered by the deck: G82 (2 questions, e.g. \"How does the client pick the newest value from the r responses?\").\n\nAnswered by the deck: G36 (4 questions, e.g. \"Why does a write quorum alone not guarantee consistent reads?\").\n\nAnswered by the deck: G111 (1 questions, e.g. \"What does it mean for one operation to happen before another?\").\n\nAnswered by the deck: G83 (2 questions, e.g. \"Is the rule really w + r > n, and why does that matter?\").\n\nNot judged (no verdict in the reply): 9 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t13-g1",
+      "title": "Version vectors are not explained",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Can you give an example of a version vector with three replicas?",
+        "What happens when two replicas have version vectors that can't be ordered?",
+        "Why do version vectors grow with the number of replicas?",
+        "Why isn't a single version number enough when there are multiple replicas?",
+        "How is a version vector updated when a replica accepts a write?",
+        "Where are version vectors stored, with the key or with the replica?",
+        "What is a version vector and how does it work with multiple replicas?",
+        "Why do we need a version per replica and not just per key?",
+        "How does a replica know which values it can safely overwrite using a version vector?",
+        "The slide says a version number per replica and per key is stored in a version vector. How does that work?",
+        "How do version vectors detect conflicts that timestamps can't?",
+        "How does a client use a version vector when it writes back?",
+        "How are version vectors merged after a conflict is resolved?",
+        "How do version vectors capture the happens-before relationship?",
+        "How do you compare two version vectors to tell if writes are concurrent?",
+        "Which databases use version vectors?",
+        "How do version vectors work in leaderless replication with read repair?",
+        "How does a version vector help merge sibling values?",
+        "Can you walk through two concurrent writes on different replicas using version vectors?",
+        "What is the role of version vectors in eventual consistency?"
+      ],
+      "explanation": "Slide 136 only covers a single version number per key and a basic concurrency check; it does not introduce version vectors, their structure, update rules, storage, or how they resolve conflicts across replicas.",
+      "suggested_fix": "Insert a slide (or series) that introduces version vectors, shows a three‑replica example, explains growth, update mechanics, storage location, and conflict detection when vectors are incomparable.",
+      "related_slide_ids": [
+        96,
+        98,
+        125,
+        130,
+        133,
+        134,
+        135,
+        142
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g2",
+      "title": "Guidelines and safety considerations for last write wins",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "When is it acceptable to use last write wins?",
+        "How can I use last write wins safely?",
+        "Why is last write wins simple but dangerous?",
+        "Why is last write wins said to achieve eventual convergence at the cost of durability?",
+        "Can last write wins work if each key is only written once?"
+      ],
+      "explanation": "The slides describe the mechanism of LWW but do not provide practical guidance on when it is appropriate, its trade‑offs, or safety patterns for developers.",
+      "suggested_fix": "Add a slide outlining use‑cases, durability vs. consistency trade‑offs, and best‑practice patterns (e.g., write‑once keys, version vectors).",
+      "related_slide_ids": [
+        134,
+        135
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g3",
+      "title": "Quorum parameters w and r impact on read/write speed",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does changing w affect write speed?",
+        "How does changing r affect read speed?",
+        "How should w and r be set for a system with many reads and few writes?",
+        "Why would someone choose a small w and a large r?"
+      ],
+      "explanation": "None of the shown slides cover quorum‑based replication or the trade‑offs of read (r) and write (w) quorum sizes.",
+      "suggested_fix": "Add a slide explaining read/write quorum concepts, how larger w slows writes, larger r speeds reads, and typical settings for read‑heavy workloads.",
+      "related_slide_ids": [
+        80,
+        136,
+        148
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g4",
+      "title": "Clock skew and timestamp reliability",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why are clock differences between nodes a problem for last write wins?",
+        "What happens if a node's clock is ahead of the others under last write wins?",
+        "How does clock skew make last write wins pick the wrong value?",
+        "What timestamps are used in last write wins?"
+      ],
+      "explanation": "Slides 134‑135 mention using timestamps to resolve conflicts but do not explain how clock skew or differing node clocks affect the ordering, nor what kind of timestamps (e.g., logical vs. physical) are required.",
+      "suggested_fix": "Add a slide explaining clock skew, logical clocks (e.g., Lamport), and why physical clock differences can cause incorrect \"most recent\" decisions.",
+      "related_slide_ids": [
+        133,
+        134,
+        135
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g5",
+      "title": "Concrete examples where last write wins loses updates",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why do writes reported as successful still get lost with last write wins?",
+        "Can you give an example where last write wins loses a user's update?",
+        "Why does last write wins ignore whether writes are concurrent?",
+        "Why does last write wins discard some writes?"
+      ],
+      "explanation": "Slides explain that older values are overwritten, but they lack a step‑by‑step example showing two concurrent writes and the resulting loss of one update.",
+      "suggested_fix": "Add a slide with a detailed example (two clients writing concurrently, timestamps, and the overwritten value).",
+      "related_slide_ids": [
+        107,
+        134
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g6",
+      "title": "Quorum parameters for up-to-date reads and monotonic reads",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "If n = 5, what values of w and r guarantee an up-to-date read?",
+        "How do monotonic reads prevent a user from seeing older data after newer data?",
+        "Can a quorum read still return an old value?",
+        "Why does setting w = r = (n + 1) / 2 make sure a read returns the latest value?"
+      ],
+      "explanation": "Slides 130‑131 introduce read/write quorum but do not present the w + r > n rule, the reasoning behind w = r = (n+1)/2, or the concept of monotonic reads that guarantee a client never sees older data after newer data.",
+      "suggested_fix": "Add a slide that explains quorum formulas (w + r > n), why w = r = (n+1)/2 ensures the latest value, and how monotonic reads are achieved.",
+      "related_slide_ids": [
+        129,
+        132,
+        136,
+        148
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g7",
+      "title": "Effect of w=1 and r=1 with three replicas",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens if w and r are both 1 with three replicas?",
+        "Is the rule really w + r > n, and why does that matter?"
+      ],
+      "explanation": "Slide 137 presents the quorum formula but does not explain that with w=1, r=1 and n=3 the read and write quorums may not overlap, so a read can miss a recent write, breaking consistency.",
+      "suggested_fix": "Add a slide that walks through the w=1, r=1 scenario, showing why lack of quorum overlap can cause stale reads.",
+      "related_slide_ids": [
+        54,
+        136
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g8",
+      "title": "Alternative conflict‑resolution strategies to last write wins",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is the alternative to last write wins for concurrent writes?",
+        "How does last write wins compare with keeping sibling values?"
+      ],
+      "explanation": "The deck mentions LWW but does not discuss other strategies such as sibling (multi‑value) storage, CRDTs, or merge functions.",
+      "suggested_fix": "Add a slide comparing LWW with sibling values and other conflict‑resolution techniques.",
+      "related_slide_ids": [
+        134,
+        135
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g9",
+      "title": "Visual illustration of quorum concept",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can you explain quorums with a simple picture in words?"
+      ],
+      "explanation": "Slides 130 and 137 explain read/write quorum only in text; they lack a simple diagram that visually shows how a quorum works.",
+      "suggested_fix": "Add a slide with a clear diagram (e.g., three replica nodes with highlighted read and write quorum subsets) to illustrate the concept.",
+      "related_slide_ids": [
+        129
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g10",
+      "title": "Staleness monitoring in leaderless replication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How can staleness be monitored in leaderless replication?"
+      ],
+      "explanation": "Slides 129,131,132,139 describe how writes and reads work in leaderless replication but give no guidance on measuring or monitoring data staleness.",
+      "suggested_fix": "Insert a slide describing staleness metrics (e.g., read‑repair, version vectors) and monitoring techniques for leaderless systems.",
+      "related_slide_ids": [
+        137
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g11",
+      "title": "Comparison of leaderless vs single‑leader/multi‑leader replication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How is leaderless replication different from single-leader and multi-leader replication?"
+      ],
+      "explanation": "The deck contains separate sections for leaderless (slides 129‑139) and for single/multi‑leader (slides 113‑121) but does not explicitly contrast their architectures, consistency guarantees, or use‑cases.",
+      "suggested_fix": "Add a comparative slide that highlights key differences in topology, write path, consistency, and failure handling.",
+      "related_slide_ids": [
+        109,
+        128
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g12",
+      "title": "Databases that employ last write wins",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Which databases use last write wins?"
+      ],
+      "explanation": "No slide lists real‑world systems that adopt LWW, leaving students without concrete references.",
+      "suggested_fix": "Add a slide listing examples (e.g., Riak, DynamoDB with \"last writer wins\" mode) and brief notes on their configurations.",
+      "related_slide_ids": [
+        133,
+        134
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g13",
+      "title": "Effect of last‑write‑wins on a shopping cart",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens to a shopping cart under last write wins if two people add items at once?"
+      ],
+      "explanation": "Slide 135 mentions the last‑write‑wins rule and the happens‑before relation but never shows how it would affect a concrete shopping‑cart example, leaving students without a clear picture of which update survives.",
+      "suggested_fix": "Add a slide illustrating two concurrent adds to a cart and how the last‑write‑wins policy discards one of them.",
+      "related_slide_ids": [
+        134
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g14",
+      "title": "Reason for choosing odd n in quorum",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why is n usually chosen as an odd number?"
+      ],
+      "explanation": "Slide 137 states that n is commonly odd but does not explain why this choice is made.",
+      "suggested_fix": "Explain that an odd n simplifies achieving a majority quorum and maximizes fault‑tolerance (⌊n/2⌋ failures).",
+      "related_slide_ids": [
+        136
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t13-g15",
+      "title": "Fault‑tolerance explanation for quorum condition",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does the quorum condition relate to fault tolerance?"
+      ],
+      "explanation": "The slides mention quorum numbers but do not connect them to the number of node failures the system can tolerate.",
+      "suggested_fix": "Include a sentence that with n nodes, a quorum of (n+1)/2 tolerates up to ⌊(n‑1)/2⌋ simultaneous failures while still providing consistency.",
+      "related_slide_ids": [
+        113,
+        136
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

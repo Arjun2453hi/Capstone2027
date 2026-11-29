@@ -39,6 +39,11 @@ class SlideEdit:
     # this off when what is left of them is noise (stacked animation
     # frames, a lone logo) and a text-only slide reads better.
     keep_pictures: bool = True
+    # The gap of the report this edit closes (GapReport.gaps), so the
+    # change can say which student questions it was added for. None for a
+    # repair, and for edits planned from reports written before gaps.
+    gap_id: Optional[str] = None
+    gap_title: Optional[str] = None
 
 
 @dataclass

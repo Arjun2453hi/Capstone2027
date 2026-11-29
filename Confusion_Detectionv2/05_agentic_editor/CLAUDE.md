@@ -37,6 +37,25 @@ The editor model defaults to `openai/gpt-oss-120b`
 (`GROQ_EDITOR_MODEL_NAME` overrides it), separate from the pipeline-wide
 `GROQ_MODEL_NAME`.
 
+## One change per gap
+
+A report with gaps (see `04_gap_reporting_agent/CLAUDE.md` §15) is
+planned gap by gap: the planner gets each gap's title, explanation and
+questions and returns at most one edit per gap, tagged with its
+`gap_id`. Plain code (`planner.attach_gap`) ties each edit to its gap --
+the model's gap_id if real, otherwise the gap whose questions it cites
+-- keeps only that gap's questions in `addresses_questions`, and drops
+an edit that matches no gap. Revisions keep the gap and see only its
+questions. A run plans up to 3 gaps (`MAX_GAPS_PER_RUN`), or one gap via
+`POST /api/runs {"gap_id": ...}`. `SlideEdit.gap_id`/`gap_title` reach
+the change log and the speaker notes. Reports without gaps are planned
+as a whole, as before.
+
+The React workspace shows each topic's gaps (their questions, and the
+changes proposed for them, with "Suggest for this gap"), a "Why this
+change" panel naming the gap and the exact questions a change answers,
+and the Student questions tab grouped by gap.
+
 ## Self-correction (`src/revise.py`)
 
 plan -> check -> fact-check -> (revise -> check -> fact-check) x 2. A

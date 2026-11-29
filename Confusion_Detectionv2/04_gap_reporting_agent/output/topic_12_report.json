@@ -26,5 +26,28 @@
   ],
   "gap_type": "shallow_coverage",
   "confidence": 0.87,
-  "report_text": "The slides for Topic 12 (171‑177) give a solid overview of what cgroups can limit (memory, CPU, block I/O, devices, network) and note that child processes stay in the same cgroup, which answers the inheritance question. They also provide Docker‑based command‑line examples that show how to set a CPU or memory limit and observe it via the cgroup filesystem.\n\nHowever, the material stops short of delivering a concrete, step‑by‑step hierarchy example that many students asked for. The slides mention that cgroups are \"hierarchically structured\" and that each group has a resource limitation, but they never illustrate a parent cgroup with one or more child cgroups each having its own distinct limits, nor do they show the exact file‑system entries (e.g., writing to cpu.cfs_quota_us in a parent vs. a child) that enforce those limits. The Docker examples demonstrate limits at a single container level but do not expose the underlying multi‑level cgroup tree.\n\nBecause the deck contains the relevant concepts in separate places (resource list, inheritance note, Docker demo) but never integrates them into a unified hierarchy walkthrough, the coverage is shallow. To close this gap, a new slide (or a short subsection) should be added after slide 174 that:\n1. Draws a simple cgroup tree (e.g., root → /myapp → /myapp/web, /myapp/db).\n2. Shows how to set different CPU and memory limits at each node using the cgroup v1/v2 file interface.\n3. Explains how those limits combine (parent caps child) and demonstrates inheritance with a child process.\n4. Optionally includes a non‑Docker command‑line example (e.g., echo \"50000\" > /sys/fs/cgroup/cpu/myapp/web/cpu.cfs_quota_us) to reinforce the raw cgroup approach.\nAdding this concrete hierarchy example will directly answer the most frequent student queries and turn the existing fragmented information into a cohesive, actionable explanation."
+  "report_text": "The slides for Topic 12 (171‑177) give a solid overview of what cgroups can limit (memory, CPU, block I/O, devices, network) and note that child processes stay in the same cgroup, which answers the inheritance question. They also provide Docker‑based command‑line examples that show how to set a CPU or memory limit and observe it via the cgroup filesystem.\n\nHowever, the material stops short of delivering a concrete, step‑by‑step hierarchy example that many students asked for. The slides mention that cgroups are \"hierarchically structured\" and that each group has a resource limitation, but they never illustrate a parent cgroup with one or more child cgroups each having its own distinct limits, nor do they show the exact file‑system entries (e.g., writing to cpu.cfs_quota_us in a parent vs. a child) that enforce those limits. The Docker examples demonstrate limits at a single container level but do not expose the underlying multi‑level cgroup tree.\n\nBecause the deck contains the relevant concepts in separate places (resource list, inheritance note, Docker demo) but never integrates them into a unified hierarchy walkthrough, the coverage is shallow. To close this gap, a new slide (or a short subsection) should be added after slide 174 that:\n1. Draws a simple cgroup tree (e.g., root → /myapp → /myapp/web, /myapp/db).\n2. Shows how to set different CPU and memory limits at each node using the cgroup v1/v2 file interface.\n3. Explains how those limits combine (parent caps child) and demonstrates inheritance with a child process.\n4. Optionally includes a non‑Docker command‑line example (e.g., echo \"50000\" > /sys/fs/cgroup/cpu/myapp/web/cpu.cfs_quota_us) to reinforce the raw cgroup approach.\nAdding this concrete hierarchy example will directly answer the most frequent student queries and turn the existing fragmented information into a cohesive, actionable explanation.",
+  "gaps": [
+    {
+      "gap_id": "t12-g1",
+      "title": "cgroup hierarchy example",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can you give a concrete example of a cgroup hierarchy and how limits are applied within it?",
+        "How are cgroups structured hierarchically?",
+        "What would an actual cgroup resource-limit example look like in practice?",
+        "Is there a worked example showing how cgroups restrict a group of processes?",
+        "How is a specific CPU or memory limit actually enforced through a cgroup example?",
+        "Does a child process inherit its parent's cgroup?"
+      ],
+      "explanation": "Rebuilt from the reviewed suggestion that answers these questions; this report was written before reports had gaps. Rerun stage 4 for the agent's own grouping.",
+      "suggested_fix": "New slide after slide 175: cgroup hierarchy example",
+      "related_slide_ids": [
+        172,
+        174,
+        175
+      ],
+      "grouped_by": "backfill"
+    }
+  ]
 }

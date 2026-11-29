@@ -1,0 +1,33 @@
+{
+  "topic_id": 14,
+  "assigned_slide_ids": [
+    140,
+    141,
+    142,
+    143,
+    144,
+    145
+  ],
+  "discovered_slide_ids": [
+    145
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.85,
+  "report_text": "Judged by question group (grouped.py): 13 matched questions.\n\nGap t14-g1 (shallow_coverage, confidence 0.85, after slide 146): Comparison of quorum consistency and strong consistency. Slides describe quorum consistency (130‑137) and strict/strong consistency (146) separately without clarifying their relationship. Fix: Add a clarification that quorum consistency provides eventual consistency guarantees and can be tuned to approximate strong consistency, but they are not identical concepts.\n\nAnswered by the deck: G21 (6 questions, e.g. \"How can consistency be lost between replicas?\").\n\nAnswered by the deck: G118 (1 questions, e.g. \"What is PRAM consistency?\").\n\nAnswered by the deck: G51 (3 questions, e.g. \"What does strict consistency require of a read?\").\n\nNot judged (no verdict in the reply): 1 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t14-g1",
+      "title": "Comparison of quorum consistency and strong consistency",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Is quorum consistency the same as strong consistency?"
+      ],
+      "explanation": "Slides describe quorum consistency (130‑137) and strict/strong consistency (146) separately without clarifying their relationship.",
+      "suggested_fix": "Add a clarification that quorum consistency provides eventual consistency guarantees and can be tuned to approximate strong consistency, but they are not identical concepts.",
+      "related_slide_ids": [
+        145
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

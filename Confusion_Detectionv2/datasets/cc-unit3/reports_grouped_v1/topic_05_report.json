@@ -1,0 +1,48 @@
+{
+  "topic_id": 5,
+  "assigned_slide_ids": [
+    58,
+    59,
+    60,
+    61,
+    62
+  ],
+  "discovered_slide_ids": [
+    60
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.925,
+  "report_text": "Judged by question group (grouped.py): 3 matched questions.\n\nGap t05-g1 (complete_omission, confidence 0.90, after slide 61, re-checked against a deck-wide keyword search): Replica co-location handling. Slides 61 and 98 mention replication across Availability Zones but do not describe what the system does when replicas land on the same server. Fix: Add a slide explaining replica placement policies and anti-affinity rules in DynamoDB.\n\nGap t05-g2 (complete_omission, confidence 0.95, after slide 61, re-checked against a deck-wide keyword search): Eventual consistency of DynamoDB global secondary indexes. The presented slides on DynamoDB secondary indexes (61,78,79) describe their structure and query behavior but omit any discussion of the eventual consistency model that can cause a recent write to be invisible in a GSI. Fix: Insert a slide explaining DynamoDB's consistency guarantees for global secondary indexes, including eventual consistency and read-after-write latency.\n\nAnswered by the deck: G99 (1 questions, e.g. \"How are tables, items and attributes organised in DynamoDB?\").\n\nAnswered by the deck: G65 (2 questions, e.g. \"How does DynamoDB store and replicate its partitions?\").",
+  "gaps": [
+    {
+      "gap_id": "t05-g1",
+      "title": "Replica co-location handling",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens if two replicas of a partition end up on the same server?"
+      ],
+      "explanation": "Slides 61 and 98 mention replication across Availability Zones but do not describe what the system does when replicas land on the same server.",
+      "suggested_fix": "Add a slide explaining replica placement policies and anti-affinity rules in DynamoDB.",
+      "related_slide_ids": [
+        60,
+        65
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t05-g2",
+      "title": "Eventual consistency of DynamoDB global secondary indexes",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why might a global secondary index not show a write that was just made?"
+      ],
+      "explanation": "The presented slides on DynamoDB secondary indexes (61,78,79) describe their structure and query behavior but omit any discussion of the eventual consistency model that can cause a recent write to be invisible in a GSI.",
+      "suggested_fix": "Insert a slide explaining DynamoDB's consistency guarantees for global secondary indexes, including eventual consistency and read-after-write latency.",
+      "related_slide_ids": [
+        60,
+        80
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

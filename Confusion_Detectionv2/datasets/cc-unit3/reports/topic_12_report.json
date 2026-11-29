@@ -1,0 +1,39 @@
+{
+  "topic_id": 12,
+  "assigned_slide_ids": [
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124
+  ],
+  "discovered_slide_ids": [
+    124
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 0 matched questions.\n\nGap t12-g1 (shallow_coverage, low priority, confidence 0.90, after slide 125): Quorum (k out of n) replication semantics. The deck mentions leaderless replication (slide 125) but never defines the quorum concept of requiring k responses out of n replicas for reads or writes, leaving students without a clear explanation. Fix: Add a slide that defines quorum, explains k‑out‑of‑n semantics, shows read/write examples, and discusses trade‑offs.",
+  "gaps": [
+    {
+      "gap_id": "t12-g1",
+      "title": "Quorum (k out of n) replication semantics",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does 'k out of n replicas' mean on the slides?"
+      ],
+      "explanation": "The deck mentions leaderless replication (slide 125) but never defines the quorum concept of requiring k responses out of n replicas for reads or writes, leaving students without a clear explanation.",
+      "suggested_fix": "Add a slide that defines quorum, explains k‑out‑of‑n semantics, shows read/write examples, and discusses trade‑offs.",
+      "related_slide_ids": [
+        96,
+        124
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

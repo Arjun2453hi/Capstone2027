@@ -1,0 +1,38 @@
+Deck: datasets/cc-unit3/parsed_deck.json (163 slides)
+Gap verification input: datasets/cc-unit3/gap_verification_input.json (17 topics, 0 unmatched)
+Scoped run: only topic_id(s) [2, 3, 4, 7, 8, 9, 11, 12, 13, 15, 16] (--topic-ids); unmatched-questions topic skipped this run.
+W1129 19:54:45.935000 39621 .venv/lib/python3.14/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5264.57it/s]
+Embedding model: retrieval-BAAI/bge-small-en-v1.5
+/Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/02_topic_segmentation/src/segmenter.py:164: RuntimeWarning: All-NaN slice encountered
+  combined = np.nanmax(stacked, axis=0)  # length n-1, one per boundary
+found_threshold=0.6540 switch_threshold=0.2281
+[groq] 5 configured key(s); quota independence unverified
+[groq] monitoring: /Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/.cache/groq-monitoring/events-59b860903b934ebcbae6e83c4088da89.jsonl
+Groq model: openai/gpt-oss-20b
+  [completed] topic 2 part 1/2 (slides 14-22): gap_type=complete_omission confidence=0.90 (tool calls: 10)
+  [completed] topic 2 part 2/2 (slides 20-22): gap_type=complete_omission confidence=0.90 (tool calls: 10)
+[completed] topic 2: gap_type=complete_omission confidence=0.90 gaps=4 (tool calls: 20)
+[groq] rate limit: KEY_1 -> KEY_2; retrying the same request
+[warn] malformed tool-call JSON on topic 3, step 10 -- asking for a more concise retry
+  [cap_hit] topic 3 part 1/12 (slides 23-28): gap_type=shallow_coverage confidence=0.40 (tool calls: 11)
+  [completed] topic 3 part 2/12 (slides 26-28): gap_type=complete_omission confidence=0.90 (tool calls: 10)
+[groq] rate limit: KEY_2 -> KEY_3; retrying the same request
+  [completed] topic 3 part 3/12 (slides 26-28): gap_type=shallow_coverage confidence=0.80 (tool calls: 10)
+  [completed] topic 3 part 4/12 (slides 26-32): gap_type=shallow_coverage confidence=0.90 (tool calls: 10)
+  [completed] topic 3 part 5/12 (slides 32-35): gap_type=covered confidence=0.95 (tool calls: 3)
+[groq] rate limit: KEY_3 -> KEY_5; retrying the same request
+[warn] malformed tool-call JSON on topic 3, step 7 -- asking for a more concise retry
+[warn] malformed tool-call JSON on topic 3, step 9 -- asking for a more concise retry
+  [cap_hit] topic 3 part 6/12 (slides 33-35): gap_type=complete_omission confidence=0.35 (tool calls: 11)
+[warn] malformed tool-call JSON on topic 3, step 8 -- asking for a more concise retry
+  [completed] topic 3 part 7/12 (slides 33-36): gap_type=shallow_coverage confidence=0.90 (tool calls: 9)
+  [cap_hit] topic 3 part 8/12 (slides 34-39): gap_type=shallow_coverage confidence=0.35 (tool calls: 11)
+[warn] malformed tool-call JSON on topic 3, step 10 -- asking for a more concise retry
+  [cap_hit] topic 3 part 9/12 (slides 38-44): gap_type=complete_omission confidence=0.35 (tool calls: 11)
+[warn] BadRequestError on topic 3 during forced conclusion -- giving up on this topic
+  [cap_hit] topic 3 part 10/12 (slides 42-44): gap_type=shallow_coverage confidence=0.00 (tool calls: 11)
+[groq] rate limit: KEY_5 -> KEY_6; retrying the same request
+/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-39621-ipyhoon2'}
+  warnings.warn(

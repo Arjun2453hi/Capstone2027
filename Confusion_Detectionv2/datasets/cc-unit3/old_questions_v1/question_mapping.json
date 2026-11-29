@@ -1,0 +1,2875 @@
+{
+  "generated_at": "2026-11-29T14:15:53.752473+00:00",
+  "total_questions": 410,
+  "total_topics": 17,
+  "high_threshold": 0.5747526182234288,
+  "low_threshold": 0.3610445049405099,
+  "topics": [
+    {
+      "topic_id": 0,
+      "start_slide_id": 0,
+      "end_slide_id": 5,
+      "slide_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "boundary_confidence": 0.0,
+      "matched_questions": [
+        {
+          "question": "How does block storage split and identify data?",
+          "score": 0.7985379695892334,
+          "method": "semantic",
+          "best_slide_id": 4
+        },
+        {
+          "question": "Why is unstructured data usually kept in object stores rather than databases?",
+          "score": 0.7766575813293457,
+          "method": "semantic",
+          "best_slide_id": 5
+        },
+        {
+          "question": "What are the limitations of file storage when the amount of data grows very large?",
+          "score": 0.7470096349716187,
+          "method": "semantic",
+          "best_slide_id": 2
+        },
+        {
+          "question": "What metadata is stored along with an object in object storage?",
+          "score": 0.8641669750213623,
+          "method": "semantic",
+          "best_slide_id": 5
+        },
+        {
+          "question": "Why is block storage often used for databases and virtual machine disks?",
+          "score": 0.7968097925186157,
+          "method": "semantic",
+          "best_slide_id": 4
+        },
+        {
+          "question": "What is the difference between structured and unstructured data?",
+          "score": 0.7066583037376404,
+          "method": "semantic",
+          "best_slide_id": 2
+        },
+        {
+          "question": "How does file storage organise data?",
+          "score": 0.8202340006828308,
+          "method": "semantic",
+          "best_slide_id": 3
+        }
+      ]
+    },
+    {
+      "topic_id": 1,
+      "start_slide_id": 6,
+      "end_slide_id": 12,
+      "slide_ids": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "boundary_confidence": 0.34076768159866333,
+      "matched_questions": [
+        {
+          "question": "What are seek time and rotational latency in a magnetic disk?",
+          "score": 0.8233997225761414,
+          "method": "semantic",
+          "best_slide_id": 11
+        },
+        {
+          "question": "What does the controller in a storage subsystem do?",
+          "score": 0.83201003074646,
+          "method": "semantic",
+          "best_slide_id": 8
+        },
+        {
+          "question": "What is the difference between DAS, NAS and SAN?",
+          "score": 0.7616017460823059,
+          "method": "semantic",
+          "best_slide_id": 6
+        },
+        {
+          "question": "What is RAID and why is it used?",
+          "score": 0.7255907654762268,
+          "method": "semantic",
+          "best_slide_id": 9
+        },
+        {
+          "question": "How do RAID levels trade off redundancy against performance?",
+          "score": 0.7368572354316711,
+          "method": "semantic",
+          "best_slide_id": 9
+        }
+      ]
+    },
+    {
+      "topic_id": 2,
+      "start_slide_id": 13,
+      "end_slide_id": 22,
+      "slide_ids": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "boundary_confidence": 0.576679036617279,
+      "matched_questions": [
+        {
+          "question": "How is cloud storage different from the file system interface a PC user sees?",
+          "score": 0.7750832438468933,
+          "method": "semantic",
+          "best_slide_id": 22
+        },
+        {
+          "question": "What is cloud storage as a service model?",
+          "score": 0.8757492899894714,
+          "method": "semantic",
+          "best_slide_id": 17
+        },
+        {
+          "question": "What does multitenancy mean for cloud storage?",
+          "score": 0.8197266459465027,
+          "method": "semantic",
+          "best_slide_id": 22
+        },
+        {
+          "question": "Why is cloud storage said to have unlimited scalability?",
+          "score": 0.7792758941650391,
+          "method": "semantic",
+          "best_slide_id": 21
+        },
+        {
+          "question": "What does the data service layer do in a cloud storage platform?",
+          "score": 0.8063009977340698,
+          "method": "semantic",
+          "best_slide_id": 19
+        },
+        {
+          "question": "What are the layers in the architecture of a cloud storage platform?",
+          "score": 0.7969502806663513,
+          "method": "semantic",
+          "best_slide_id": 19
+        },
+        {
+          "question": "Why does an application in the cloud need storage that is independent of the server it runs on?",
+          "score": 0.8148728013038635,
+          "method": "semantic",
+          "best_slide_id": 16
+        },
+        {
+          "question": "Why do cloud services expose a simple key/value store underneath a rich user interface?",
+          "score": 0.7945833802223206,
+          "method": "semantic",
+          "best_slide_id": 15
+        },
+        {
+          "question": "Why is 2PC rarely used across many services in modern cloud systems?",
+          "score": 0.7058296799659729,
+          "method": "semantic",
+          "best_slide_id": 20
+        },
+        {
+          "question": "How does cloud storage reduce the total cost of ownership?",
+          "score": 0.7572819590568542,
+          "method": "semantic",
+          "best_slide_id": 21
+        },
+        {
+          "question": "What are the pros and cons of using a cloud storage service?",
+          "score": 0.8880390524864197,
+          "method": "semantic",
+          "best_slide_id": 20
+        }
+      ]
+    },
+    {
+      "topic_id": 3,
+      "start_slide_id": 23,
+      "end_slide_id": 44,
+      "slide_ids": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "boundary_confidence": 0.5653072452545166,
+      "matched_questions": [
+        {
+          "question": "How does thin provisioning affect performance?",
+          "score": 0.7385814189910889,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "Why are provisioning decisions not bound by current physical capacity in thin provisioning?",
+          "score": 0.8138002753257751,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "Why doesn't file data go through the metadata server in Lustre?",
+          "score": 0.766035795211792,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What role does the metadata server play when a client reads a file in Lustre?",
+          "score": 0.7727830410003662,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What is the difference between the MDS, MDT, OSS and OST in Lustre?",
+          "score": 0.717286229133606,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What happens when a client creates a new file in Lustre?",
+          "score": 0.7095905542373657,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What is network-based block virtualization?",
+          "score": 0.8216432332992554,
+          "method": "semantic",
+          "best_slide_id": 42
+        },
+        {
+          "question": "Is the metadata server a bottleneck in Lustre and why or why not?",
+          "score": 0.757733941078186,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Why is Lustre said to have centralized metadata but distributed data?",
+          "score": 0.8095832467079163,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Can you give an example of thin provisioning with numbers?",
+          "score": 0.719226598739624,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How does a DFS with distributed metadata differ from one with centralized metadata?",
+          "score": 0.832222044467926,
+          "method": "semantic",
+          "best_slide_id": 33
+        },
+        {
+          "question": "What is the logical object volume in Lustre and what does it do during a read?",
+          "score": 0.6563297510147095,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Why is thin provisioning called virtual provisioning?",
+          "score": 0.8070826530456543,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How do administrators monitor and prevent running out of space with thin provisioning?",
+          "score": 0.7223111987113953,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What is storage virtualization?",
+          "score": 0.8824225068092346,
+          "method": "semantic",
+          "best_slide_id": 30
+        },
+        {
+          "question": "Can you explain the Lustre read path in simple steps?",
+          "score": 0.6844651699066162,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "How do Lustre clients find which object storage targets hold a file's data?",
+          "score": 0.794828474521637,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What are the advantages and disadvantages of out-of-band block virtualization?",
+          "score": 0.7544493079185486,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What happens in Lustre if two clients write to the same file?",
+          "score": 0.7072816491127014,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "When is physical storage actually allocated in thin provisioning?",
+          "score": 0.8610266447067261,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What are the advantages and disadvantages of in-band block virtualization?",
+          "score": 0.7692106366157532,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "Does in-band virtualization add latency to every I/O request?",
+          "score": 0.7634702920913696,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What are the disadvantages of thin provisioning?",
+          "score": 0.6805488467216492,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "Which approach is easier to deploy, in-band or out-of-band, and why?",
+          "score": 0.66105717420578,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "How are a file's objects spread across OSTs in Lustre?",
+          "score": 0.8080846667289734,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Can you give an example of an in-band and an out-of-band storage virtualization product?",
+          "score": 0.8100861310958862,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "Why does Lustre scale to thousands of clients if there is a single metadata server?",
+          "score": 0.7676330208778381,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "How is free space reclaimed in thin provisioning when files are deleted?",
+          "score": 0.7280469536781311,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What is the role of the host agent in out-of-band block virtualization?",
+          "score": 0.7582556009292603,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is the sequence of messages between client, MDS and OSS in Lustre?",
+          "score": 0.6981626152992249,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "How do alerts and thresholds work for thin-provisioned pools?",
+          "score": 0.6996262073516846,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What passes through the appliance in in-band block virtualization?",
+          "score": 0.8671676516532898,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is a brick in GlusterFS?",
+          "score": 0.7132126092910767,
+          "method": "semantic",
+          "best_slide_id": 37
+        },
+        {
+          "question": "How does switch-based virtualization relate to in-band and out-of-band appliances?",
+          "score": 0.8343285322189331,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "Which is faster, in-band or out-of-band virtualization, and why?",
+          "score": 0.7502557635307312,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "Can you explain in-band and out-of-band virtualization with a simple diagram in words?",
+          "score": 0.78105628490448,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "Why does out-of-band virtualization need software on the host?",
+          "score": 0.7674451470375061,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What does the appliance do in out-of-band virtualization if data doesn't go through it?",
+          "score": 0.8444488048553467,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "How do I decide whether to use in-band or out-of-band virtualization?",
+          "score": 0.7896843552589417,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is block level virtualization?",
+          "score": 0.8283647894859314,
+          "method": "semantic",
+          "best_slide_id": 39
+        },
+        {
+          "question": "How does thin provisioning reduce cost compared to allocating all storage up front?",
+          "score": 0.7803288698196411,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What are the categories of storage virtualization?",
+          "score": 0.8444473743438721,
+          "method": "semantic",
+          "best_slide_id": 31
+        },
+        {
+          "question": "What does a host see when its thin-provisioned volume grows?",
+          "score": 0.7456392645835876,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What is thin provisioning?",
+          "score": 0.7514411211013794,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "In out-of-band virtualization, how does the client know where to send its I/O?",
+          "score": 0.792151153087616,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "How does an out-of-band appliance map logical blocks to physical blocks for the host?",
+          "score": 0.7645356059074402,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is the job of an object storage server in Lustre?",
+          "score": 0.8182662725448608,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "How can a logical unit show more capacity than is physically allocated?",
+          "score": 0.7388037443161011,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How does thin provisioning help with capacity planning?",
+          "score": 0.7804985642433167,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "Why is out-of-band virtualization considered more scalable?",
+          "score": 0.7561105489730835,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "How does a Lustre client read or write a file using the MDS and the OSS?",
+          "score": 0.7800005674362183,
+          "method": "semantic",
+          "best_slide_id": 35
+        },
+        {
+          "question": "What is the relationship between thin provisioning and the shared storage pool?",
+          "score": 0.8470897078514099,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How does Lustre achieve parallel I/O for one large file?",
+          "score": 0.7963190078735352,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Can you explain thin provisioning in simple terms?",
+          "score": 0.7415082454681396,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How is metadata handled differently in in-band and out-of-band appliances?",
+          "score": 0.7568450570106506,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is meant by symmetric and asymmetric storage virtualization?",
+          "score": 0.7818586230278015,
+          "method": "semantic",
+          "best_slide_id": 39
+        },
+        {
+          "question": "Why does in-band virtualization become a bottleneck?",
+          "score": 0.752784013748169,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "How does a Lustre client get the file data after the metadata lookup?",
+          "score": 0.7449570894241333,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Is thin provisioning done at the array level or the host level?",
+          "score": 0.7606186270713806,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "Why does the Lustre client talk to the OSS directly after contacting the MDS?",
+          "score": 0.6453006863594055,
+          "method": "semantic",
+          "best_slide_id": 35
+        },
+        {
+          "question": "What are the benefits of thin provisioning for storage utilization?",
+          "score": 0.7929202318191528,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What are the exact steps when a Lustre client opens and reads a file?",
+          "score": 0.6973185539245605,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "How does the layout of a file decide where its data is stored in Lustre?",
+          "score": 0.7850709557533264,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "How does thin provisioning work, and what happens when the physical storage runs out?",
+          "score": 0.7754854559898376,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What is Lustre and what kind of architecture does it use?",
+          "score": 0.705044150352478,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "Why would a storage admin choose thin provisioning over fixed allocation?",
+          "score": 0.7928158640861511,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How is thin provisioning different from thick provisioning?",
+          "score": 0.7598398923873901,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How does the client use the file layout returned by the MDS in Lustre?",
+          "score": 0.7901483178138733,
+          "method": "semantic",
+          "best_slide_id": 35
+        },
+        {
+          "question": "How does host-based block virtualization use LVM?",
+          "score": 0.8568155765533447,
+          "method": "semantic",
+          "best_slide_id": 40
+        },
+        {
+          "question": "What is the data path versus the control path in out-of-band virtualization?",
+          "score": 0.7701870799064636,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is the difference between allocated capacity and used capacity in thin provisioning?",
+          "score": 0.79864901304245,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What happens in thin provisioning if all hosts actually use the space they were promised?",
+          "score": 0.734840452671051,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What happens to an application if its thin-provisioned disk cannot get more physical blocks?",
+          "score": 0.7246310710906982,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What is the difference between switch-based and appliance-based block virtualization?",
+          "score": 0.8243069648742676,
+          "method": "semantic",
+          "best_slide_id": 42
+        },
+        {
+          "question": "How does Lustre separate metadata operations from data operations?",
+          "score": 0.7711083889007568,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What is over-subscription in thin provisioning and why is it risky?",
+          "score": 0.6699424982070923,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "How does thin provisioning allocate capacity on demand from a shared pool?",
+          "score": 0.8489266633987427,
+          "method": "semantic",
+          "best_slide_id": 27
+        },
+        {
+          "question": "What happens if the appliance fails in in-band versus out-of-band virtualization?",
+          "score": 0.8065928816795349,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "How does a DFS with centralized metadata work?",
+          "score": 0.8320761322975159,
+          "method": "semantic",
+          "best_slide_id": 33
+        },
+        {
+          "question": "What does the MDS return to the client on a filename lookup?",
+          "score": 0.7538215517997742,
+          "method": "semantic",
+          "best_slide_id": 35
+        },
+        {
+          "question": "What are the main enablers of storage virtualization?",
+          "score": 0.857264518737793,
+          "method": "semantic",
+          "best_slide_id": 23
+        },
+        {
+          "question": "What is a Logical Volume Manager and how are physical volumes, volume groups and logical volumes related?",
+          "score": 0.809805691242218,
+          "method": "semantic",
+          "best_slide_id": 26
+        },
+        {
+          "question": "How does in-band virtualization differ from out-of-band virtualization in a SAN?",
+          "score": 0.7987220883369446,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is location transparency in a distributed file system?",
+          "score": 0.7299785614013672,
+          "method": "semantic",
+          "best_slide_id": 36
+        },
+        {
+          "question": "What is a distributed file system?",
+          "score": 0.8146998882293701,
+          "method": "semantic",
+          "best_slide_id": 36
+        },
+        {
+          "question": "How does caching work in an in-band virtualization appliance?",
+          "score": 0.8319104313850403,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is GlusterFS and how does it avoid a metadata server?",
+          "score": 0.863602876663208,
+          "method": "semantic",
+          "best_slide_id": 37
+        },
+        {
+          "question": "In in-band mode, why don't the clients talk to the storage devices directly?",
+          "score": 0.7361047863960266,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "Where exactly does the virtualization logic sit in in-band and out-of-band setups?",
+          "score": 0.8161813020706177,
+          "method": "semantic",
+          "best_slide_id": 43
+        },
+        {
+          "question": "What is file level virtualization and which protocols does it use?",
+          "score": 0.8692089915275574,
+          "method": "semantic",
+          "best_slide_id": 31
+        },
+        {
+          "question": "How does striping work in Lustre?",
+          "score": 0.6335148215293884,
+          "method": "semantic",
+          "best_slide_id": 34
+        },
+        {
+          "question": "What are translators in GlusterFS?",
+          "score": 0.8012280464172363,
+          "method": "semantic",
+          "best_slide_id": 38
+        },
+        {
+          "question": "What is a file system and what role does it play in storage virtualization?",
+          "score": 0.8452555537223816,
+          "method": "semantic",
+          "best_slide_id": 31
+        },
+        {
+          "question": "What is the difference between in-band and out-of-band appliance-based block virtualization?",
+          "score": 0.8698923587799072,
+          "method": "semantic",
+          "best_slide_id": 43
+        }
+      ]
+    },
+    {
+      "topic_id": 4,
+      "start_slide_id": 45,
+      "end_slide_id": 57,
+      "slide_ids": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      "boundary_confidence": 0.509526298046112,
+      "matched_questions": [
+        {
+          "question": "How does a flat namespace avoid name collisions in object storage?",
+          "score": 0.7480058670043945,
+          "method": "semantic",
+          "best_slide_id": 46
+        },
+        {
+          "question": "Why can object storage run on commodity hardware?",
+          "score": 0.7540541887283325,
+          "method": "semantic",
+          "best_slide_id": 49
+        },
+        {
+          "question": "How does S3 protect data through replication?",
+          "score": 0.8454288244247437,
+          "method": "semantic",
+          "best_slide_id": 54
+        },
+        {
+          "question": "What is Reduced Redundancy Storage in S3?",
+          "score": 0.7919214367866516,
+          "method": "semantic",
+          "best_slide_id": 54
+        },
+        {
+          "question": "What are partitions in OpenStack Swift?",
+          "score": 0.7860977649688721,
+          "method": "semantic",
+          "best_slide_id": 57
+        },
+        {
+          "question": "What is object storage and how is it different from file and block storage?",
+          "score": 0.8991045951843262,
+          "method": "semantic",
+          "best_slide_id": 46
+        },
+        {
+          "question": "Why is object storage the main approach for building cloud storage systems?",
+          "score": 0.8631136417388916,
+          "method": "semantic",
+          "best_slide_id": 46
+        },
+        {
+          "question": "What is Amazon S3 and how can it be accessed?",
+          "score": 0.798637330532074,
+          "method": "semantic",
+          "best_slide_id": 50
+        },
+        {
+          "question": "How can users secure their data in S3?",
+          "score": 0.8085781931877136,
+          "method": "semantic",
+          "best_slide_id": 53
+        },
+        {
+          "question": "What does versioning do in an S3 bucket?",
+          "score": 0.8080173134803772,
+          "method": "semantic",
+          "best_slide_id": 55
+        },
+        {
+          "question": "What are the critical tasks of an object storage system?",
+          "score": 0.8023982644081116,
+          "method": "semantic",
+          "best_slide_id": 49
+        },
+        {
+          "question": "Which REST operations are used to manipulate objects?",
+          "score": 0.7443426251411438,
+          "method": "semantic",
+          "best_slide_id": 48
+        },
+        {
+          "question": "What are buckets, objects and keys in S3?",
+          "score": 0.8439188599586487,
+          "method": "semantic",
+          "best_slide_id": 51
+        }
+      ]
+    },
+    {
+      "topic_id": 5,
+      "start_slide_id": 58,
+      "end_slide_id": 62,
+      "slide_ids": [
+        58,
+        59,
+        60,
+        61,
+        62
+      ],
+      "boundary_confidence": 0.6187406182289124,
+      "matched_questions": [
+        {
+          "question": "What is DynamoDB?",
+          "score": 0.8737248778343201,
+          "method": "semantic",
+          "best_slide_id": 58
+        },
+        {
+          "question": "How do Dynamo-style databases use w and r?",
+          "score": 0.7648671269416809,
+          "method": "semantic",
+          "best_slide_id": 58
+        },
+        {
+          "question": "How does DynamoDB handle global secondary indexes?",
+          "score": 0.8549420833587646,
+          "method": "semantic",
+          "best_slide_id": 60
+        },
+        {
+          "question": "What are tables, items and attributes in DynamoDB?",
+          "score": 0.8247238993644714,
+          "method": "semantic",
+          "best_slide_id": 59
+        },
+        {
+          "question": "What are secondary indexes in DynamoDB used for?",
+          "score": 0.8956565856933594,
+          "method": "semantic",
+          "best_slide_id": 60
+        },
+        {
+          "question": "How does DynamoDB distribute data across partitions?",
+          "score": 0.824005663394928,
+          "method": "semantic",
+          "best_slide_id": 60
+        },
+        {
+          "question": "What are the two mechanisms Dynamo-style stores use to repair missing data?",
+          "score": 0.699899435043335,
+          "method": "semantic",
+          "best_slide_id": 61
+        }
+      ]
+    },
+    {
+      "topic_id": 6,
+      "start_slide_id": 63,
+      "end_slide_id": 72,
+      "slide_ids": [
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "boundary_confidence": 0.5267442917823791,
+      "matched_questions": [
+        {
+          "question": "What is schema-based partitioning?",
+          "score": 0.8833705186843872,
+          "method": "semantic",
+          "best_slide_id": 70
+        },
+        {
+          "question": "Why is random assignment of records to nodes rarely used despite spreading data evenly?",
+          "score": 0.7630407214164734,
+          "method": "semantic",
+          "best_slide_id": 68
+        },
+        {
+          "question": "What is horizontal partitioning or sharding?",
+          "score": 0.7695913314819336,
+          "method": "semantic",
+          "best_slide_id": 68
+        },
+        {
+          "question": "How does hash partitioning distribute data?",
+          "score": 0.8709307312965393,
+          "method": "semantic",
+          "best_slide_id": 71
+        },
+        {
+          "question": "What is graph partitioning?",
+          "score": 0.8160865306854248,
+          "method": "semantic",
+          "best_slide_id": 70
+        },
+        {
+          "question": "What is a skewed partition and what is a hot spot?",
+          "score": 0.8435081839561462,
+          "method": "semantic",
+          "best_slide_id": 66
+        },
+        {
+          "question": "What is vertical partitioning?",
+          "score": 0.7505786418914795,
+          "method": "semantic",
+          "best_slide_id": 67
+        },
+        {
+          "question": "Why does hash partitioning make range queries inefficient?",
+          "score": 0.8263229131698608,
+          "method": "semantic",
+          "best_slide_id": 71
+        },
+        {
+          "question": "How does key-range partitioning work?",
+          "score": 0.8547366261482239,
+          "method": "semantic",
+          "best_slide_id": 69
+        }
+      ]
+    },
+    {
+      "topic_id": 7,
+      "start_slide_id": 73,
+      "end_slide_id": 76,
+      "slide_ids": [
+        73,
+        74,
+        75,
+        76
+      ],
+      "boundary_confidence": 0.5249499082565308,
+      "matched_questions": [
+        {
+          "question": "What exactly changes in key placement when the number of servers in consistent hashing changes?",
+          "score": 0.8371589183807373,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "What are virtual nodes in consistent hashing and why are they used?",
+          "score": 0.8100858926773071,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "Why is consistent hashing used in systems like DynamoDB and Cassandra?",
+          "score": 0.8300629258155823,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "What is distributed hashing?",
+          "score": 0.8366875052452087,
+          "method": "semantic",
+          "best_slide_id": 73
+        },
+        {
+          "question": "What happens to the keys of a failed server in consistent hashing?",
+          "score": 0.8086116313934326,
+          "method": "semantic",
+          "best_slide_id": 74
+        },
+        {
+          "question": "Can you explain secondary index partitioning with a simple example table?",
+          "score": 0.8333043456077576,
+          "method": "semantic",
+          "best_slide_id": 76
+        },
+        {
+          "question": "Can you explain consistent hashing with a simple numeric example?",
+          "score": 0.8166252970695496,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "Why does consistent hashing move fewer keys than hash mod N when the cluster changes?",
+          "score": 0.8126024603843689,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How does consistent hashing reduce the number of keys that move when a server is added or removed?",
+          "score": 0.8579659461975098,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How does consistent hashing avoid uneven load when servers are unevenly spaced on the ring?",
+          "score": 0.8581293821334839,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "When a new server joins a consistent hashing ring, which keys actually get moved?",
+          "score": 0.8376224040985107,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "Why is consistent hashing better than simple distributed hashing for scaling out?",
+          "score": 0.8589271903038025,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "What is consistent hashing?",
+          "score": 0.8609826564788818,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "If I add a fourth server to a ring of three, what fraction of keys move?",
+          "score": 0.6775943040847778,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How do you find which server stores a key using consistent hashing, step by step?",
+          "score": 0.829498827457428,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How many keys need to be remapped in consistent hashing compared to normal hashing?",
+          "score": 0.8190144300460815,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "Why doesn't consistent hashing depend on the number of servers?",
+          "score": 0.8541416525840759,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How does the hash circle make adding servers cheap?",
+          "score": 0.777243435382843,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How does consistent hashing keep data movement small during rebalancing?",
+          "score": 0.833839476108551,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "What does placing servers and keys on a hash circle achieve?",
+          "score": 0.8376463055610657,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "What is the rehashing problem when servers are added or removed?",
+          "score": 0.7216396927833557,
+          "method": "semantic",
+          "best_slide_id": 74
+        },
+        {
+          "question": "Can you give a worked example of adding a node to a consistent hashing ring?",
+          "score": 0.8091003894805908,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "Is there a diagram-free explanation of how keys map to servers in consistent hashing?",
+          "score": 0.8526157736778259,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How much data has to be reshuffled when the cluster grows if we use consistent hashing?",
+          "score": 0.7940043210983276,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How does consistent hashing solve the rehashing problem?",
+          "score": 0.8225404024124146,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "How is a key assigned to a server on the consistent hashing ring?",
+          "score": 0.8584390878677368,
+          "method": "semantic",
+          "best_slide_id": 75
+        },
+        {
+          "question": "Why do we go clockwise on the ring to find the server for a key?",
+          "score": 0.6717475056648254,
+          "method": "semantic",
+          "best_slide_id": 75
+        }
+      ]
+    },
+    {
+      "topic_id": 8,
+      "start_slide_id": 77,
+      "end_slide_id": 80,
+      "slide_ids": [
+        77,
+        78,
+        79,
+        80
+      ],
+      "boundary_confidence": 0.5109937047958374,
+      "matched_questions": [
+        {
+          "question": "What is document-based partitioning of secondary indexes?",
+          "score": 0.8846997618675232,
+          "method": "semantic",
+          "best_slide_id": 77
+        },
+        {
+          "question": "Why are reads faster with term-partitioned indexes?",
+          "score": 0.8393301963806152,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "Why are secondary indexes hard to partition?",
+          "score": 0.8183102011680603,
+          "method": "semantic",
+          "best_slide_id": 78
+        },
+        {
+          "question": "What is a local index versus a global index?",
+          "score": 0.7431092858314514,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "What is tail latency amplification and how does it relate to document-partitioned indexes?",
+          "score": 0.7545372843742371,
+          "method": "semantic",
+          "best_slide_id": 78
+        },
+        {
+          "question": "How is a term-partitioned index itself partitioned, by term or by hash of term?",
+          "score": 0.8066304326057434,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "What would a distributed transaction be needed for when updating a global index?",
+          "score": 0.7222835421562195,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "Why would partitioning the index by the term itself be good for range scans?",
+          "score": 0.8278228044509888,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "When should I choose document-based over term-based index partitioning?",
+          "score": 0.866101861000061,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "What happens to index consistency when a document is updated in a term-partitioned scheme?",
+          "score": 0.8217611312866211,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "What is the difference between document-based and term-based partitioning of secondary indexes?",
+          "score": 0.8668403625488281,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "Why are writes slower with a global term-partitioned index?",
+          "score": 0.8551023006439209,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "Why do database vendors recommend structuring partitions so index queries hit one partition?",
+          "score": 0.8375766277313232,
+          "method": "semantic",
+          "best_slide_id": 78
+        },
+        {
+          "question": "How does a write work with term-partitioned secondary indexes?",
+          "score": 0.8502727150917053,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "What does each partition maintain in document-based index partitioning?",
+          "score": 0.8618560433387756,
+          "method": "semantic",
+          "best_slide_id": 77
+        },
+        {
+          "question": "What are the trade-offs between local and global secondary indexes for reads and writes?",
+          "score": 0.802818238735199,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "Can you give an example of searching cars by colour with each type of index?",
+          "score": 0.587820827960968,
+          "method": "semantic",
+          "best_slide_id": 79
+        },
+        {
+          "question": "Why might a term-partitioned index be out of date right after a write?",
+          "score": 0.7769752740859985,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "How does a single write touch multiple partitions with a global index?",
+          "score": 0.7811312675476074,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "What is term-based partitioning of secondary indexes?",
+          "score": 0.8562628626823425,
+          "method": "semantic",
+          "best_slide_id": 79
+        },
+        {
+          "question": "Which databases use document-based secondary index partitioning?",
+          "score": 0.8684126138687134,
+          "method": "semantic",
+          "best_slide_id": 77
+        },
+        {
+          "question": "How does a query know which partition to ask in a term-partitioned index?",
+          "score": 0.804905891418457,
+          "method": "semantic",
+          "best_slide_id": 79
+        },
+        {
+          "question": "Why does a query on a secondary index need scatter/gather with document-partitioned indexes?",
+          "score": 0.8866406679153442,
+          "method": "semantic",
+          "best_slide_id": 78
+        },
+        {
+          "question": "What is scatter/gather and why does it cause tail latency?",
+          "score": 0.7138574123382568,
+          "method": "semantic",
+          "best_slide_id": 78
+        },
+        {
+          "question": "How are global secondary indexes updated asynchronously?",
+          "score": 0.7555654644966125,
+          "method": "semantic",
+          "best_slide_id": 80
+        },
+        {
+          "question": "Why is document-based partitioning called a local index?",
+          "score": 0.8591943979263306,
+          "method": "semantic",
+          "best_slide_id": 77
+        }
+      ]
+    },
+    {
+      "topic_id": 9,
+      "start_slide_id": 81,
+      "end_slide_id": 90,
+      "slide_ids": [
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "boundary_confidence": 0.8781902647018432,
+      "matched_questions": [
+        {
+          "question": "Why do only neighbouring keys move when a server is removed from the ring?",
+          "score": 0.6659495234489441,
+          "method": "semantic",
+          "best_slide_id": 83
+        },
+        {
+          "question": "How does the fixed number of partitions strategy work?",
+          "score": 0.8402349948883057,
+          "method": "semantic",
+          "best_slide_id": 87
+        },
+        {
+          "question": "What are the requirements of a good rebalancing scheme?",
+          "score": 0.6794754266738892,
+          "method": "semantic",
+          "best_slide_id": 84
+        },
+        {
+          "question": "Why can hashing not avoid hot spots completely?",
+          "score": 0.8149880766868591,
+          "method": "semantic",
+          "best_slide_id": 83
+        },
+        {
+          "question": "How does dynamic partitioning split and merge partitions?",
+          "score": 0.8713876605033875,
+          "method": "semantic",
+          "best_slide_id": 88
+        },
+        {
+          "question": "What is partitioning proportionally to nodes?",
+          "score": 0.8861821889877319,
+          "method": "semantic",
+          "best_slide_id": 89
+        },
+        {
+          "question": "What problem with hash mod N does consistent hashing fix, and how?",
+          "score": 0.7800361514091492,
+          "method": "semantic",
+          "best_slide_id": 85
+        },
+        {
+          "question": "How can a hot key be split to relieve a hot spot?",
+          "score": 0.7330601811408997,
+          "method": "semantic",
+          "best_slide_id": 83
+        },
+        {
+          "question": "Why is hash mod N a bad way to rebalance partitions?",
+          "score": 0.865852952003479,
+          "method": "semantic",
+          "best_slide_id": 85
+        },
+        {
+          "question": "What is the risk of hot spots with key-range partitioning?",
+          "score": 0.7978162169456482,
+          "method": "semantic",
+          "best_slide_id": 83
+        },
+        {
+          "question": "What happens when a node is added in the fixed number of partitions approach?",
+          "score": 0.8274468183517456,
+          "method": "semantic",
+          "best_slide_id": 86
+        },
+        {
+          "question": "Why do partitions need to be rebalanced over time?",
+          "score": 0.7978432178497314,
+          "method": "semantic",
+          "best_slide_id": 84
+        }
+      ]
+    },
+    {
+      "topic_id": 10,
+      "start_slide_id": 91,
+      "end_slide_id": 97,
+      "slide_ids": [
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97
+      ],
+      "boundary_confidence": 0.7043617367744446,
+      "matched_questions": [
+        {
+          "question": "What is a replica?",
+          "score": 0.6805242300033569,
+          "method": "semantic",
+          "best_slide_id": 97
+        },
+        {
+          "question": "How is partitioning combined with replication?",
+          "score": 0.8317291736602783,
+          "method": "semantic",
+          "best_slide_id": 97
+        },
+        {
+          "question": "What is replication and why is it used?",
+          "score": 0.8363300561904907,
+          "method": "semantic",
+          "best_slide_id": 97
+        },
+        {
+          "question": "How does ZooKeeper help with request routing?",
+          "score": 0.8502119779586792,
+          "method": "semantic",
+          "best_slide_id": 94
+        },
+        {
+          "question": "What are the different approaches to request routing?",
+          "score": 0.7917065024375916,
+          "method": "semantic",
+          "best_slide_id": 92
+        },
+        {
+          "question": "How does a routing tier work?",
+          "score": 0.8045867681503296,
+          "method": "semantic",
+          "best_slide_id": 92
+        },
+        {
+          "question": "How do secondary indexes complicate request routing?",
+          "score": 0.7256849408149719,
+          "method": "semantic",
+          "best_slide_id": 92
+        },
+        {
+          "question": "What is request routing?",
+          "score": 0.7763611078262329,
+          "method": "semantic",
+          "best_slide_id": 92
+        },
+        {
+          "question": "What is hinted handoff and how does it help a node catch up?",
+          "score": 0.6686668992042542,
+          "method": "semantic",
+          "best_slide_id": 91
+        }
+      ]
+    },
+    {
+      "topic_id": 11,
+      "start_slide_id": 98,
+      "end_slide_id": 114,
+      "slide_ids": [
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114
+      ],
+      "boundary_confidence": 0.7315118312835693,
+      "matched_questions": [
+        {
+          "question": "What does a user experience when replication lag breaks monotonic reads?",
+          "score": 0.8422671556472778,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "Why can't participants simply ask each other for the outcome in all cases?",
+          "score": 0.593883216381073,
+          "method": "semantic",
+          "best_slide_id": 111
+        },
+        {
+          "question": "What is split brain in leader-based replication?",
+          "score": 0.7568867206573486,
+          "method": "semantic",
+          "best_slide_id": 109
+        },
+        {
+          "question": "How does increasing w affect write latency and availability?",
+          "score": 0.6725706458091736,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "What is replication lag?",
+          "score": 0.8494489192962646,
+          "method": "semantic",
+          "best_slide_id": 106
+        },
+        {
+          "question": "How do you implement read-after-write consistency when users have multiple devices?",
+          "score": 0.7811226844787598,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "What is multi-leader replication?",
+          "score": 0.87620609998703,
+          "method": "semantic",
+          "best_slide_id": 109
+        },
+        {
+          "question": "What is the difference between read-your-own-writes and monotonic reads?",
+          "score": 0.6699788570404053,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "Why is eventual consistency not enough for read-your-own-writes?",
+          "score": 0.8054611682891846,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "What are the circular, star and all-to-all replication topologies?",
+          "score": 0.8395645022392273,
+          "method": "semantic",
+          "best_slide_id": 114
+        },
+        {
+          "question": "How long does replication lag usually last and when does it become a problem?",
+          "score": 0.8098218441009521,
+          "method": "semantic",
+          "best_slide_id": 106
+        },
+        {
+          "question": "How does monitoring replication lag help route reads correctly?",
+          "score": 0.8593301773071289,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "What is write-ahead log shipping?",
+          "score": 0.6623413562774658,
+          "method": "semantic",
+          "best_slide_id": 102
+        },
+        {
+          "question": "How can write conflicts be avoided or resolved?",
+          "score": 0.7177183032035828,
+          "method": "semantic",
+          "best_slide_id": 111
+        },
+        {
+          "question": "What is failover when the leader fails?",
+          "score": 0.8229719400405884,
+          "method": "semantic",
+          "best_slide_id": 104
+        },
+        {
+          "question": "How does single-leader compare with multi-leader replication for performance across datacenters?",
+          "score": 0.9185649752616882,
+          "method": "semantic",
+          "best_slide_id": 112
+        },
+        {
+          "question": "What are some solutions to problems caused by replication lag?",
+          "score": 0.7947183847427368,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "What is logical (row-based) log replication?",
+          "score": 0.8489134907722473,
+          "method": "semantic",
+          "best_slide_id": 102
+        },
+        {
+          "question": "How does recovery work for a participant whose log has ready T but no commit or abort?",
+          "score": 0.7150709629058838,
+          "method": "semantic",
+          "best_slide_id": 103
+        },
+        {
+          "question": "Why doesn't leaderless replication use a replication log for catch-up like leader-based replication?",
+          "score": 0.8091718554496765,
+          "method": "semantic",
+          "best_slide_id": 103
+        },
+        {
+          "question": "What does a participant do if it has voted ready but never hears back from the coordinator?",
+          "score": 0.6228466629981995,
+          "method": "semantic",
+          "best_slide_id": 106
+        },
+        {
+          "question": "What are write conflicts in multi-leader replication?",
+          "score": 0.8672599792480469,
+          "method": "semantic",
+          "best_slide_id": 111
+        },
+        {
+          "question": "How do the read-your-own-writes and monotonic reads guarantees fix problems caused by replication lag?",
+          "score": 0.8294018507003784,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "How can timestamps of the last write be used to choose a replica for reading?",
+          "score": 0.7162731885910034,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "How do applications hide replication lag from users?",
+          "score": 0.8084115386009216,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "What does a follower do in single-leader replication?",
+          "score": 0.8331040740013123,
+          "method": "semantic",
+          "best_slide_id": 99
+        },
+        {
+          "question": "What happens if a participant fails after voting ready?",
+          "score": 0.628114640712738,
+          "method": "semantic",
+          "best_slide_id": 104
+        },
+        {
+          "question": "What anomalies can happen when reading from asynchronous followers?",
+          "score": 0.7433286309242249,
+          "method": "semantic",
+          "best_slide_id": 105
+        },
+        {
+          "question": "How can a system guarantee that users always read their own writes?",
+          "score": 0.7164369225502014,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "What is the read-your-own-writes guarantee?",
+          "score": 0.6862522959709167,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "What is eventual consistency in the context of replication lag?",
+          "score": 0.8808296918869019,
+          "method": "semantic",
+          "best_slide_id": 106
+        },
+        {
+          "question": "What is statement-based replication and what are its problems?",
+          "score": 0.7456287741661072,
+          "method": "semantic",
+          "best_slide_id": 102
+        },
+        {
+          "question": "How does leader-based replication work?",
+          "score": 0.8703855276107788,
+          "method": "semantic",
+          "best_slide_id": 99
+        },
+        {
+          "question": "Why can a user see data move backwards in time when reading from followers?",
+          "score": 0.7144493460655212,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "What is cross-device read-after-write consistency?",
+          "score": 0.766773521900177,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "What happens to read-your-own-writes if the user's replica fails?",
+          "score": 0.7633877992630005,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "How does a node rejoining the cluster get updated data in a leaderless system?",
+          "score": 0.7811857461929321,
+          "method": "semantic",
+          "best_slide_id": 98
+        },
+        {
+          "question": "What is the simplest rule for avoiding stale reads of a user's own profile?",
+          "score": 0.6838381290435791,
+          "method": "semantic",
+          "best_slide_id": 108
+        },
+        {
+          "question": "Why might anti-entropy introduce a long delay before data is consistent?",
+          "score": 0.7114517688751221,
+          "method": "semantic",
+          "best_slide_id": 106
+        },
+        {
+          "question": "How do participants learn the outcome if the coordinator is down for a long time?",
+          "score": 0.6313170790672302,
+          "method": "semantic",
+          "best_slide_id": 103
+        },
+        {
+          "question": "Why does reading critical data from the leader solve read-your-own-writes but hurt scalability?",
+          "score": 0.7594928741455078,
+          "method": "semantic",
+          "best_slide_id": 107
+        },
+        {
+          "question": "When is multi-leader replication useful?",
+          "score": 0.8493664264678955,
+          "method": "semantic",
+          "best_slide_id": 109
+        },
+        {
+          "question": "How does a follower recover after a crash?",
+          "score": 0.7293450832366943,
+          "method": "semantic",
+          "best_slide_id": 103
+        },
+        {
+          "question": "What is the difference between synchronous and asynchronous replication?",
+          "score": 0.8821451663970947,
+          "method": "semantic",
+          "best_slide_id": 101
+        },
+        {
+          "question": "Can you explain the replication lag problems with a timeline example?",
+          "score": 0.8357378244400024,
+          "method": "semantic",
+          "best_slide_id": 106
+        },
+        {
+          "question": "How does leaderless replication work across multiple datacenters?",
+          "score": 0.8542101979255676,
+          "method": "semantic",
+          "best_slide_id": 112
+        },
+        {
+          "question": "Which replication setup tolerates network problems between datacenters better?",
+          "score": 0.8289728164672852,
+          "method": "semantic",
+          "best_slide_id": 113
+        },
+        {
+          "question": "Why might a user not see their own update right after submitting it?",
+          "score": 0.6540077328681946,
+          "method": "semantic",
+          "best_slide_id": 107
+        }
+      ]
+    },
+    {
+      "topic_id": 12,
+      "start_slide_id": 115,
+      "end_slide_id": 124,
+      "slide_ids": [
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124
+      ],
+      "boundary_confidence": 0.7775599217414856,
+      "matched_questions": [
+        {
+          "question": "Why can't participants simply ask each other for the outcome in all cases?",
+          "score": 0.593883216381073,
+          "method": "semantic",
+          "best_slide_id": 119
+        },
+        {
+          "question": "What is split brain in leader-based replication?",
+          "score": 0.7568867206573486,
+          "method": "semantic",
+          "best_slide_id": 117
+        },
+        {
+          "question": "What is multi-leader replication?",
+          "score": 0.87620609998703,
+          "method": "semantic",
+          "best_slide_id": 117
+        },
+        {
+          "question": "What are the circular, star and all-to-all replication topologies?",
+          "score": 0.8395645022392273,
+          "method": "semantic",
+          "best_slide_id": 122
+        },
+        {
+          "question": "How can write conflicts be avoided or resolved?",
+          "score": 0.7177183032035828,
+          "method": "semantic",
+          "best_slide_id": 119
+        },
+        {
+          "question": "How does single-leader compare with multi-leader replication for performance across datacenters?",
+          "score": 0.9185649752616882,
+          "method": "semantic",
+          "best_slide_id": 120
+        },
+        {
+          "question": "What are write conflicts in multi-leader replication?",
+          "score": 0.8672599792480469,
+          "method": "semantic",
+          "best_slide_id": 119
+        },
+        {
+          "question": "When is multi-leader replication useful?",
+          "score": 0.8493664264678955,
+          "method": "semantic",
+          "best_slide_id": 117
+        },
+        {
+          "question": "How does leaderless replication work across multiple datacenters?",
+          "score": 0.8542101979255676,
+          "method": "semantic",
+          "best_slide_id": 120
+        },
+        {
+          "question": "Which replication setup tolerates network problems between datacenters better?",
+          "score": 0.8289728164672852,
+          "method": "semantic",
+          "best_slide_id": 121
+        }
+      ]
+    },
+    {
+      "topic_id": 13,
+      "start_slide_id": 125,
+      "end_slide_id": 139,
+      "slide_ids": [
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ],
+      "boundary_confidence": 0.4433063864707947,
+      "matched_questions": [
+        {
+          "question": "What does it mean for two operations to be concurrent if they don't happen at the same time?",
+          "score": 0.8007715344429016,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "Why are values that are rarely read a problem for read repair?",
+          "score": 0.6760496497154236,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What do n, w and r mean in quorum consistency?",
+          "score": 0.8210044503211975,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "How does the server decide whether two writes are concurrent or one happened before the other?",
+          "score": 0.8487673997879028,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "How many node failures can a quorum system tolerate for writes and reads?",
+          "score": 0.7592561841011047,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "Can you walk through the version number algorithm with the shopping cart example?",
+          "score": 0.6337470412254333,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "Why would you choose w = n and r = 1?",
+          "score": 0.7034841775894165,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "Why do concurrent writes cause conflicts in leaderless replication?",
+          "score": 0.8876467943191528,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "What is read repair?",
+          "score": 0.6750380396842957,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What is a sloppy quorum and how is it different from a strict quorum?",
+          "score": 0.6345507502555847,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "Why does sticking a user to one replica help, and what is the downside?",
+          "score": 0.7032660245895386,
+          "method": "semantic",
+          "best_slide_id": 126
+        },
+        {
+          "question": "How are version numbers used to detect concurrent writes in leaderless replication?",
+          "score": 0.8409175276756287,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "Which is more reliable for rarely-read data, read repair or anti-entropy, and why?",
+          "score": 0.7134336233139038,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What does a successful read mean when at least r replicas must respond?",
+          "score": 0.7697499990463257,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "Why does every write need to include the version number from the previous read?",
+          "score": 0.7893438339233398,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "What is the happens-before relationship between two operations?",
+          "score": 0.7192976474761963,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "Can you give a step-by-step example of two clients writing to the same key concurrently?",
+          "score": 0.7630159854888916,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "Why is w = r = (n + 1) / 2 a common choice?",
+          "score": 0.6643165946006775,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "What problem do version numbers solve that quorums alone cannot?",
+          "score": 0.7132296562194824,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "Why does the quorum condition not protect against concurrent writes?",
+          "score": 0.8450421690940857,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "How does a client detect that a replica returned a stale response?",
+          "score": 0.85349041223526,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "Why is a background process needed in addition to read repair?",
+          "score": 0.6515559554100037,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What is the minimum number of nodes that must be up for a quorum read with n = 3 and r = 2?",
+          "score": 0.7563680410385132,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "What happens to writes when a thin pool is full?",
+          "score": 0.6662143468856812,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "Can you explain concurrent write detection without too much jargon?",
+          "score": 0.7969890832901001,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "How do version vectors extend version numbers to multiple replicas?",
+          "score": 0.7336868047714233,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "What is a quorum in leaderless replication?",
+          "score": 0.8256315588951111,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "Does anti-entropy copy writes in the same order they happened?",
+          "score": 0.7223153114318848,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How do you choose which reads must go to the leader?",
+          "score": 0.6893894672393799,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "What is an anti-entropy process and how is it different from read repair?",
+          "score": 0.7325025200843811,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What's the difference between detecting concurrent writes and resolving them?",
+          "score": 0.8075422048568726,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "What triggers the comparison of data between replicas in anti-entropy?",
+          "score": 0.7323722243309021,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does the client merge sibling values after a read?",
+          "score": 0.7146626710891724,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "What happens if a participant fails before sending its ready message?",
+          "score": 0.6777074337005615,
+          "method": "semantic",
+          "best_slide_id": 131
+        },
+        {
+          "question": "Can you give a real example of a monotonic reads violation?",
+          "score": 0.6937130093574524,
+          "method": "semantic",
+          "best_slide_id": 130
+        },
+        {
+          "question": "How do Riak and similar databases handle concurrent writes?",
+          "score": 0.7908017635345459,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "What does the client send back to the server along with a write?",
+          "score": 0.7126399278640747,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "Are read-your-own-writes and monotonic reads provided by default in leader-based replication?",
+          "score": 0.8156603574752808,
+          "method": "semantic",
+          "best_slide_id": 130
+        },
+        {
+          "question": "Can you give a numeric example of quorum reads and writes with n = 3?",
+          "score": 0.7459938526153564,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "How can staleness be monitored in leaderless replication?",
+          "score": 0.900139331817627,
+          "method": "semantic",
+          "best_slide_id": 137
+        },
+        {
+          "question": "How does a client decide which value is the latest when replicas return different versions?",
+          "score": 0.7798376083374023,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does reading from the same replica every time give monotonic reads?",
+          "score": 0.7412089705467224,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "Why is n usually chosen as an odd number like 3 or 5?",
+          "score": 0.7279942631721497,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "What are practical techniques for preventing users from seeing stale data after an update?",
+          "score": 0.7519139051437378,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "Can quorum reads still return stale values even when w + r > n?",
+          "score": 0.7873678803443909,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "If n = 5, what values of w and r give a strict quorum?",
+          "score": 0.7837641835212708,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "How does read repair fix stale replicas?",
+          "score": 0.8236857056617737,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does a write work in leaderless replication?",
+          "score": 0.8743056654930115,
+          "method": "semantic",
+          "best_slide_id": 128
+        },
+        {
+          "question": "What are monotonic reads?",
+          "score": 0.6686132550239563,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "Why does last write wins lose data with concurrent writes?",
+          "score": 0.8016215562820435,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "What is an anti-entropy process?",
+          "score": 0.6007672548294067,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "Why does w + r > n guarantee that at least one node has the newest write?",
+          "score": 0.7423230409622192,
+          "method": "semantic",
+          "best_slide_id": 127
+        },
+        {
+          "question": "Why can events arrive in different orders at different nodes?",
+          "score": 0.6946536302566528,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "How are version numbers used to detect concurrent writes?",
+          "score": 0.8498497605323792,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "Why are n values usually odd numbers like 3 or 5?",
+          "score": 0.7140410542488098,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "What happens to a write if fewer than w replicas acknowledge it?",
+          "score": 0.6939205527305603,
+          "method": "semantic",
+          "best_slide_id": 128
+        },
+        {
+          "question": "What is last write wins and what are its drawbacks?",
+          "score": 0.6517667770385742,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "Can you walk through a write operation in Lustre from start to finish?",
+          "score": 0.6222649812698364,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "How should I pick n, w and r for a read-heavy workload?",
+          "score": 0.6495988965034485,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "Why does the algorithm say two operations are concurrent if neither knows about the other?",
+          "score": 0.7663540840148926,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "How does the server use the version number in a write to decide what to overwrite?",
+          "score": 0.8286907076835632,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "What does a client receive when it reads a key that has concurrent values?",
+          "score": 0.8075299263000488,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "What is leaderless replication?",
+          "score": 0.8273725509643555,
+          "method": "semantic",
+          "best_slide_id": 130
+        },
+        {
+          "question": "Is read repair done by the database or by the client?",
+          "score": 0.6848369240760803,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does a node rejoining the cluster get updated data in a leaderless system?",
+          "score": 0.7811064124107361,
+          "method": "semantic",
+          "best_slide_id": 131
+        },
+        {
+          "question": "How are conflicting concurrent writes eventually converged into one value?",
+          "score": 0.8352550864219666,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "Why do the read set and write set have to overlap in quorum systems?",
+          "score": 0.7754506468772888,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "What are sibling values and why does the server keep them?",
+          "score": 0.6391127109527588,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "How does quorum consistency work in leaderless replication?",
+          "score": 0.8436885476112366,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "How does read repair work when the client reads from several nodes in parallel?",
+          "score": 0.8082499504089355,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "Can you walk through what happens to the keys on the ring when one server fails?",
+          "score": 0.6543592810630798,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "Can you explain why overlapping quorums give consistency, with a simple picture in words?",
+          "score": 0.7304089069366455,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "How does the quorum condition w + r > n ensure that a read returns the latest value?",
+          "score": 0.7813154458999634,
+          "method": "semantic",
+          "best_slide_id": 129
+        },
+        {
+          "question": "Why is timestamp-based ordering not reliable for concurrent writes?",
+          "score": 0.8057243824005127,
+          "method": "semantic",
+          "best_slide_id": 133
+        },
+        {
+          "question": "How long can a stale value survive if only read repair is used?",
+          "score": 0.7875776290893555,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does a replica that missed writes catch up in leaderless replication, through read repair and anti-entropy?",
+          "score": 0.8498026132583618,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does the server know which old values can be safely overwritten?",
+          "score": 0.744500458240509,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "Why are participants said to be in doubt during 2PC?",
+          "score": 0.63178551197052,
+          "method": "semantic",
+          "best_slide_id": 134
+        },
+        {
+          "question": "How do Merkle trees help in anti-entropy?",
+          "score": 0.5626095533370972,
+          "method": "llm_fallback",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does a node that was down learn about the writes it missed?",
+          "score": 0.7376365065574646,
+          "method": "semantic",
+          "best_slide_id": 131
+        },
+        {
+          "question": "What happens with quorums when nodes in another datacenter are slow?",
+          "score": 0.768281102180481,
+          "method": "semantic",
+          "best_slide_id": 138
+        },
+        {
+          "question": "Can you walk through read repair with version numbers as an example?",
+          "score": 0.6887356042861938,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "How does a read work in leaderless replication?",
+          "score": 0.8723148703575134,
+          "method": "semantic",
+          "best_slide_id": 130
+        },
+        {
+          "question": "Can you explain how replicas become consistent again after a node comes back online?",
+          "score": 0.8086404800415039,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What does the client write back to the stale replica during read repair?",
+          "score": 0.8487053513526917,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What happens if a client writes without first reading the key?",
+          "score": 0.7279956936836243,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "How does the server increment and store version numbers per key?",
+          "score": 0.8255586624145508,
+          "method": "semantic",
+          "best_slide_id": 135
+        },
+        {
+          "question": "What happens when a write is sent while one replica is down?",
+          "score": 0.7480417490005493,
+          "method": "semantic",
+          "best_slide_id": 131
+        },
+        {
+          "question": "What happens when a client reads version 6 from one replica and version 7 from two others?",
+          "score": 0.7582231163978577,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "When does read repair happen and who triggers it?",
+          "score": 0.7215186953544617,
+          "method": "semantic",
+          "best_slide_id": 132
+        },
+        {
+          "question": "What happens if w + r is not greater than n?",
+          "score": 0.646332859992981,
+          "method": "semantic",
+          "best_slide_id": 136
+        },
+        {
+          "question": "What happens to durability if a replica misses writes and nobody reads that key?",
+          "score": 0.740044116973877,
+          "method": "semantic",
+          "best_slide_id": 132
+        }
+      ]
+    },
+    {
+      "topic_id": 14,
+      "start_slide_id": 140,
+      "end_slide_id": 145,
+      "slide_ids": [
+        140,
+        141,
+        142,
+        143,
+        144,
+        145
+      ],
+      "boundary_confidence": 0.5538402056694031,
+      "matched_questions": [
+        {
+          "question": "What is eventual consistency?",
+          "score": 0.8834750652313232,
+          "method": "semantic",
+          "best_slide_id": 142
+        },
+        {
+          "question": "What is strict consistency?",
+          "score": 0.833739697933197,
+          "method": "semantic",
+          "best_slide_id": 145
+        },
+        {
+          "question": "How does causal consistency differ from sequential consistency?",
+          "score": 0.8494531512260437,
+          "method": "semantic",
+          "best_slide_id": 144
+        },
+        {
+          "question": "What is consistent prefix reads and why does it matter?",
+          "score": 0.7311966419219971,
+          "method": "semantic",
+          "best_slide_id": 142
+        },
+        {
+          "question": "How does read repair relate to eventual consistency?",
+          "score": 0.8072408437728882,
+          "method": "semantic",
+          "best_slide_id": 142
+        },
+        {
+          "question": "How do these guarantees relate to eventual consistency?",
+          "score": 0.885550320148468,
+          "method": "semantic",
+          "best_slide_id": 142
+        },
+        {
+          "question": "What is sequential consistency?",
+          "score": 0.8039350509643555,
+          "method": "semantic",
+          "best_slide_id": 142
+        },
+        {
+          "question": "What does consistency mean in a replicated distributed system?",
+          "score": 0.8921048641204834,
+          "method": "semantic",
+          "best_slide_id": 141
+        },
+        {
+          "question": "What is causal consistency?",
+          "score": 0.7906898260116577,
+          "method": "semantic",
+          "best_slide_id": 144
+        }
+      ]
+    },
+    {
+      "topic_id": 15,
+      "start_slide_id": 146,
+      "end_slide_id": 151,
+      "slide_ids": [
+        146,
+        147,
+        148,
+        149,
+        150,
+        151
+      ],
+      "boundary_confidence": 0.6533960556983948,
+      "matched_questions": [
+        {
+          "question": "What is the trade-off between choosing a small w and a large r?",
+          "score": 0.5985758304595947,
+          "method": "semantic",
+          "best_slide_id": 148
+        },
+        {
+          "question": "What is linearizability?",
+          "score": 0.7749310731887817,
+          "method": "semantic",
+          "best_slide_id": 146
+        },
+        {
+          "question": "What is a compare-and-set operation?",
+          "score": 0.7719128131866455,
+          "method": "semantic",
+          "best_slide_id": 148
+        },
+        {
+          "question": "What happens to writes when a thin pool is full?",
+          "score": 0.6661950945854187,
+          "method": "semantic",
+          "best_slide_id": 147
+        },
+        {
+          "question": "Why are consensus algorithms linearizable?",
+          "score": 0.8781222105026245,
+          "method": "semantic",
+          "best_slide_id": 150
+        },
+        {
+          "question": "Is single-leader replication linearizable?",
+          "score": 0.881123960018158,
+          "method": "semantic",
+          "best_slide_id": 150
+        },
+        {
+          "question": "What happens when a read is concurrent with a write under linearizability?",
+          "score": 0.8580727577209473,
+          "method": "semantic",
+          "best_slide_id": 147
+        },
+        {
+          "question": "Why is linearizability also called atomic consistency?",
+          "score": 0.8300088047981262,
+          "method": "semantic",
+          "best_slide_id": 146
+        },
+        {
+          "question": "How can you test whether a system's behaviour is linearizable?",
+          "score": 0.8354898691177368,
+          "method": "semantic",
+          "best_slide_id": 149
+        },
+        {
+          "question": "How does locking work for reads and writes in Lustre?",
+          "score": 0.717179536819458,
+          "method": "semantic",
+          "best_slide_id": 147
+        },
+        {
+          "question": "Is quorum consistency the same as linearizability?",
+          "score": 0.8025779128074646,
+          "method": "semantic",
+          "best_slide_id": 146
+        }
+      ]
+    },
+    {
+      "topic_id": 16,
+      "start_slide_id": 152,
+      "end_slide_id": 162,
+      "slide_ids": [
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162
+      ],
+      "boundary_confidence": 0.4652441596984863,
+      "matched_questions": [
+        {
+          "question": "What problem arises when a sub-transaction commits but the parent aborts?",
+          "score": 0.711003303527832,
+          "method": "semantic",
+          "best_slide_id": 155
+        },
+        {
+          "question": "What are the main weaknesses of two-phase commit?",
+          "score": 0.7664331793785095,
+          "method": "semantic",
+          "best_slide_id": 161
+        },
+        {
+          "question": "How does the coordinator decide to abort if a site does not respond in time?",
+          "score": 0.6608067154884338,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "What is a commit protocol?",
+          "score": 0.8741883635520935,
+          "method": "semantic",
+          "best_slide_id": 158
+        },
+        {
+          "question": "What role do log records play in recovery in two-phase commit?",
+          "score": 0.7123315930366516,
+          "method": "semantic",
+          "best_slide_id": 161
+        },
+        {
+          "question": "What is a nested transaction?",
+          "score": 0.8493013381958008,
+          "method": "semantic",
+          "best_slide_id": 155
+        },
+        {
+          "question": "What is three-phase commit and how does it avoid blocking?",
+          "score": 0.7465473413467407,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "How long can locks be held when the coordinator fails in 2PC?",
+          "score": 0.708609938621521,
+          "method": "semantic",
+          "best_slide_id": 161
+        },
+        {
+          "question": "What happens in phase 2 of two-phase commit?",
+          "score": 0.8332920074462891,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "Why is two-phase commit called a blocking protocol?",
+          "score": 0.8321692943572998,
+          "method": "semantic",
+          "best_slide_id": 158
+        },
+        {
+          "question": "How is a deleted item handled when merging siblings, and what is a tombstone?",
+          "score": 0.628264844417572,
+          "method": "semantic",
+          "best_slide_id": 155
+        },
+        {
+          "question": "What happens if one site sends abort T in phase 1?",
+          "score": 0.7382867932319641,
+          "method": "semantic",
+          "best_slide_id": 159
+        },
+        {
+          "question": "What does isolation mean for concurrent transactions?",
+          "score": 0.7500635981559753,
+          "method": "semantic",
+          "best_slide_id": 154
+        },
+        {
+          "question": "What happens in two-phase commit if the coordinator fails after sending prepare?",
+          "score": 0.8088514804840088,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "Can a participant decide to abort on its own after replying ready in 2PC?",
+          "score": 0.616293728351593,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "Why is the coordinator a single point of failure in 2PC?",
+          "score": 0.6939334869384766,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "What is a transaction?",
+          "score": 0.8676527738571167,
+          "method": "semantic",
+          "best_slide_id": 153
+        },
+        {
+          "question": "How do consensus algorithms like Paxos or Raft help with atomic commit?",
+          "score": 0.7319283485412598,
+          "method": "semantic",
+          "best_slide_id": 161
+        },
+        {
+          "question": "What is the architecture of a distributed transaction system?",
+          "score": 0.8527872562408447,
+          "method": "semantic",
+          "best_slide_id": 156
+        },
+        {
+          "question": "What does the transaction coordinator do?",
+          "score": 0.7760389447212219,
+          "method": "semantic",
+          "best_slide_id": 156
+        },
+        {
+          "question": "If the coordinator crashes after logging commit T but before sending it, what happens?",
+          "score": 0.7622165083885193,
+          "method": "semantic",
+          "best_slide_id": 159
+        },
+        {
+          "question": "How does a private workspace help with nested transactions?",
+          "score": 0.8020954132080078,
+          "method": "semantic",
+          "best_slide_id": 155
+        },
+        {
+          "question": "How does a site handle a commit message it receives after restarting?",
+          "score": 0.7478586435317993,
+          "method": "semantic",
+          "best_slide_id": 159
+        },
+        {
+          "question": "What capabilities must a concurrency control mechanism have?",
+          "score": 0.8880501985549927,
+          "method": "semantic",
+          "best_slide_id": 157
+        },
+        {
+          "question": "What is the timeout behaviour of participants in two-phase commit?",
+          "score": 0.7736225128173828,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "What do the ACID properties mean?",
+          "score": 0.6972743272781372,
+          "method": "semantic",
+          "best_slide_id": 154
+        },
+        {
+          "question": "Can you walk through a failure scenario in two-phase commit step by step?",
+          "score": 0.7730194926261902,
+          "method": "semantic",
+          "best_slide_id": 161
+        },
+        {
+          "question": "What happens if the network partitions during the commit phase of 2PC?",
+          "score": 0.7689394950866699,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "Why must a distributed transaction commit at all sites or abort at all sites?",
+          "score": 0.818055272102356,
+          "method": "semantic",
+          "best_slide_id": 158
+        },
+        {
+          "question": "How does the coordinator recover after a crash in two-phase commit?",
+          "score": 0.7783799171447754,
+          "method": "semantic",
+          "best_slide_id": 160
+        },
+        {
+          "question": "What is the difference between prepare T, ready T and commit T log records?",
+          "score": 0.774365246295929,
+          "method": "semantic",
+          "best_slide_id": 159
+        },
+        {
+          "question": "What happens in phase 1 of two-phase commit?",
+          "score": 0.8156014680862427,
+          "method": "semantic",
+          "best_slide_id": 160
+        }
+      ]
+    }
+  ],
+  "unmatched_questions": []
+}

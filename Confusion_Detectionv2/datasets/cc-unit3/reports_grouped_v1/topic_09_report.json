@@ -1,0 +1,68 @@
+{
+  "topic_id": 9,
+  "assigned_slide_ids": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+  ],
+  "discovered_slide_ids": [
+    83,
+    84
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.883,
+  "report_text": "Judged by question group (grouped.py): 17 matched questions.\n\nGap t09-g1 (shallow_coverage, confidence 0.90, after slide 84): Definition of skew and its impact. Slide 84 talks about skewed workloads and hot spots but never defines what \"skew\" means or why it degrades partitioning effectiveness. Fix: Include a brief definition of skew and an explanation of its effect on load balancing.\n\nGap t09-g2 (shallow_coverage, confidence 0.90, after slide 85, re-checked against a deck-wide keyword search): Ring failure handling. None of the shown slides describe a ring (e.g., consistent‑hashing ring) or its failure‑recovery mechanisms. Fix: Insert a slide explaining how a storage ring detects a failed disk and redistributes data or rebalances the ring.\n\nGap t09-g3 (shallow_coverage, confidence 0.85, after slide 84): Read‑cost impact of random key prefixing for hot keys. Slide 84 explains that adding a random suffix/prefix can spread load across partitions but does not describe the extra read overhead (e.g., needing to query multiple partitions or strip the random part). Fix: Add a brief explanation on the read side, noting that clients must either know the random component or perform additional look‑ups, increasing read latency and complexity.\n\nAnswered by the deck: G13 (8 questions, e.g. \"How is vertical partitioning different from horizontal partitioning?\").\n\nAnswered by the deck: G68 (2 questions, e.g. \"How does adding a random number to a hot key help, and what does it cost on reads?\").",
+  "gaps": [
+    {
+      "gap_id": "t09-g1",
+      "title": "Definition of skew and its impact",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is skew, and why does it make partitioning less effective?"
+      ],
+      "explanation": "Slide 84 talks about skewed workloads and hot spots but never defines what \"skew\" means or why it degrades partitioning effectiveness.",
+      "suggested_fix": "Include a brief definition of skew and an explanation of its effect on load balancing.",
+      "related_slide_ids": [
+        66,
+        83
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t09-g2",
+      "title": "Ring failure handling",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does the ring handle a failed disk?"
+      ],
+      "explanation": "None of the shown slides describe a ring (e.g., consistent‑hashing ring) or its failure‑recovery mechanisms.",
+      "suggested_fix": "Insert a slide explaining how a storage ring detects a failed disk and redistributes data or rebalances the ring.",
+      "related_slide_ids": [
+        84,
+        103
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t09-g3",
+      "title": "Read‑cost impact of random key prefixing for hot keys",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does adding a random number to a hot key help, and what does it cost on reads?"
+      ],
+      "explanation": "Slide 84 explains that adding a random suffix/prefix can spread load across partitions but does not describe the extra read overhead (e.g., needing to query multiple partitions or strip the random part).",
+      "suggested_fix": "Add a brief explanation on the read side, noting that clients must either know the random component or perform additional look‑ups, increasing read latency and complexity.",
+      "related_slide_ids": [
+        83
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "topic_id": 15,
+  "assigned_slide_ids": [
+    146,
+    147,
+    148,
+    149,
+    150,
+    151
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 12 matched questions.\n\nAnswered by the deck: G121 (1 questions, e.g. \"What does 'older values are overwritten and discarded' mean in practice?\").\n\nAnswered by the deck: G120 (1 questions, e.g. \"What does a compare-and-set operation do?\").\n\nAnswered by the deck: G52 (3 questions, e.g. \"Why are consensus algorithms considered linearizable?\").",
+  "gaps": []
+}

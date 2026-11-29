@@ -1,0 +1,984 @@
+[
+  {
+    "topic_id": 13,
+    "filename": "topic_13_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.909,
+    "backed_by_questions": 85,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t13-g1",
+        "title": "Version vectors are not explained",
+        "gap_type": "complete_omission",
+        "questions": 20,
+        "grouped_by": "agent",
+        "severity": 8.302412687671776
+      },
+      {
+        "gap_id": "t13-g2",
+        "title": "Guidelines and safety considerations for last write wins",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.628709357528302
+      },
+      {
+        "gap_id": "t13-g3",
+        "title": "Quorum parameters w and r impact on read/write speed",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.4629790624025971
+      },
+      {
+        "gap_id": "t13-g4",
+        "title": "Clock skew and timestamp reliability",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.4629790624025971
+      },
+      {
+        "gap_id": "t13-g5",
+        "title": "Concrete examples where last write wins loses updates",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.4629790624025971
+      },
+      {
+        "gap_id": "t13-g6",
+        "title": "Quorum parameters for up-to-date reads and monotonic reads",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.4629790624025971
+      },
+      {
+        "gap_id": "t13-g7",
+        "title": "Effect of w=1 and r=1 with three replicas",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 0.9986385703993118
+      },
+      {
+        "gap_id": "t13-g8",
+        "title": "Alternative conflict‑resolution strategies to last write wins",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 0.9986385703993118
+      },
+      {
+        "gap_id": "t13-g9",
+        "title": "Visual illustration of quorum concept",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      },
+      {
+        "gap_id": "t13-g10",
+        "title": "Staleness monitoring in leaderless replication",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      },
+      {
+        "gap_id": "t13-g11",
+        "title": "Comparison of leaderless vs single‑leader/multi‑leader replication",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      },
+      {
+        "gap_id": "t13-g12",
+        "title": "Databases that employ last write wins",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      },
+      {
+        "gap_id": "t13-g13",
+        "title": "Effect of last‑write‑wins on a shopping cart",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      },
+      {
+        "gap_id": "t13-g14",
+        "title": "Reason for choosing odd n in quorum",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      },
+      {
+        "gap_id": "t13-g15",
+        "title": "Fault‑tolerance explanation for quorum condition",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6300707871289903
+      }
+    ],
+    "severity": 12.147005076883316
+  },
+  {
+    "topic_id": 11,
+    "filename": "topic_11_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.92,
+    "backed_by_questions": 79,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t11-g1",
+        "title": "Logical (row‑based) replication not covered",
+        "gap_type": "complete_omission",
+        "questions": 8,
+        "grouped_by": "agent",
+        "severity": 6.064339833447966
+      },
+      {
+        "gap_id": "t11-g4",
+        "title": "Problems with statement‑based replication (non‑deterministic statements)",
+        "gap_type": "complete_omission",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 3.826172436690898
+      },
+      {
+        "gap_id": "t11-g5",
+        "title": "Multi-leader replication conflict handling and failure risks",
+        "gap_type": "complete_omission",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 3.826172436690898
+      },
+      {
+        "gap_id": "t11-g6",
+        "title": "Failover timeout configuration and consequences",
+        "gap_type": "complete_omission",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 3.826172436690898
+      },
+      {
+        "gap_id": "t11-g9",
+        "title": "Handling in‑flight writes and old leader reintegration",
+        "gap_type": "complete_omission",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 3.032169916723983
+      },
+      {
+        "gap_id": "t11-g12",
+        "title": "Meaning of \"k out of n replicas\"",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t11-g15",
+        "title": "Fencing in leader election",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t11-g16",
+        "title": "Side effects in statements and replication impact",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t11-g18",
+        "title": "Auto‑increment handling",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t11-g19",
+        "title": "Inconsistency examples",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t11-g20",
+        "title": "Triggers and stored procedures impact",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t11-g2",
+        "title": "Failover challenges and impact (risk, data loss, read availability, difficulty)",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.6484187116898106
+      },
+      {
+        "gap_id": "t11-g3",
+        "title": "Leader election and follower catch‑up criteria",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.4806828794393723
+      },
+      {
+        "gap_id": "t11-g21",
+        "title": "Explanation of consistent prefix reads",
+        "gap_type": "fragmented_context",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.2753908122302995
+      },
+      {
+        "gap_id": "t11-g7",
+        "title": "Choosing replication log method for data warehousing and common usage",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 1.010723305574661
+      },
+      {
+        "gap_id": "t11-g8",
+        "title": "Leader discovery and client reconfiguration after failover",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 1.010723305574661
+      },
+      {
+        "gap_id": "t11-g10",
+        "title": "Motivation for statement‑based replication",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 1.010723305574661
+      },
+      {
+        "gap_id": "t11-g11",
+        "title": "Leader failure detection timeout",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 1.010723305574661
+      },
+      {
+        "gap_id": "t11-g13",
+        "title": "WAL shipping ties followers to leader's storage engine version",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6376954061151497
+      },
+      {
+        "gap_id": "t11-g14",
+        "title": "Replication method for zero‑downtime upgrades",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6376954061151497
+      },
+      {
+        "gap_id": "t11-g17",
+        "title": "Statement order importance",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6376954061151497
+      }
+    ],
+    "severity": 12.094393511699913
+  },
+  {
+    "topic_id": 3,
+    "filename": "topic_03_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.875,
+    "backed_by_questions": 43,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t03-g1",
+        "title": "Thin provisioning operational details",
+        "gap_type": "shallow_coverage",
+        "questions": 9,
+        "grouped_by": "agent",
+        "severity": 2.01476195636979
+      },
+      {
+        "gap_id": "t03-g10",
+        "title": "Effect of server loss without virtual nodes",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8195113489698562
+      },
+      {
+        "gap_id": "t03-g11",
+        "title": "Why WAL is described as low‑level",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8195113489698562
+      },
+      {
+        "gap_id": "t03-g2",
+        "title": "Over‑subscription risks and consequences of thin provisioning",
+        "gap_type": "shallow_coverage",
+        "questions": 6,
+        "grouped_by": "agent",
+        "severity": 1.702671380423399
+      },
+      {
+        "gap_id": "t03-g3",
+        "title": "Administration and monitoring of thin pools",
+        "gap_type": "shallow_coverage",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 1.2130075659799042
+      },
+      {
+        "gap_id": "t03-g4",
+        "title": "Host perspective and intuitive analogy for thin provisioning",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 0.961285752584596
+      },
+      {
+        "gap_id": "t03-g5",
+        "title": "Location transparency and physical mapping in DFS",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 0.961285752584596
+      },
+      {
+        "gap_id": "t03-g6",
+        "title": "Caching in distributed file systems",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6065037829899521
+      },
+      {
+        "gap_id": "t03-g7",
+        "title": "Allocated vs used capacity in thin provisioning",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6065037829899521
+      },
+      {
+        "gap_id": "t03-g8",
+        "title": "Meaning of ‘provisioning decisions not bound by currently available storage’",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6065037829899521
+      },
+      {
+        "gap_id": "t03-g9",
+        "title": "Trigger for physical storage allocation in thin provisioning",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6065037829899521
+      }
+    ],
+    "severity": 9.933497789035435
+  },
+  {
+    "topic_id": 4,
+    "filename": "topic_04_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.905,
+    "backed_by_questions": 34,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t04-g2",
+        "title": "Missing explanation of version vectors",
+        "gap_type": "complete_omission",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 4.86462695895417
+      },
+      {
+        "gap_id": "t04-g3",
+        "title": "Swift ring architecture and lookup mechanism",
+        "gap_type": "complete_omission",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 3.763789190440503
+      },
+      {
+        "gap_id": "t04-g9",
+        "title": "Swift zones purpose",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8818945952202515
+      },
+      {
+        "gap_id": "t04-g10",
+        "title": "Design differences between Swift and S3",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8818945952202515
+      },
+      {
+        "gap_id": "t04-g1",
+        "title": "Swift partition‑to‑node assignment and ring mapping",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.6215423196513898
+      },
+      {
+        "gap_id": "t04-g4",
+        "title": "Swift partition count and selection algorithm",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 0.9942441212446393
+      },
+      {
+        "gap_id": "t04-g5",
+        "title": "Swift ring hashing mechanism",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 0.9942441212446393
+      },
+      {
+        "gap_id": "t04-g6",
+        "title": "Why REST messages are stateless",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6272981984067505
+      },
+      {
+        "gap_id": "t04-g7",
+        "title": "Swift object upload workflow",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6272981984067505
+      },
+      {
+        "gap_id": "t04-g8",
+        "title": "Swift replication factor of three",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6272981984067505
+      },
+      {
+        "gap_id": "t04-g11",
+        "title": "Swift replica placement across disks",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6272981984067505
+      }
+    ],
+    "severity": 9.652769986943758
+  },
+  {
+    "topic_id": 16,
+    "filename": "topic_16_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.892,
+    "backed_by_questions": 34,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t16-g1",
+        "title": "Failure handling, timeouts, and in‑doubt state in 2PC",
+        "gap_type": "fragmented_context",
+        "questions": 10,
+        "grouped_by": "agent",
+        "severity": 4.277845166672293
+      },
+      {
+        "gap_id": "t16-g3",
+        "title": "Network failure handling during 2PC Phase 2",
+        "gap_type": "complete_omission",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 2.9398864844758616
+      },
+      {
+        "gap_id": "t16-g4",
+        "title": "Two‑Phase Commit recovery after crash",
+        "gap_type": "complete_omission",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 2.9398864844758616
+      },
+      {
+        "gap_id": "t16-g5",
+        "title": "Weaknesses and limited cloud adoption of 2PC",
+        "gap_type": "complete_omission",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 2.9398864844758616
+      },
+      {
+        "gap_id": "t16-g6",
+        "title": "Blocking nature of Two-Phase Commit and non‑blocking alternatives",
+        "gap_type": "complete_omission",
+        "questions": 2,
+        "grouped_by": "agent",
+        "severity": 2.9398864844758616
+      },
+      {
+        "gap_id": "t16-g9",
+        "title": "Locks after coordinator failure",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.8548618551784135
+      },
+      {
+        "gap_id": "t16-g2",
+        "title": "Coordinator failure and recovery in Two-Phase Commit",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.4356186178912176
+      },
+      {
+        "gap_id": "t16-g7",
+        "title": "Inter‑site decision communication",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6182872850594712
+      },
+      {
+        "gap_id": "t16-g8",
+        "title": "Concrete examples for each ACID property",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6182872850594712
+      },
+      {
+        "gap_id": "t16-g10",
+        "title": "Why locks are kept in pre‑committed state",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6182872850594712
+      },
+      {
+        "gap_id": "t16-g11",
+        "title": "Role of log records in crash recovery",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6182872850594712
+      }
+    ],
+    "severity": 9.51411141254567
+  },
+  {
+    "topic_id": 6,
+    "filename": "topic_06_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.955,
+    "backed_by_questions": 13,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t06-g2",
+        "title": "Vertical partitioning explanation missing",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.985866672304243
+      },
+      {
+        "gap_id": "t06-g1",
+        "title": "Range query inefficiency with hash partitioning",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6619555574347478
+      }
+    ],
+    "severity": 7.560899249347715
+  },
+  {
+    "topic_id": 0,
+    "filename": "topic_00_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.92,
+    "backed_by_questions": 8,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t00-g1",
+        "title": "Ring metadata and construction not covered",
+        "gap_type": "complete_omission",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 3.826172436690898
+      },
+      {
+        "gap_id": "t00-g3",
+        "title": "Risks of over‑subscribing storage",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.913086218345449
+      },
+      {
+        "gap_id": "t00-g2",
+        "title": "Reason for evenly sized blocks in block storage",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6376954061151497
+      },
+      {
+        "gap_id": "t00-g4",
+        "title": "Missing description of core object storage tasks",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6376954061151497
+      },
+      {
+        "gap_id": "t00-g5",
+        "title": "Missing explanation why object storage runs on cheap commodity hardware",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6376954061151497
+      }
+    ],
+    "severity": 6.064339833447966
+  },
+  {
+    "topic_id": 5,
+    "filename": "topic_05_report.json",
+    "gap_type": "complete_omission",
+    "confidence": 0.925,
+    "backed_by_questions": 3,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t05-g1",
+        "title": "Replica co-location handling",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.9234834260538483
+      },
+      {
+        "gap_id": "t05-g2",
+        "title": "Eventual consistency of DynamoDB global secondary indexes",
+        "gap_type": "complete_omission",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 1.9234834260538483
+      }
+    ],
+    "severity": 3.8469668521076965
+  },
+  {
+    "topic_id": 1,
+    "filename": "topic_01_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.938,
+    "backed_by_questions": 22,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t01-g1",
+        "title": "Detailed RAID level characteristics and selection guidance",
+        "gap_type": "shallow_coverage",
+        "questions": 14,
+        "grouped_by": "agent",
+        "severity": 2.540151088633873
+      },
+      {
+        "gap_id": "t01-g2",
+        "title": "Detailed RAID level mechanisms, striping, parity, and bottlenecks",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.6806703821359155
+      },
+      {
+        "gap_id": "t01-g3",
+        "title": "RAID failure scenarios and rebuild process",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.6806703821359155
+      },
+      {
+        "gap_id": "t01-g4",
+        "title": "RAID performance and storage controller cache",
+        "gap_type": "shallow_coverage",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 1.3003441107304572
+      },
+      {
+        "gap_id": "t01-g5",
+        "title": "Why choose SAN over DAS",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6501720553652286
+      },
+      {
+        "gap_id": "t01-g6",
+        "title": "Differences between DAS, NAS, and SAN",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6501720553652286
+      }
+    ],
+    "severity": 2.9410935745415423
+  },
+  {
+    "topic_id": 7,
+    "filename": "topic_07_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.927,
+    "backed_by_questions": 21,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t07-g1",
+        "title": "Virtual nodes, capacity handling, and load‑balancing benefits of consistent hashing",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.660961027974407
+      },
+      {
+        "gap_id": "t07-g2",
+        "title": "Detailed key‑to‑server assignment algorithm on the consistent‑hash ring",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "agent",
+        "severity": 1.660961027974407
+      },
+      {
+        "gap_id": "t07-g3",
+        "title": "Consistent hashing key redistribution and load‑balancing details",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "agent",
+        "severity": 1.491948944826411
+      },
+      {
+        "gap_id": "t07-g4",
+        "title": "Replication strategy on a consistent‑hash ring",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6425474363790693
+      },
+      {
+        "gap_id": "t07-g5",
+        "title": "Real‑world implementations of consistent hashing (DynamoDB, Cassandra)",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6425474363790693
+      },
+      {
+        "gap_id": "t07-g6",
+        "title": "Consistent hashing key lookup method",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6425474363790693
+      },
+      {
+        "gap_id": "t07-g7",
+        "title": "Fraction of keys moved when adding a server in consistent hashing",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6425474363790693
+      },
+      {
+        "gap_id": "t07-g8",
+        "title": "Effect of uneven server spacing in consistent hashing",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6425474363790693
+      }
+    ],
+    "severity": 2.8653963542631593
+  },
+  {
+    "topic_id": 9,
+    "filename": "topic_09_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.883,
+    "backed_by_questions": 17,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t09-g1",
+        "title": "Definition of skew and its impact",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6120489604344317
+      },
+      {
+        "gap_id": "t09-g2",
+        "title": "Ring failure handling",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6120489604344317
+      },
+      {
+        "gap_id": "t09-g3",
+        "title": "Read‑cost impact of random key prefixing for hot keys",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6120489604344317
+      }
+    ],
+    "severity": 2.5521982622223134
+  },
+  {
+    "topic_id": 15,
+    "filename": "topic_15_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.91,
+    "backed_by_questions": 12,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t15-g1",
+        "title": "Leader election and consensus algorithm details",
+        "gap_type": "shallow_coverage",
+        "questions": 3,
+        "grouped_by": "agent",
+        "severity": 1.2615278686191005
+      },
+      {
+        "gap_id": "t15-g2",
+        "title": "Split‑brain scenario during failover",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.6307639343095502
+      }
+    ],
+    "severity": 2.3341039152899987
+  },
+  {
+    "topic_id": 14,
+    "filename": "topic_14_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.85,
+    "backed_by_questions": 13,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t14-g1",
+        "title": "Comparison of quorum consistency and strong consistency",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.5891751034759535
+      }
+    ],
+    "severity": 2.2431987301729697
+  },
+  {
+    "topic_id": 2,
+    "filename": "topic_02_report.json",
+    "gap_type": "shallow_coverage",
+    "confidence": 0.85,
+    "backed_by_questions": 12,
+    "outcome": "completed",
+    "gaps": [
+      {
+        "gap_id": "t02-g1",
+        "title": "Underlying key/value store model for cloud object storage",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.5891751034759535
+      },
+      {
+        "gap_id": "t02-g2",
+        "title": "Elasticity of cloud storage",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.5891751034759535
+      },
+      {
+        "gap_id": "t02-g3",
+        "title": "Cost advantage of cloud storage over block/file storage",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "agent",
+        "severity": 0.5891751034759535
+      }
+    ],
+    "severity": 2.180206953842306
+  },
+  {
+    "topic_id": 8,
+    "filename": "topic_08_report.json",
+    "gap_type": "covered",
+    "confidence": 0.9,
+    "backed_by_questions": 4,
+    "outcome": "completed",
+    "gaps": [],
+    "severity": 0.0
+  },
+  {
+    "topic_id": 10,
+    "filename": "topic_10_report.json",
+    "gap_type": "covered",
+    "confidence": 0.9,
+    "backed_by_questions": 10,
+    "outcome": "completed",
+    "gaps": [],
+    "severity": 0.0
+  }
+]

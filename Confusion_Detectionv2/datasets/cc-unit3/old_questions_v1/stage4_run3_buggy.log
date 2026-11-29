@@ -1,0 +1,23 @@
+Deck: datasets/cc-unit3/parsed_deck.json (163 slides)
+Gap verification input: datasets/cc-unit3/gap_verification_input.json (17 topics, 0 unmatched)
+Scoped run: only topic_id(s) [11, 12, 13, 15, 16] (--topic-ids); unmatched-questions topic skipped this run.
+W1129 20:13:41.263000 52821 .venv/lib/python3.14/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5699.68it/s]
+Embedding model: retrieval-BAAI/bge-small-en-v1.5
+/Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/02_topic_segmentation/src/segmenter.py:164: RuntimeWarning: All-NaN slice encountered
+  combined = np.nanmax(stacked, axis=0)  # length n-1, one per boundary
+found_threshold=0.6540 switch_threshold=0.2281
+[groq] 9 configured key(s); quota independence unverified
+[groq] monitoring: /Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/.cache/groq-monitoring/events-a81576220e674134aec5eed675f7db07.jsonl
+Groq model: openai/gpt-oss-20b
+[groq] rate limit: KEY_7 -> KEY_8; retrying the same request
+[warn] malformed tool-call JSON on topic 11, step 8 -- asking for a more concise retry
+[warn] BadRequestError on topic 11 during forced conclusion -- giving up on this topic
+  [cap_hit] topic 11 part 1/6 (slides 98-104): gap_type=shallow_coverage confidence=0.00 (tool calls: 11)
+[warn] BadRequestError on topic 11 during forced conclusion -- giving up on this topic
+  [cap_hit] topic 11 part 2/6 (slides 102-107): gap_type=shallow_coverage confidence=0.00 (tool calls: 11)
+[warn] BadRequestError on topic 11 during forced conclusion -- giving up on this topic
+  [cap_hit] topic 11 part 3/6 (slides 105-108): gap_type=shallow_coverage confidence=0.00 (tool calls: 11)
+/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-52821-zrc8a2ob'}
+  warnings.warn(

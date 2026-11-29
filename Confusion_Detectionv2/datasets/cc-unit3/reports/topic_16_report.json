@@ -1,0 +1,102 @@
+{
+  "topic_id": 16,
+  "assigned_slide_ids": [
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162
+  ],
+  "discovered_slide_ids": [
+    160,
+    161
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.925,
+  "report_text": "Judged by question group (grouped.py): 34 matched questions.\n\nGap t16-g1 (complete_omission, confidence 0.95, after slide 162, re-checked against a deck-wide keyword search): Two‑Phase Commit Failure Handling, Recovery, and Alternatives. Slides 159‑162 only describe the basic two‑phase commit steps and a successful execution; they omit any discussion of failure scenarios, log‑based recovery, timeout usage, the blocking nature, coordinator as a single point of failure, and alternative protocols such as three‑phase commit. Fix: Add a slide after slide 162 that explains two‑phase commit failure cases, in‑doubt state, timeout handling, coordinator recovery, why it blocks, and introduces three‑phase commit as a non‑blocking alternative.\n\nGap t16-g2 (complete_omission, confidence 0.90, after slide 161, re-checked against a deck-wide keyword search): Phase 2 Failure Scenarios in Two‑Phase Commit. Slide 161 outlines commit/abort decisions but does not explicitly address a network partition or timeout occurring during the second phase. Fix: Add a slide describing timeout handling, abort fallback, and recovery steps when communication fails in Phase 2 of the two‑phase commit protocol.\n\nGap t16-g3 (shallow_coverage, low priority, confidence 0.90, after slide 161, re-checked against a deck-wide keyword search): Inter‑site decision sharing. No slide covers how different sites (or replicas) communicate decisions to each other. Fix: Add a slide describing coordination mechanisms (e.g., consensus, gossip, ZooKeeper) that let sites query each other's decisions.\n\nAnswered by the deck: G85 (2 questions, e.g. \"What does consistency mean in ACID, for example in a money transfer?\").\n\nAnswered by the deck: G37 (4 questions, e.g. \"How does a private workspace solve the nested transaction problem?\").\n\nAnswered by the deck: G124 (1 questions, e.g. \"What is the job of the transaction coordinator?\").\n\nAnswered by the deck: G86 (2 questions, e.g. \"What does the local transaction manager at each site do?\").\n\nAnswered by the deck: G10 (9 questions, e.g. \"Can you walk through a failure case in two-phase commit step by step?\").\n\nAnswered by the deck: G53 (3 questions, e.g. \"Is there a protocol that avoids blocking, like three-phase commit?\").",
+  "gaps": [
+    {
+      "gap_id": "t16-g1",
+      "title": "Two‑Phase Commit Failure Handling, Recovery, and Alternatives",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How does a site find out the final result after recovering from a crash?",
+        "What does a site do with a transaction it finds in the Ready state after restarting?",
+        "What happens to the locks held by sites when the coordinator fails?",
+        "Why do sites have to keep holding locks in the pre-committed state?",
+        "What happens if a site never receives the commit T message?",
+        "What happens if a site crashes before sending Ready T?",
+        "Can a site abort by itself after sending Ready T if the coordinator is down?",
+        "Why can't a site abort on its own once it has sent Ready T?",
+        "What happens if a site crashes after sending Ready T?",
+        "How does the coordinator decide to abort if a site doesn't reply?",
+        "What does a site do if it sent Ready T but never hears back from the coordinator?",
+        "Can you walk through a failure case in two-phase commit step by step?",
+        "How do the log records help after a crash in two-phase commit?",
+        "What are the main weaknesses of two-phase commit?",
+        "Do sites use timeouts in two-phase commit?",
+        "Why isn't two-phase commit used much across many services in the cloud?",
+        "What is the in-doubt state in two-phase commit?",
+        "How long can sites stay stuck waiting in two-phase commit?",
+        "How does the coordinator recover after it restarts?",
+        "What if the coordinator crashes after logging Commit T but before sending it?",
+        "Why is the coordinator a single point of failure in two-phase commit?",
+        "What happens in two-phase commit if the coordinator crashes in the middle?",
+        "Is there a protocol that avoids blocking, like three-phase commit?",
+        "Why is two-phase commit called a blocking protocol?"
+      ],
+      "explanation": "Slides 159‑162 only describe the basic two‑phase commit steps and a successful execution; they omit any discussion of failure scenarios, log‑based recovery, timeout usage, the blocking nature, coordinator as a single point of failure, and alternative protocols such as three‑phase commit.",
+      "suggested_fix": "Add a slide after slide 162 that explains two‑phase commit failure cases, in‑doubt state, timeout handling, coordinator recovery, why it blocks, and introduces three‑phase commit as a non‑blocking alternative.",
+      "related_slide_ids": [
+        103,
+        131,
+        154,
+        158,
+        159,
+        160,
+        161
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t16-g2",
+      "title": "Phase 2 Failure Scenarios in Two‑Phase Commit",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens if the network fails during phase 2?",
+        "What happens if the Done message is lost?"
+      ],
+      "explanation": "Slide 161 outlines commit/abort decisions but does not explicitly address a network partition or timeout occurring during the second phase.",
+      "suggested_fix": "Add a slide describing timeout handling, abort fallback, and recovery steps when communication fails in Phase 2 of the two‑phase commit protocol.",
+      "related_slide_ids": [
+        132,
+        160
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t16-g3",
+      "title": "Inter‑site decision sharing",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can the sites ask each other what the decision was?"
+      ],
+      "explanation": "No slide covers how different sites (or replicas) communicate decisions to each other.",
+      "suggested_fix": "Add a slide describing coordination mechanisms (e.g., consensus, gossip, ZooKeeper) that let sites query each other's decisions.",
+      "related_slide_ids": [
+        91,
+        160
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

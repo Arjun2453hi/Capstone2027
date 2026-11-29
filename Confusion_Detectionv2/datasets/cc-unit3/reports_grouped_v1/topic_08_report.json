@@ -1,0 +1,14 @@
+{
+  "topic_id": 8,
+  "assigned_slide_ids": [
+    77,
+    78,
+    79,
+    80
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 4 matched questions.\n\nAnswered by the deck: G45 (3 questions, e.g. \"How does a secondary index let me query DynamoDB differently from the primary key?\").\n\nAnswered by the deck: G32 (4 questions, e.g. \"How does changing w affect write speed?\").",
+  "gaps": []
+}

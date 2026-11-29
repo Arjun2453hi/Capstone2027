@@ -1,0 +1,52 @@
+{
+  "topic_id": 15,
+  "assigned_slide_ids": [
+    146,
+    147,
+    148,
+    149,
+    150,
+    151
+  ],
+  "discovered_slide_ids": [
+    150
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.91,
+  "report_text": "Judged by question group (grouped.py): 12 matched questions.\n\nGap t15-g1 (shallow_coverage, confidence 0.92, after slide 151): Leader election and consensus algorithm details. Slide 151 only mentions that consensus algorithms can prevent split‑brain and choose a leader, but it does not explain the election process or how consensus works (e.g., Raft or Paxos). Fix: Add a slide explaining leader election, quorum, and basic consensus algorithm steps (e.g., Raft leader election phases).\n\nGap t15-g2 (shallow_coverage, confidence 0.90, after slide 151, re-checked against a deck-wide keyword search): Split‑brain scenario during failover. The deck does not mention split‑brain conditions in failover contexts. Fix: Add a slide describing split‑brain, how it arises during leader failure, and mitigation techniques such as quorum or fencing.\n\nAnswered by the deck: G121 (1 questions, e.g. \"What does 'older values are overwritten and discarded' mean in practice?\").\n\nAnswered by the deck: G120 (1 questions, e.g. \"What does a compare-and-set operation do?\").\n\nAnswered by the deck: G52 (3 questions, e.g. \"Why are consensus algorithms considered linearizable?\").\n\nNot judged (no verdict in the reply): 1 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t15-g1",
+      "title": "Leader election and consensus algorithm details",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do the nodes agree on who the new leader is?",
+        "What happens if two nodes both think they are the leader?",
+        "How does a consensus algorithm help choose the leader?"
+      ],
+      "explanation": "Slide 151 only mentions that consensus algorithms can prevent split‑brain and choose a leader, but it does not explain the election process or how consensus works (e.g., Raft or Paxos).",
+      "suggested_fix": "Add a slide explaining leader election, quorum, and basic consensus algorithm steps (e.g., Raft leader election phases).",
+      "related_slide_ids": [
+        100,
+        126,
+        150
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t15-g2",
+      "title": "Split‑brain scenario during failover",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is split brain and how does it happen during failover?"
+      ],
+      "explanation": "The deck does not mention split‑brain conditions in failover contexts.",
+      "suggested_fix": "Add a slide describing split‑brain, how it arises during leader failure, and mitigation techniques such as quorum or fencing.",
+      "related_slide_ids": [
+        104,
+        150
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

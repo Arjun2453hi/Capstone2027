@@ -1,0 +1,106 @@
+{
+  "topic_id": 1,
+  "assigned_slide_ids": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "discovered_slide_ids": [
+    6,
+    9,
+    10
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.96,
+  "report_text": "Judged by question group (grouped.py): 22 matched questions.\n\nGap t01-g1 (complete_omission, confidence 0.96, after slide 10, re-checked against a deck-wide keyword search): RAID Overview: Levels, Layout, Performance, and Failure Handling. Slide 10 only gives a high‑level definition of RAID and mentions some levels without any detail. None of the questions about specific RAID levels, their mechanisms (striping, mirroring, parity), capacity calculations, performance, or suitability are addressed. Fix: Add a slide after slide 10 that explains each common RAID level (0, 1, 4, 5, 6, 10), covering striping, mirroring, parity, capacity formulas, performance vs. redundancy trade‑offs, and typical use‑cases such as databases.\n\nGap t01-g2 (complete_omission, confidence 0.96, after slide 11, re-checked against a deck-wide keyword search): Ring Architecture: Metadata, Construction, and Failure Handling. None of the shown slides mention a ring structure, its contents, or how it is built and distributed. Fix: Insert a slide that defines the ring, lists its stored data (e.g., node IDs, partition maps), explains the builder role, and describes how nodes obtain the ring.\n\nGap t01-g3 (shallow_coverage, low priority, confidence 0.94, after slide 7): Choosing SAN over DAS. Slide 7 lists DAS, NAS, SAN but does not discuss the advantages of SAN that would drive a selection decision. Fix: Add a slide comparing SAN vs DAS on performance, shared access, scalability, and management benefits.\n\nAnswered by the deck: G90 (1 questions, e.g. \"What is the main difference between DAS, NAS and SAN?\").\n\nAnswered by the deck: G54 (2 questions, e.g. \"What does the controller between the disks and the ports do in a storage subsystem?\").\n\nAnswered by the deck: G88 (1 questions, e.g. \"What are the three parts of disk latency?\").",
+  "gaps": [
+    {
+      "gap_id": "t01-g1",
+      "title": "RAID Overview: Levels, Layout, Performance, and Failure Handling",
+      "gap_type": "complete_omission",
+      "questions": [
+        "The slide names RAID 0, RAID 1 and RAID 4 but doesn't explain them. What does each one do?",
+        "What is the difference between RAID 0, RAID 1 and RAID 5?",
+        "What is RAID 10 and how is it related to RAID 0 and RAID 1?",
+        "Why does RAID 1 only give half the usable capacity?",
+        "Why is RAID 0 called RAID if it has no redundancy?",
+        "How is RAID 5 different from RAID 4?",
+        "If I have four 1 TB disks, how much usable space do I get with RAID 0, 1 and 5?",
+        "Why would someone choose RAID 5 over RAID 1?",
+        "What is striping, and which RAID levels use it?",
+        "How are RAID levels chosen based on the required redundancy and performance?",
+        "Which RAID level would be used for a database server, and why?",
+        "Can you compare the RAID levels in terms of speed, redundancy and capacity?",
+        "Which RAID level gives the best performance, and which gives the best protection?",
+        "What are the trade-offs between the different RAID levels?",
+        "What does it mean that RAID combines disks into logical units?",
+        "How does RAID 0 store data across disks?",
+        "Can you give a simple example of how data is spread across disks in each RAID level?",
+        "Why is the parity disk a bottleneck in RAID 4?",
+        "What is parity in RAID and how does it help recover data?",
+        "How does a cache in the storage controller speed up reads and writes?",
+        "Why do writes become slower in RAID 5?",
+        "How does RAID improve read performance?",
+        "How many disks can fail in RAID 5 before data is lost?",
+        "How does RAID 1 mirroring protect data?",
+        "Does RAID replace the need for backups?",
+        "What happens to my data in RAID 0 if one disk fails?",
+        "How does a RAID controller rebuild data after a disk is replaced?"
+      ],
+      "explanation": "Slide 10 only gives a high‑level definition of RAID and mentions some levels without any detail. None of the questions about specific RAID levels, their mechanisms (striping, mirroring, parity), capacity calculations, performance, or suitability are addressed.",
+      "suggested_fix": "Add a slide after slide 10 that explains each common RAID level (0, 1, 4, 5, 6, 10), covering striping, mirroring, parity, capacity formulas, performance vs. redundancy trade‑offs, and typical use‑cases such as databases.",
+      "related_slide_ids": [
+        9,
+        14,
+        22,
+        54,
+        83,
+        103,
+        105,
+        113
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t01-g2",
+      "title": "Ring Architecture: Metadata, Construction, and Failure Handling",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How does the ring handle a failed disk?",
+        "What information is stored in the ring?",
+        "Who builds the ring and how is it shared with all nodes?",
+        "What information does each node need to know about the ring?"
+      ],
+      "explanation": "None of the shown slides mention a ring structure, its contents, or how it is built and distributed.",
+      "suggested_fix": "Insert a slide that defines the ring, lists its stored data (e.g., node IDs, partition maps), explains the builder role, and describes how nodes obtain the ring.",
+      "related_slide_ids": [
+        5,
+        10,
+        103,
+        114
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t01-g3",
+      "title": "Choosing SAN over DAS",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why would a company choose a SAN instead of directly attached storage?"
+      ],
+      "explanation": "Slide 7 lists DAS, NAS, SAN but does not discuss the advantages of SAN that would drive a selection decision.",
+      "suggested_fix": "Add a slide comparing SAN vs DAS on performance, shared access, scalability, and management benefits.",
+      "related_slide_ids": [
+        6
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

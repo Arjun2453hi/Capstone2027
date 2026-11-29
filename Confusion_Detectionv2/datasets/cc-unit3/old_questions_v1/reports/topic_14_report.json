@@ -1,0 +1,79 @@
+{
+  "topic_id": 14,
+  "assigned_slide_ids": [
+    140,
+    141,
+    142,
+    143,
+    144,
+    145
+  ],
+  "discovered_slide_ids": [
+    14,
+    63,
+    75,
+    83,
+    107,
+    108,
+    129,
+    130,
+    132,
+    136,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.9,
+  "report_text": "Part 1 of 2 -- slides 140-145, 8 question(s): complete_omission (confidence 0.90)\n\nThe consistency topic is largely covered: definitions of consistency, eventual consistency, sequential consistency, causal consistency, and strict consistency are all present. However, two key areas are lacking. First, consistent prefix reads—a model that guarantees that all reads see a prefix of the same sequence of writes—is not mentioned at all, indicating a complete omission. Second, the deck does not explicitly compare the various guarantees or explain how eventual consistency is a weaker guarantee, and it does not tie read repair to eventual consistency. These gaps suggest that while the core concepts are introduced, students may miss deeper understanding of how these models interrelate and how specific techniques like read repair support eventual consistency.\n\nPart 2 of 2 -- slides 144-145, 1 question(s): covered (confidence 0.90)\n\nThe matched question \"What is strict consistency?\" is directly addressed in slides 144–145. The slides provide a clear definition, noting that a read always returns the value of the most recent write, regardless of process location, and that the execution order must match the order of issued operations—essentially linearizability. This satisfies the typical expectation for a definition of strict consistency, so no gaps are identified.",
+  "gaps": [
+    {
+      "gap_id": "t14-g1",
+      "title": "Consistent Prefix Reads",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What is consistent prefix reads and why does it matter?"
+      ],
+      "explanation": "The deck contains no mention of consistent prefix reads or its significance; the only related search results point to strict consistency slides.",
+      "suggested_fix": "Add a new slide after 145 that defines consistent prefix reads, explains why it matters, and contrasts it with other consistency models.",
+      "related_slide_ids": [
+        142
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t14-g2",
+      "title": "Relation of Guarantees to Eventual Consistency",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do these guarantees relate to eventual consistency?"
+      ],
+      "explanation": "While each consistency model is defined, the slides do not explicitly compare them or explain how eventual consistency is a weaker guarantee relative to sequential, causal, or strict consistency.",
+      "suggested_fix": "Insert a comparative table or diagram after slide 145 that maps each guarantee to eventual consistency, highlighting the relative strengths.",
+      "related_slide_ids": [
+        142
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t14-g3",
+      "title": "Read Repair and Eventual Consistency",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does read repair relate to eventual consistency?"
+      ],
+      "explanation": "Slide 132 explains read repair but does not explicitly link it to eventual consistency, leaving students unclear about its role in achieving eventual consistency.",
+      "suggested_fix": "Add a brief note or slide after 132 clarifying that read repair is a technique used to converge replicas under eventual consistency.",
+      "related_slide_ids": [
+        142
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

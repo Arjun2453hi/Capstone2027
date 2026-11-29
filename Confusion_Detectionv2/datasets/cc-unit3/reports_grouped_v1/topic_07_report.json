@@ -1,0 +1,147 @@
+{
+  "topic_id": 7,
+  "assigned_slide_ids": [
+    73,
+    74,
+    75,
+    76
+  ],
+  "discovered_slide_ids": [
+    75
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.927,
+  "report_text": "Judged by question group (grouped.py): 21 matched questions.\n\nGap t07-g1 (shallow_coverage, confidence 0.94, after slide 76): Virtual nodes, capacity handling, and load‑balancing benefits of consistent hashing. Slide 76 introduces consistent hashing with a circle but does not explain virtual nodes, weighted servers, or why the scheme scales elastically and avoids hotspots. Fix: Add a slide covering virtual nodes, weighted placement, and the elastic scaling advantages of consistent hashing.\n\nGap t07-g2 (shallow_coverage, confidence 0.95, after slide 76): Detailed key‑to‑server assignment algorithm on the consistent‑hash ring. Slide 76 mentions placing keys and servers on a circle but does not give the step‑by‑step lookup rule, clockwise search rationale, key movement on server removal, or proxy usage details. Fix: Add a slide that walks through the hash‑to‑point, clockwise search, key migration on node removal, and proxy lookup process.\n\nGap t07-g3 (shallow_coverage, confidence 0.90, after slide 76): Consistent hashing key redistribution and load‑balancing details. Slide 76 introduces consistent hashing and says it minimizes key movement, but it does not explain how keys of a failed server are reassigned, how the ring is traversed on addition, how load balancing is achieved, or give a quantitative comparison of key movement versus hash‑mod‑N. Fix: Add a slide after 76 that walks through key reassignment on server add/remove, shows load‑balancing mechanisms, and quantifies the fraction of keys moved compared to simple modulo.\n\nGap t07-g4 (shallow_coverage, confidence 0.93, after slide 76): Replication strategy on a consistent‑hash ring. None of the shown slides (72,74,75,76,84,92,136) describe how replicas are placed (e.g., next‑N nodes) in a consistent‑hash system. Fix: Add a slide explaining replica placement (e.g., successor nodes) and read/write quorum handling.\n\nGap t07-g5 (shallow_coverage, confidence 0.92, after slide 76): Real‑world implementations of consistent hashing (DynamoDB, Cassandra). The deck introduces the concept but does not provide concrete examples from DynamoDB, Cassandra, or similar systems. Fix: Add a slide with brief case studies of DynamoDB and Cassandra’s use of consistent hashing.\n\nGap t07-g6 (shallow_coverage, confidence 0.95, after slide 76): Consistent hashing key lookup method. Slide 76 introduces the consistent‑hashing ring but does not explain the lookup algorithm (hash the key and walk clockwise to the first node). Fix: Add a slide describing the hash‑key lookup process on the ring.\n\nGap t07-g7 (shallow_coverage, confidence 0.90, after slide 76): Fraction of keys moved when adding a server in consistent hashing. Slide 76 mentions that key movement is minimized but gives no quantitative estimate of the fraction that relocates when the number of servers changes. Fix: Add a slide stating that roughly 1/N of keys move when a new server is added (≈20% for 4→5).\n\nGap t07-g8 (shallow_coverage, confidence 0.93, after slide 76): Effect of uneven server spacing in consistent hashing. Slide 76 explains that servers are placed on the ring by hashing their identifiers, but it does not discuss the consequences of uneven spacing such as load imbalance or hotspot formation. Fix: Add a brief explanation of how uneven spacing can lead to uneven key distribution and how virtual nodes mitigate this.\n\nAnswered by the deck: G18 (6 questions, e.g. \"What happens to a failed server's keys in consistent hashing?\").\n\nAnswered by the deck: G31 (4 questions, e.g. \"How does consistent hashing solve the rehashing problem from the earlier slide?\").\n\nNot judged (no verdict in the reply): 5 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t07-g1",
+      "title": "Virtual nodes, capacity handling, and load‑balancing benefits of consistent hashing",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does consistent hashing handle servers with different capacities?",
+        "What are virtual nodes, and why are they used in consistent hashing?",
+        "Why is consistent hashing better for elastic cloud systems?",
+        "How does consistent hashing avoid one server getting too many keys?",
+        "Why does consistent hashing not depend on the number of servers?"
+      ],
+      "explanation": "Slide 76 introduces consistent hashing with a circle but does not explain virtual nodes, weighted servers, or why the scheme scales elastically and avoids hotspots.",
+      "suggested_fix": "Add a slide covering virtual nodes, weighted placement, and the elastic scaling advantages of consistent hashing.",
+      "related_slide_ids": [
+        75
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g2",
+      "title": "Detailed key‑to‑server assignment algorithm on the consistent‑hash ring",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is the rule that links a key to a server on the ring?",
+        "How is a key assigned to a server on the circle, step by step?",
+        "Why do we go clockwise around the ring to find a key's server?",
+        "Which keys move when a server is removed from the ring?",
+        "How does a proxy server use the ring to serve a request?"
+      ],
+      "explanation": "Slide 76 mentions placing keys and servers on a circle but does not give the step‑by‑step lookup rule, clockwise search rationale, key movement on server removal, or proxy usage details.",
+      "suggested_fix": "Add a slide that walks through the hash‑to‑point, clockwise search, key migration on node removal, and proxy lookup process.",
+      "related_slide_ids": [
+        75,
+        83,
+        91
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g3",
+      "title": "Consistent hashing key redistribution and load‑balancing details",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens to a failed server's keys in consistent hashing?",
+        "Can you walk through what happens on the hash ring when a new server is added?",
+        "How does consistent hashing work when a server is added or removed, and how is load kept even?",
+        "How many keys actually move when a server joins compared to hash mod N?"
+      ],
+      "explanation": "Slide 76 introduces consistent hashing and says it minimizes key movement, but it does not explain how keys of a failed server are reassigned, how the ring is traversed on addition, how load balancing is achieved, or give a quantitative comparison of key movement versus hash‑mod‑N.",
+      "suggested_fix": "Add a slide after 76 that walks through key reassignment on server add/remove, shows load‑balancing mechanisms, and quantifies the fraction of keys moved compared to simple modulo.",
+      "related_slide_ids": [
+        74,
+        75,
+        85
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g4",
+      "title": "Replication strategy on a consistent‑hash ring",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does replication work on a consistent hashing ring?"
+      ],
+      "explanation": "None of the shown slides (72,74,75,76,84,92,136) describe how replicas are placed (e.g., next‑N nodes) in a consistent‑hash system.",
+      "suggested_fix": "Add a slide explaining replica placement (e.g., successor nodes) and read/write quorum handling.",
+      "related_slide_ids": [
+        75
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g5",
+      "title": "Real‑world implementations of consistent hashing (DynamoDB, Cassandra)",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do real systems like DynamoDB or Cassandra use consistent hashing?"
+      ],
+      "explanation": "The deck introduces the concept but does not provide concrete examples from DynamoDB, Cassandra, or similar systems.",
+      "suggested_fix": "Add a slide with brief case studies of DynamoDB and Cassandra’s use of consistent hashing.",
+      "related_slide_ids": [
+        75
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g6",
+      "title": "Consistent hashing key lookup method",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do you look up a key quickly on the ring?"
+      ],
+      "explanation": "Slide 76 introduces the consistent‑hashing ring but does not explain the lookup algorithm (hash the key and walk clockwise to the first node).",
+      "suggested_fix": "Add a slide describing the hash‑key lookup process on the ring.",
+      "related_slide_ids": [
+        69,
+        75
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g7",
+      "title": "Fraction of keys moved when adding a server in consistent hashing",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "If I go from four servers to five, roughly what fraction of keys move?"
+      ],
+      "explanation": "Slide 76 mentions that key movement is minimized but gives no quantitative estimate of the fraction that relocates when the number of servers changes.",
+      "suggested_fix": "Add a slide stating that roughly 1/N of keys move when a new server is added (≈20% for 4→5).",
+      "related_slide_ids": [
+        75,
+        83
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t07-g8",
+      "title": "Effect of uneven server spacing in consistent hashing",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens if the servers end up unevenly spaced on the ring?"
+      ],
+      "explanation": "Slide 76 explains that servers are placed on the ring by hashing their identifiers, but it does not discuss the consequences of uneven spacing such as load imbalance or hotspot formation.",
+      "suggested_fix": "Add a brief explanation of how uneven spacing can lead to uneven key distribution and how virtual nodes mitigate this.",
+      "related_slide_ids": [
+        75,
+        131
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

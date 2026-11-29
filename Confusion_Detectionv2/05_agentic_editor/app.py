@@ -48,7 +48,7 @@ schema = importlib.import_module("05_agentic_editor.src.schema")
 revise = importlib.import_module("05_agentic_editor.src.revise")
 planner_module = importlib.import_module("05_agentic_editor.src.planner")
 REVIEWED = OUTPUT_DIR / "reviewed_suggestions.json"
-FACT_CHECK_MAX_TOKENS = 1500  # the fact-check's answer is short: a smaller budget waits less on the rate limit
+FACT_CHECK_MAX_TOKENS = 2500  # 1500 ran out mid-JSON on unit 3 (Groq json_validate_failed), blocking good slides  # the fact-check's answer is short: a smaller budget waits less on the rate limit
 REPAIRS = schema.REPAIR_TOPIC_ID  # key of the repairs among state.suggestions
 
 GAP_LABELS = {

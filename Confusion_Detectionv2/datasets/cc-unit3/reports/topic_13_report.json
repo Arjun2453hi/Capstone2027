@@ -1,0 +1,206 @@
+{
+  "topic_id": 13,
+  "assigned_slide_ids": [
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139
+  ],
+  "discovered_slide_ids": [
+    128,
+    129,
+    134,
+    135,
+    136
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.922,
+  "report_text": "Judged by question group (grouped.py): 85 matched questions.\n\nGap t13-g1 (complete_omission, confidence 0.97, after slide 136, re-checked against a deck-wide keyword search): Version vectors and vector clocks: definition, usage, and conflict resolution. Slides 133 and 136 touch on version vectors and concurrency detection, but the definition, concrete examples, storage details, growth behavior, and update rules are spread and not presented cohesively, making it hard for students to answer the above questions. Fix: Insert a comprehensive slide that defines version vectors, provides a three‑replica example, explains how they grow, where they are stored, how they are updated on writes, and how they are used to resolve conflicts.\n\nGap t13-g2 (complete_omission, confidence 0.92, after slide 135, re-checked against a deck-wide keyword search): Last‑write‑wins: timestamp issues, lost writes, safety guidelines, and alternatives. The deck does not discuss real‑world scenarios, safety best practices, specific databases that employ LWW, trade‑offs with durability, or alternative conflict‑resolution strategies such as sibling values or CRDTs. Fix: Insert a slide that outlines use‑case criteria, safety tips, examples of systems that use LWW, its durability trade‑off, and alternatives like sibling values or version vectors.\n\nGap t13-g3 (complete_omission, confidence 0.95, after slide 137, re-checked against a deck-wide keyword search): Quorum basics, overlap rule, and parameter selection (n, w, r). Slides mention quorum, give a formula w = r = (n+1)/2 and note that quorum can provide consistency, but they do not define n, w, r, explain the w+r>n rule, link quorum to fault tolerance, or clarify how quorum differs from strong consistency. Fix: Add a slide that defines n (total replicas), w (write quorum), r (read quorum), explains the w+r>n rule, shows why w=r=(n+1)/2 is a common choice, and describes how quorum choices affect fault tolerance and consistency compared to strong consistency.\n\nGap t13-g4 (shallow_coverage, confidence 0.85, after slide 130): Choosing the newest value from quorum read responses. Slides on leaderless replication discuss version numbers and read repair, but they do not clearly describe the client‑side algorithm for selecting the most recent value among multiple responses. Fix: Insert a slide that details the client logic for comparing version numbers/timestamps to pick the newest value during a quorum read.\n\nGap t13-g5 (shallow_coverage, low priority, confidence 0.90, after slide 137): Quorum illustration. The existing slides (128,130,137) explain quorum mathematically and with text, but they do not provide a simple visual/pictorial description that many students find helpful. Fix: Add a slide that shows a diagram of three replica nodes with two highlighted to illustrate that a read or write quorum of 2 out of 3 is required.\n\nGap t13-g6 (shallow_coverage, low priority, confidence 0.92, after slide 129): Leaderless replication across multiple datacenters. Slides describe leaderless writes in general but do not explain how the broadcast and quorum work when replicas are spread across datacenters, leaving students unclear about latency and coordination. Fix: Add a slide explaining leaderless replication in multi‑datacenter deployments, covering request routing, quorum across sites, and latency considerations.\n\nAnswered by the deck: G50 (3 questions, e.g. \"Can you show with n = 3 why two writes and two reads are enough?\").\n\nAnswered by the deck: G35 (4 questions, e.g. \"What happens when one replica is down during a write?\").\n\nAnswered by the deck: G80 (2 questions, e.g. \"How is the anti-entropy process different from read repair?\").\n\nAnswered by the deck: G111 (1 questions, e.g. \"What does it mean for one operation to happen before another?\").\n\nAnswered by the deck: G116 (1 questions, e.g. \"What happens to a shopping cart under last write wins if two people add items at once?\").\n\nAnswered by the deck: G28 (5 questions, e.g. \"If n = 5, what values of w and r guarantee an up-to-date read?\").",
+  "gaps": [
+    {
+      "gap_id": "t13-g1",
+      "title": "Version vectors and vector clocks: definition, usage, and conflict resolution",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Can you give an example of a version vector with three replicas?",
+        "What happens when two replicas have version vectors that can't be ordered?",
+        "Why do version vectors grow with the number of replicas?",
+        "Why isn't a single version number enough when there are multiple replicas?",
+        "How is a version vector updated when a replica accepts a write?",
+        "Where are version vectors stored, with the key or with the replica?",
+        "What is a version vector and how does it work with multiple replicas?",
+        "Why do we need a version per replica and not just per key?",
+        "How does a replica know which values it can safely overwrite using a version vector?",
+        "The slide says a version number per replica and per key is stored in a version vector. How does that work?",
+        "What does it mean if one version vector is greater than another?",
+        "How is a version vector incremented, step by step?",
+        "What is the difference between a version number and a version vector?",
+        "Can you explain version vectors in simple terms?",
+        "Is a version vector the same as a vector clock?",
+        "How do version vectors detect conflicts that timestamps can't?",
+        "How does a client use a version vector when it writes back?",
+        "How are version vectors merged after a conflict is resolved?",
+        "How do version vectors capture the happens-before relationship?",
+        "How do you compare two version vectors to tell if writes are concurrent?",
+        "Which databases use version vectors?",
+        "How do version vectors work in leaderless replication with read repair?",
+        "How does a version vector help merge sibling values?",
+        "Can you walk through two concurrent writes on different replicas using version vectors?",
+        "What is the role of version vectors in eventual consistency?"
+      ],
+      "explanation": "Slides 133 and 136 touch on version vectors and concurrency detection, but the definition, concrete examples, storage details, growth behavior, and update rules are spread and not presented cohesively, making it hard for students to answer the above questions.",
+      "suggested_fix": "Insert a comprehensive slide that defines version vectors, provides a three‑replica example, explains how they grow, where they are stored, how they are updated on writes, and how they are used to resolve conflicts.",
+      "related_slide_ids": [
+        96,
+        98,
+        125,
+        130,
+        133,
+        134,
+        135,
+        142
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t13-g2",
+      "title": "Last‑write‑wins: timestamp issues, lost writes, safety guidelines, and alternatives",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How does last write wins know which write is 'recent' if the writes are concurrent?",
+        "If two clients write at the same moment, which one does last write wins keep?",
+        "What timestamps are used in last write wins?",
+        "Why are clock differences between nodes a problem for last write wins?",
+        "What happens if a node's clock is ahead of the others under last write wins?",
+        "How does clock skew make last write wins pick the wrong value?",
+        "When is it acceptable to use last write wins?",
+        "Why is last write wins simple but dangerous?",
+        "How can I use last write wins safely?",
+        "Which databases use last write wins?",
+        "Why is last write wins said to achieve eventual convergence at the cost of durability?",
+        "Can last write wins work if each key is only written once?",
+        "How does last write wins compare with keeping sibling values?",
+        "What is the alternative to last write wins for concurrent writes?",
+        "Why do writes reported as successful still get lost with last write wins?",
+        "Can you give an example where last write wins loses a user's update?",
+        "Why does last write wins discard some writes?",
+        "How does last write wins decide which write is the most recent, and why does it lose data?",
+        "Why does last write wins ignore whether writes are concurrent?",
+        "How does last write wins relate to the happens-before relationship?",
+        "Is last write wins the same as using version numbers?",
+        "What does last write wins do with concurrent writes?"
+      ],
+      "explanation": "The deck does not discuss real‑world scenarios, safety best practices, specific databases that employ LWW, trade‑offs with durability, or alternative conflict‑resolution strategies such as sibling values or CRDTs.",
+      "suggested_fix": "Insert a slide that outlines use‑case criteria, safety tips, examples of systems that use LWW, its durability trade‑off, and alternatives like sibling values or version vectors.",
+      "related_slide_ids": [
+        107,
+        133,
+        134,
+        135
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t13-g3",
+      "title": "Quorum basics, overlap rule, and parameter selection (n, w, r)",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How does changing w affect write speed?",
+        "How does changing r affect read speed?",
+        "How should w and r be set for a system with many reads and few writes?",
+        "What happens if w and r are both 1 with three replicas?",
+        "Why does a write quorum alone not guarantee consistent reads?",
+        "How do the read quorum and write quorum overlap?",
+        "Why do concurrent writes happen even when quorums are used?",
+        "Why must the read and write quorums share at least one node?",
+        "Why is n usually chosen as an odd number?",
+        "Why would someone choose a small w and a large r?",
+        "How does the quorum condition relate to fault tolerance?",
+        "What are n, w and r in quorum consistency?",
+        "Is quorum consistency the same as strong consistency?",
+        "Why does the quorum need to be configured to give consistency?",
+        "Is the rule really w + r > n, and why does that matter?",
+        "Why is the quorum rule written as w = r = (n + 1) / 2?",
+        "If n = 5, what values of w and r guarantee an up-to-date read?",
+        "Why does setting w = r = (n + 1) / 2 make sure a read returns the latest value?"
+      ],
+      "explanation": "Slides mention quorum, give a formula w = r = (n+1)/2 and note that quorum can provide consistency, but they do not define n, w, r, explain the w+r>n rule, link quorum to fault tolerance, or clarify how quorum differs from strong consistency.",
+      "suggested_fix": "Add a slide that defines n (total replicas), w (write quorum), r (read quorum), explains the w+r>n rule, shows why w=r=(n+1)/2 is a common choice, and describes how quorum choices affect fault tolerance and consistency compared to strong consistency.",
+      "related_slide_ids": [
+        54,
+        80,
+        113,
+        129,
+        133,
+        136,
+        142,
+        145,
+        148
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t13-g4",
+      "title": "Choosing the newest value from quorum read responses",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does the client pick the newest value from the r responses?",
+        "How does a client know which value is the latest when reading from several replicas?"
+      ],
+      "explanation": "Slides on leaderless replication discuss version numbers and read repair, but they do not clearly describe the client‑side algorithm for selecting the most recent value among multiple responses.",
+      "suggested_fix": "Insert a slide that details the client logic for comparing version numbers/timestamps to pick the newest value during a quorum read.",
+      "related_slide_ids": [
+        129,
+        132
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t13-g5",
+      "title": "Quorum illustration",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can you explain quorums with a simple picture in words?"
+      ],
+      "explanation": "The existing slides (128,130,137) explain quorum mathematically and with text, but they do not provide a simple visual/pictorial description that many students find helpful.",
+      "suggested_fix": "Add a slide that shows a diagram of three replica nodes with two highlighted to illustrate that a read or write quorum of 2 out of 3 is required.",
+      "related_slide_ids": [
+        129,
+        136
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t13-g6",
+      "title": "Leaderless replication across multiple datacenters",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does leaderless replication handle multiple datacenters?"
+      ],
+      "explanation": "Slides describe leaderless writes in general but do not explain how the broadcast and quorum work when replicas are spread across datacenters, leaving students unclear about latency and coordination.",
+      "suggested_fix": "Add a slide explaining leaderless replication in multi‑datacenter deployments, covering request routing, quorum across sites, and latency considerations.",
+      "related_slide_ids": [
+        112,
+        128
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

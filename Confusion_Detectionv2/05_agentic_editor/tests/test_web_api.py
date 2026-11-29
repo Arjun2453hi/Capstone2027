@@ -166,3 +166,38 @@ def test_request_body_and_host_limits(client):
     response = client.post('/api/evaluation', content=b'x' * 1_000_001, headers={'content-type': 'application/json'})
     assert response.status_code == 413
     assert client.get('/api/workspace', headers={'host': 'untrusted.example'}).status_code == 400
+
+
+def test_topics_expose_gaps_and_saved_changes_name_their_gap(client):
+    topics = client.get("/api/workspace").json()["topics"]
+    topic = next(t for t in topics if t["gap_count"])
+    data = client.get(f"/api/topics/{topic['id']}").json()
+    assert len(data["gaps"]) == topic["gap_count"]
+    in_gaps = {q for g in data["gaps"] for q in g["questions"]}
+    assert in_gaps <= set(data["questions"])
+    assert set(data["questions_outside_gaps"]) == set(data["questions"]) - in_gaps
+    changes = [p for p in client.get("/api/proposals").json() if p["topic_id"] == topic["id"] and p["operation"] != "repair_slide"]
+    gaps = {g["gap_id"]: g for g in data["gaps"]}
+    assert changes and all(p["gap_id"] in gaps for p in changes)
+    for p in changes:  # each change answers questions of its own gap
+        assert p["addresses_questions"] and set(p["addresses_questions"]) <= set(gaps[p["gap_id"]]["questions"])
+
+
+def test_a_run_for_an_unknown_gap_is_rejected(tmp_path):
+    class Never:
+        model = "test-fixture"
+        def generate(self, system, user):
+            raise AssertionError("no model call expected")
+    app = create_app(state_dir=tmp_path, generator_factory=Never)
+    with TestClient(app) as client:
+        client.headers["x-workspace-token"] = client.get("/api/workspace").json()["token"]
+        topic = next(t for t in client.get("/api/workspace").json()["topics"] if t["eligible"] and t["gap_count"])
+        assert client.post("/api/runs", json={"kind": "gap", "target_id": topic["id"], "gap_id": "t99-g1"}).status_code == 422
+        assert client.post("/api/runs", json={"kind": "gap", "target_id": topic["id"], "gap_id": "BAD ID"}).status_code == 422
+        assert client.post("/api/runs", json={"kind": "repair", "target_id": 5, "gap_id": "t00-g1"}).status_code == 422
+
+
+def test_all_gaps_lists_each_gap_with_its_topic_and_questions(client):
+    gaps = client.get("/api/gaps").json()
+    assert gaps and all({"gap_id", "topic_id", "topic_title", "questions", "title"} <= set(g) for g in gaps)
+    assert len({g["gap_id"] for g in gaps}) == len(gaps)

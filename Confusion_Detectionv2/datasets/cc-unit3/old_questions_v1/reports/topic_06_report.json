@@ -1,0 +1,51 @@
+{
+  "topic_id": 6,
+  "assigned_slide_ids": [
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+  ],
+  "discovered_slide_ids": [
+    1,
+    61,
+    69,
+    71,
+    72,
+    73,
+    78,
+    83,
+    85,
+    88,
+    90,
+    105,
+    108,
+    130,
+    137
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.8,
+  "report_text": "Part 1 of 2 -- slides 65-72, 8 question(s): covered (confidence 0.90)\n\nThe slides for Topic 6 (slides 65‑72) provide a comprehensive overview of partitioning concepts and techniques. They define vertical, horizontal (sharding), schema‑based, and graph partitioning, and explain key‑range and hash partitioning in detail, including how ranges are chosen, how hashing distributes rows, and the trade‑offs of each method. Skewed partitions and hot spots are explicitly described, as is the rationale for why random assignment is rarely used despite its even distribution. All matched student questions find direct or implicit answers within these slides, so no gaps are identified.\n\nPart 2 of 2 -- slides 70-72, 1 question(s): shallow_coverage (confidence 0.80)\n\nThe topic’s slides acknowledge that hash partitioning loses the ability to perform efficient range queries, but they stop short of explaining why. Students asking why hash partitioning makes range queries inefficient are left without a clear causal link between hashing and the need to scan all partitions. Adding a concise explanation that hashing distributes keys randomly, breaking key order and forcing a full scan for range predicates, would close this shallow coverage gap.",
+  "gaps": [
+    {
+      "gap_id": "t06-g1",
+      "title": "Why hash partitioning hurts range queries",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why does hash partitioning make range queries inefficient?"
+      ],
+      "explanation": "The slides state that hash partitioning loses the ability to do efficient range queries, but they do not explain the underlying reason – that hashing distributes keys randomly across partitions, so a range query would need to probe every partition, incurring high overhead.",
+      "suggested_fix": "Add a brief explanation after slide 72 (or before slide 73) describing that hash partitioning maps keys to partitions based on a hash function, which breaks key order; therefore a range query must scan all partitions, making it inefficient.",
+      "related_slide_ids": [
+        71
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

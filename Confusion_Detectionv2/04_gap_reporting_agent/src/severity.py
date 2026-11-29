@@ -36,6 +36,26 @@ def build_index(entries: List[dict]) -> List[dict]:
     return scored
 
 
+def gap_entries(report: dict, confidence: float) -> List[dict]:
+    """One index line per gap of a report dict, worst first. A gap's
+    severity uses its own type and question count, and its report's
+    confidence -- same formula as a topic's."""
+    entries = [
+        {
+            "gap_id": g["gap_id"],
+            "title": g["title"],
+            "gap_type": g["gap_type"],
+            "questions": len(g.get("questions", [])),
+            "grouped_by": g.get("grouped_by", "agent"),
+            "priority": g.get("priority", "normal"),
+            "severity": severity(g["gap_type"], len(g.get("questions", [])), confidence),
+        }
+        for g in report.get("gaps", [])
+    ]
+    entries.sort(key=lambda e: e["severity"], reverse=True)
+    return entries
+
+
 def save_index_json(index: List[dict], path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

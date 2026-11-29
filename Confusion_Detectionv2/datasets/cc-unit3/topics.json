@@ -1,0 +1,301 @@
+[
+  {
+    "topic_id": 0,
+    "start_slide_id": 0,
+    "end_slide_id": 5,
+    "slide_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "boundary_confidence": 0.0
+  },
+  {
+    "topic_id": 1,
+    "start_slide_id": 6,
+    "end_slide_id": 12,
+    "slide_ids": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "boundary_confidence": 0.34076768159866333
+  },
+  {
+    "topic_id": 2,
+    "start_slide_id": 13,
+    "end_slide_id": 22,
+    "slide_ids": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "boundary_confidence": 0.576679036617279
+  },
+  {
+    "topic_id": 3,
+    "start_slide_id": 23,
+    "end_slide_id": 44,
+    "slide_ids": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "boundary_confidence": 0.5653072452545166
+  },
+  {
+    "topic_id": 4,
+    "start_slide_id": 45,
+    "end_slide_id": 57,
+    "slide_ids": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+    ],
+    "boundary_confidence": 0.509526298046112
+  },
+  {
+    "topic_id": 5,
+    "start_slide_id": 58,
+    "end_slide_id": 62,
+    "slide_ids": [
+      58,
+      59,
+      60,
+      61,
+      62
+    ],
+    "boundary_confidence": 0.6187406182289124
+  },
+  {
+    "topic_id": 6,
+    "start_slide_id": 63,
+    "end_slide_id": 72,
+    "slide_ids": [
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72
+    ],
+    "boundary_confidence": 0.5267442917823791
+  },
+  {
+    "topic_id": 7,
+    "start_slide_id": 73,
+    "end_slide_id": 76,
+    "slide_ids": [
+      73,
+      74,
+      75,
+      76
+    ],
+    "boundary_confidence": 0.5249499082565308
+  },
+  {
+    "topic_id": 8,
+    "start_slide_id": 77,
+    "end_slide_id": 80,
+    "slide_ids": [
+      77,
+      78,
+      79,
+      80
+    ],
+    "boundary_confidence": 0.5109937047958374
+  },
+  {
+    "topic_id": 9,
+    "start_slide_id": 81,
+    "end_slide_id": 90,
+    "slide_ids": [
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90
+    ],
+    "boundary_confidence": 0.8781902647018432
+  },
+  {
+    "topic_id": 10,
+    "start_slide_id": 91,
+    "end_slide_id": 97,
+    "slide_ids": [
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97
+    ],
+    "boundary_confidence": 0.7043617367744446
+  },
+  {
+    "topic_id": 11,
+    "start_slide_id": 98,
+    "end_slide_id": 114,
+    "slide_ids": [
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114
+    ],
+    "boundary_confidence": 0.7315118312835693
+  },
+  {
+    "topic_id": 12,
+    "start_slide_id": 115,
+    "end_slide_id": 124,
+    "slide_ids": [
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124
+    ],
+    "boundary_confidence": 0.7775599217414856
+  },
+  {
+    "topic_id": 13,
+    "start_slide_id": 125,
+    "end_slide_id": 139,
+    "slide_ids": [
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139
+    ],
+    "boundary_confidence": 0.4433063864707947
+  },
+  {
+    "topic_id": 14,
+    "start_slide_id": 140,
+    "end_slide_id": 145,
+    "slide_ids": [
+      140,
+      141,
+      142,
+      143,
+      144,
+      145
+    ],
+    "boundary_confidence": 0.5538402056694031
+  },
+  {
+    "topic_id": 15,
+    "start_slide_id": 146,
+    "end_slide_id": 151,
+    "slide_ids": [
+      146,
+      147,
+      148,
+      149,
+      150,
+      151
+    ],
+    "boundary_confidence": 0.6533960556983948
+  },
+  {
+    "topic_id": 16,
+    "start_slide_id": 152,
+    "end_slide_id": 162,
+    "slide_ids": [
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162
+    ],
+    "boundary_confidence": 0.4652441596984863
+  }
+]

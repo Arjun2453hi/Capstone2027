@@ -1,0 +1,16 @@
+{
+  "topic_id": 14,
+  "assigned_slide_ids": [
+    140,
+    141,
+    142,
+    143,
+    144,
+    145
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 13 matched questions.\n\nAnswered by the deck: G21 (6 questions, e.g. \"How can consistency be lost between replicas?\").\n\nAnswered by the deck: G118 (1 questions, e.g. \"What is PRAM consistency?\").\n\nAnswered by the deck: G51 (3 questions, e.g. \"What does strict consistency require of a read?\").",
+  "gaps": []
+}

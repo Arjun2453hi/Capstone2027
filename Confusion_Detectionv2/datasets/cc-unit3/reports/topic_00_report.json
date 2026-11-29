@@ -1,0 +1,68 @@
+{
+  "topic_id": 0,
+  "assigned_slide_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "discovered_slide_ids": [
+    2,
+    3,
+    4
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.93,
+  "report_text": "Judged by question group (grouped.py): 8 matched questions.\n\nGap t00-g1 (shallow_coverage, confidence 0.93, after slide 5): Block storage design and DB suitability. Slide 5 mentions block storage and its even‑sized blocks but does not explain why this design benefits databases or why the block size choice matters. Fix: Add a slide explaining block storage characteristics, block size rationale, and why these properties match database I/O patterns.\n\nGap t00-g2 (complete_omission, low priority, confidence 0.96, after slide 3): Risks of over‑subscribing storage. None of the shown slides discuss storage over‑provisioning or its potential performance and reliability impacts. Fix: Insert a slide describing over‑subscription, its risks, and best‑practice limits.\n\nGap t00-g3 (shallow_coverage, low priority, confidence 0.91, after slide 4): Scalability limits of file storage. Slide 4 describes file storage hierarchy but does not explain performance degradation as the number of files grows. Fix: Create a slide detailing metadata lookup overhead, directory traversal costs, and why file storage scales poorly compared to block/object storage.\n\nAnswered by the deck: G22 (5 questions, e.g. \"Why is block storage a good fit for databases?\").\n\nAnswered by the deck: G87 (1 questions, e.g. \"Where would something like photos or videos usually be stored, and why?\").\n\nAnswered by the deck: G39 (3 questions, e.g. \"Why is unstructured data harder to store in a database than structured data?\").",
+  "gaps": [
+    {
+      "gap_id": "t00-g1",
+      "title": "Block storage design and DB suitability",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why is block storage a good fit for databases?",
+        "Why does block storage split data into evenly sized blocks?"
+      ],
+      "explanation": "Slide 5 mentions block storage and its even‑sized blocks but does not explain why this design benefits databases or why the block size choice matters.",
+      "suggested_fix": "Add a slide explaining block storage characteristics, block size rationale, and why these properties match database I/O patterns.",
+      "related_slide_ids": [
+        4
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t00-g2",
+      "title": "Risks of over‑subscribing storage",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is over-subscribing storage risky?"
+      ],
+      "explanation": "None of the shown slides discuss storage over‑provisioning or its potential performance and reliability impacts.",
+      "suggested_fix": "Insert a slide describing over‑subscription, its risks, and best‑practice limits.",
+      "related_slide_ids": [
+        2,
+        20
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t00-g3",
+      "title": "Scalability limits of file storage",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does file storage organise data, and why does it get slow at large scale?"
+      ],
+      "explanation": "Slide 4 describes file storage hierarchy but does not explain performance degradation as the number of files grows.",
+      "suggested_fix": "Create a slide detailing metadata lookup overhead, directory traversal costs, and why file storage scales poorly compared to block/object storage.",
+      "related_slide_ids": [
+        3
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

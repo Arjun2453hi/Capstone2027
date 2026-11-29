@@ -1,0 +1,214 @@
+{
+  "topic_id": 3,
+  "assigned_slide_ids": [
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+  ],
+  "discovered_slide_ids": [
+    27,
+    33,
+    36,
+    42
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.875,
+  "report_text": "Judged by question group (grouped.py): 43 matched questions.\n\nGap t03-g1 (shallow_coverage, confidence 0.95, after slide 28): Thin provisioning operational details. Slide 28 introduces thin provisioning but only gives a high‑level definition; it does not explain monitoring, thresholds, performance impact, out‑of‑space behavior, reclamation, or provide quantitative examples. Fix: Add a slide after slide 28 that details thin provisioning management, including monitoring metrics, alert thresholds, space reclamation, performance considerations, and a numeric example of savings.\n\nGap t03-g2 (shallow_coverage, confidence 0.90, after slide 28): Over‑subscription risks and consequences of thin provisioning. Slide 28 mentions that logical units can present more capacity than physically allocated, but it does not explain the risks, what occurs when the promised capacity is fully used, or safety considerations for critical workloads. Fix: Add a slide describing over‑subscription, its limits, failure modes, and impact on performance/reliability.\n\nGap t03-g3 (shallow_coverage, confidence 0.85, after slide 28): Administration and monitoring of thin pools. No slide covers operational monitoring, alerts, or responsibility for managing thin pool capacity. Fix: Add a slide on thin‑pool health monitoring, alert thresholds, and capacity‑planning responsibilities.\n\nGap t03-g4 (shallow_coverage, confidence 0.85, after slide 28): Host perspective and intuitive analogy for thin provisioning. Slide 28 states that hosts see more capacity than is physically allocated, but provides no concrete analogy or clear description of the host‑visible size. Fix: Add a slide with a real‑world analogy (e.g., hotel overbooking) and a diagram showing the host‑viewed virtual size versus physical allocation.\n\nGap t03-g5 (shallow_coverage, confidence 0.85, after slide 37): Location transparency and physical mapping in DFS. Slide 37 introduces distributed file systems and distributed metadata but does not define location transparency or explain how logical partitions map to physical nodes. Fix: Include a slide defining location transparency and illustrating the mapping of partition space to physical locations.\n\nGap t03-g6 (shallow_coverage, confidence 0.93, after slide 34): Caching in distributed file systems. Slides 34 and 36 detail DFS architecture but do not cover the purpose of caching recent blocks. Fix: Add a slide that explains DFS caching mechanisms and how they improve latency and throughput.\n\nGap t03-g7 (shallow_coverage, confidence 0.80, after slide 28): Allocated vs used capacity in thin provisioning. The slides mention allocated (virtual) capacity and physical allocation but do not define how allocated capacity differs from the actually used capacity. Fix: Add a slide defining allocated, provisioned, and used capacity with examples.\n\nGap t03-g8 (shallow_coverage, confidence 0.80, after slide 28): Meaning of ‘provisioning decisions not bound by currently available storage’. Slide 28 includes the phrase but does not explain its practical meaning. Fix: Add a brief explanatory note or example illustrating that provisioning can exceed current free space because allocation is deferred.\n\nGap t03-g9 (shallow_coverage, confidence 0.80, after slide 28): Trigger for physical storage allocation in thin provisioning. The deck states that physical storage is allocated when the host requires it, but does not detail the allocation trigger (e.g., write operations, thresholds). Fix: Add a slide describing the allocation algorithm (e.g., on‑write, threshold‑based).\n\nGap t03-g10 (complete_omission, confidence 0.95, after slide 43): Effect of server loss without virtual nodes. No slide addresses virtual nodes or the redistribution of data when a server departs; the closest slide (43) talks about storage virtualization, not virtual nodes. Fix: Create a slide explaining virtual nodes, data rebalancing, and the impact of a server leaving without them.\n\nGap t03-g11 (complete_omission, confidence 0.94, after slide 43): Why WAL is described as low‑level. The deck contains no mention of Write‑Ahead Logging (WAL); therefore the description of its low‑level nature is missing. Fix: Add a slide introducing WAL, its purpose, and why it is considered a low‑level storage mechanism.\n\nAnswered by the deck: G94 (1 questions, e.g. \"How are physical volumes, volume groups and logical volumes related in LVM?\").\n\nAnswered by the deck: G17 (6 questions, e.g. \"How does host-based block virtualization combine multiple disks into one pool?\").\n\nAnswered by the deck: G44 (3 questions, e.g. \"Why are distributed metadata systems more complex than centralized ones?\").\n\nAnswered by the deck: G91 (1 questions, e.g. \"What makes Lustre suitable for very large clusters?\").\n\nAnswered by the deck: G95 (1 questions, e.g. \"How does a client read a file in Lustre?\").\n\nAnswered by the deck: G56 (2 questions, e.g. \"What is a storage brick in GlusterFS?\").\n\nAnswered by the deck: G92 (1 questions, e.g. \"What do translators do in GlusterFS?\").\n\nAnswered by the deck: G93 (1 questions, e.g. \"What is the difference between in-band and out-of-band appliance virtualization?\").\n\nNot judged (no verdict in the reply): 2 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t03-g1",
+      "title": "Thin provisioning operational details",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What alerts or thresholds are used to avoid running out of space in thin provisioning?",
+        "Can you give an example with numbers of how thin provisioning saves space?",
+        "How does thin provisioning affect performance when new blocks are allocated?",
+        "How does thin provisioning handle the case when the physical storage actually runs out?",
+        "How does thin provisioning improve storage utilization?",
+        "How is thin provisioning different from allocating all the storage up front?",
+        "How do you monitor a thin-provisioned storage pool?",
+        "Does deleting files give space back to the shared pool in thin provisioning?",
+        "What happens to an application's writes when the thin pool has no free space left?"
+      ],
+      "explanation": "Slide 28 introduces thin provisioning but only gives a high‑level definition; it does not explain monitoring, thresholds, performance impact, out‑of‑space behavior, reclamation, or provide quantitative examples.",
+      "suggested_fix": "Add a slide after slide 28 that details thin provisioning management, including monitoring metrics, alert thresholds, space reclamation, performance considerations, and a numeric example of savings.",
+      "related_slide_ids": [
+        27,
+        134
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g2",
+      "title": "Over‑subscription risks and consequences of thin provisioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What are the disadvantages of thin provisioning?",
+        "Is thin provisioning safe for critical databases?",
+        "What happens if all hosts start using the full capacity they were promised under thin provisioning?",
+        "What is over-subscription in thin provisioning?",
+        "If logical units show more capacity than physically exists, what happens when it fills up?",
+        "How much more capacity can be promised than physically exists?"
+      ],
+      "explanation": "Slide 28 mentions that logical units can present more capacity than physically allocated, but it does not explain the risks, what occurs when the promised capacity is fully used, or safety considerations for critical workloads.",
+      "suggested_fix": "Add a slide describing over‑subscription, its limits, failure modes, and impact on performance/reliability.",
+      "related_slide_ids": [
+        27
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g3",
+      "title": "Administration and monitoring of thin pools",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does a storage admin do when a thin pool is almost full?",
+        "How do administrators know when to add more physical storage to a thin pool?",
+        "Who is responsible for adding capacity before a thin pool runs out?"
+      ],
+      "explanation": "No slide covers operational monitoring, alerts, or responsibility for managing thin pool capacity.",
+      "suggested_fix": "Add a slide on thin‑pool health monitoring, alert thresholds, and capacity‑planning responsibilities.",
+      "related_slide_ids": [
+        27
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g4",
+      "title": "Host perspective and intuitive analogy for thin provisioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Can you explain thin provisioning with a real-life analogy?",
+        "What does the host see as its disk size under thin provisioning?"
+      ],
+      "explanation": "Slide 28 states that hosts see more capacity than is physically allocated, but provides no concrete analogy or clear description of the host‑visible size.",
+      "suggested_fix": "Add a slide with a real‑world analogy (e.g., hotel overbooking) and a diagram showing the host‑viewed virtual size versus physical allocation.",
+      "related_slide_ids": [
+        27
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g5",
+      "title": "Location transparency and physical mapping in DFS",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does location transparency mean in a distributed file system?",
+        "What does 'partition space mapped to physical locations' mean?"
+      ],
+      "explanation": "Slide 37 introduces distributed file systems and distributed metadata but does not define location transparency or explain how logical partitions map to physical nodes.",
+      "suggested_fix": "Include a slide defining location transparency and illustrating the mapping of partition space to physical locations.",
+      "related_slide_ids": [
+        36,
+        66
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g6",
+      "title": "Caching in distributed file systems",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why do distributed file systems cache recently accessed blocks?"
+      ],
+      "explanation": "Slides 34 and 36 detail DFS architecture but do not cover the purpose of caching recent blocks.",
+      "suggested_fix": "Add a slide that explains DFS caching mechanisms and how they improve latency and throughput.",
+      "related_slide_ids": [
+        32,
+        33
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g7",
+      "title": "Allocated vs used capacity in thin provisioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is the difference between allocated capacity and used capacity?"
+      ],
+      "explanation": "The slides mention allocated (virtual) capacity and physical allocation but do not define how allocated capacity differs from the actually used capacity.",
+      "suggested_fix": "Add a slide defining allocated, provisioned, and used capacity with examples.",
+      "related_slide_ids": [
+        27
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g8",
+      "title": "Meaning of ‘provisioning decisions not bound by currently available storage’",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does 'provisioning decisions not bound by currently available storage' mean?"
+      ],
+      "explanation": "Slide 28 includes the phrase but does not explain its practical meaning.",
+      "suggested_fix": "Add a brief explanatory note or example illustrating that provisioning can exceed current free space because allocation is deferred.",
+      "related_slide_ids": [
+        27
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g9",
+      "title": "Trigger for physical storage allocation in thin provisioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does the system decide when to actually allocate physical storage?"
+      ],
+      "explanation": "The deck states that physical storage is allocated when the host requires it, but does not detail the allocation trigger (e.g., write operations, thresholds).",
+      "suggested_fix": "Add a slide describing the allocation algorithm (e.g., on‑write, threshold‑based).",
+      "related_slide_ids": [
+        27
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g10",
+      "title": "Effect of server loss without virtual nodes",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What would happen without virtual nodes when one server leaves?"
+      ],
+      "explanation": "No slide addresses virtual nodes or the redistribution of data when a server departs; the closest slide (43) talks about storage virtualization, not virtual nodes.",
+      "suggested_fix": "Create a slide explaining virtual nodes, data rebalancing, and the impact of a server leaving without them.",
+      "related_slide_ids": [
+        42,
+        131
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t03-g11",
+      "title": "Why WAL is described as low‑level",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is WAL described as low level?"
+      ],
+      "explanation": "The deck contains no mention of Write‑Ahead Logging (WAL); therefore the description of its low‑level nature is missing.",
+      "suggested_fix": "Add a slide introducing WAL, its purpose, and why it is considered a low‑level storage mechanism.",
+      "related_slide_ids": [
+        42,
+        131
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

@@ -122,6 +122,7 @@ def run(
                 "confidence": report["confidence"],
                 "backed_by_questions": backed_by_questions,
                 "outcome": outcomes.get(topic_id, "unknown"),
+                "gaps": severity_module.gap_entries(report, report["confidence"]),
             }
         )
     index = severity_module.build_index(index_entries)
@@ -131,8 +132,10 @@ def run(
     for entry in index[:5]:
         print(
             f"  topic {entry['topic_id']}: {entry['gap_type']} severity={entry['severity']:.3f} "
-            f"confidence={entry['confidence']:.2f} backed_by={entry['backed_by_questions']}"
+            f"confidence={entry['confidence']:.2f} backed_by={entry['backed_by_questions']} gaps={len(entry['gaps'])}"
         )
+        for gap in entry["gaps"]:
+            print(f"    {gap['gap_id']} ({gap['questions']} questions, {gap['gap_type']}): {gap['title']}")
 
     return results, index
 

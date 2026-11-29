@@ -1,0 +1,118 @@
+{
+  "topic_id": 4,
+  "assigned_slide_ids": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "discovered_slide_ids": [
+    46,
+    55,
+    57
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.906,
+  "report_text": "Judged by question group (grouped.py): 34 matched questions.\n\nGap t04-g1 (shallow_coverage, confidence 0.96, after slide 58): Swift partitioning details. Slide 58 mentions Swift partitions and that adding a node leads to reassigning partitions, but it does not explain the total number of partitions, the hashing/ring algorithm, replica placement, or the distinction from Linux partitions. Fix: Add a slide after 58 that explains Swift's ring architecture, how the number of partitions is chosen, the hash function used to map objects to partitions, node assignment, replica distribution, and the moving‑bin analogy.\n\nGap t04-g2 (shallow_coverage, confidence 0.92, after slide 47): Object storage design goals and hardware considerations. Slides mention metadata, flat namespace and REST APIs but do not list the core responsibilities (e.g., durability, scalability, indexing, metadata management) nor explain why the architecture can use inexpensive commodity disks. Fix: Add a slide that outlines the primary functions of object storage and explains how its design (flat namespace, immutable objects, replication) enables use of cheap hardware.\n\nGap t04-g3 (shallow_coverage, confidence 0.90, after slide 58): Swift object upload workflow. Slide 58 defines accounts, containers and objects but does not show the step‑by‑step path an object takes from client upload through the proxy, object server, partitioning and disk storage. Fix: Add a slide after 58 that diagrams the upload flow and explains how metadata and data are written to disks.\n\nGap t04-g4 (shallow_coverage, confidence 0.85, after slide 58): Swift vs S3 design differences and zones. Slides 51 (S3) and 57‑58 (Swift) are presented separately but the deck does not compare their architectural choices nor explain Swift zones and their role in fault isolation. Fix: Create a comparative slide after 58 that highlights key design contrasts (object model, API, consistency) and introduces zones with their purpose for data placement and resilience.\n\nGap t04-g5 (shallow_coverage, confidence 0.90, after slide 56): S3 versioning: how old versions are kept and version‑id selection. Slide 56 mentions that versioning stores the full history and allows restores, but it does not explain the mechanism (e.g., version IDs, how the service decides which version is the current one). Fix: Add a slide that explains S3 version IDs, how the latest version is identified, and how older versions are retained.\n\nAnswered by the deck: G15 (6 questions, e.g. \"What kind of metadata is kept with each object in object storage?\").\n\nAnswered by the deck: G96 (1 questions, e.g. \"Why are REST messages described as stateless?\").\n\nAnswered by the deck: G98 (1 questions, e.g. \"What are the different ways of accessing Amazon S3?\").\n\nAnswered by the deck: G60 (2 questions, e.g. \"How can I control who can access my objects in S3?\").\n\nAnswered by the deck: G62 (2 questions, e.g. \"How does S3 protect data against device failures?\").",
+  "gaps": [
+    {
+      "gap_id": "t04-g1",
+      "title": "Swift partitioning details",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How many partitions does a Swift cluster have, and how is that chosen?",
+        "How does Swift decide which partition an object goes into?",
+        "How does Swift decide which node gets which partitions?",
+        "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+        "What happens to partitions when a new node is added to Swift?",
+        "How does Swift place replicas of a partition on different disks?",
+        "What is the difference between a Swift partition and a Linux partition?",
+        "How are partitions mapped to physical disks in Swift?",
+        "Why are Swift partitions described as moving bins in a warehouse?"
+      ],
+      "explanation": "Slide 58 mentions Swift partitions and that adding a node leads to reassigning partitions, but it does not explain the total number of partitions, the hashing/ring algorithm, replica placement, or the distinction from Linux partitions.",
+      "suggested_fix": "Add a slide after 58 that explains Swift's ring architecture, how the number of partitions is chosen, the hash function used to map objects to partitions, node assignment, replica distribution, and the moving‑bin analogy.",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t04-g2",
+      "title": "Object storage design goals and hardware considerations",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What are the most important tasks an object storage system has to handle?",
+        "Why can object storage run on cheap commodity hardware?"
+      ],
+      "explanation": "Slides mention metadata, flat namespace and REST APIs but do not list the core responsibilities (e.g., durability, scalability, indexing, metadata management) nor explain why the architecture can use inexpensive commodity disks.",
+      "suggested_fix": "Add a slide that outlines the primary functions of object storage and explains how its design (flat namespace, immutable objects, replication) enables use of cheap hardware.",
+      "related_slide_ids": [
+        46,
+        49
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t04-g3",
+      "title": "Swift object upload workflow",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What are accounts, containers and objects in OpenStack Swift?",
+        "Can you walk through storing an object in Swift from upload to disk?"
+      ],
+      "explanation": "Slide 58 defines accounts, containers and objects but does not show the step‑by‑step path an object takes from client upload through the proxy, object server, partitioning and disk storage.",
+      "suggested_fix": "Add a slide after 58 that diagrams the upload flow and explains how metadata and data are written to disks.",
+      "related_slide_ids": [
+        56,
+        57
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t04-g4",
+      "title": "Swift vs S3 design differences and zones",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How is Swift's design different from S3's?",
+        "What are zones in Swift and why are they used?"
+      ],
+      "explanation": "Slides 51 (S3) and 57‑58 (Swift) are presented separately but the deck does not compare their architectural choices nor explain Swift zones and their role in fault isolation.",
+      "suggested_fix": "Create a comparative slide after 58 that highlights key design contrasts (object model, API, consistency) and introduces zones with their purpose for data placement and resilience.",
+      "related_slide_ids": [
+        57
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    },
+    {
+      "gap_id": "t04-g5",
+      "title": "S3 versioning: how old versions are kept and version‑id selection",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens to old versions of an object when versioning is enabled in S3?",
+        "How does the server use version numbers to decide which values to keep?"
+      ],
+      "explanation": "Slide 56 mentions that versioning stores the full history and allows restores, but it does not explain the mechanism (e.g., version IDs, how the service decides which version is the current one).",
+      "suggested_fix": "Add a slide that explains S3 version IDs, how the latest version is identified, and how older versions are retained.",
+      "related_slide_ids": [
+        55,
+        135
+      ],
+      "grouped_by": "agent",
+      "priority": "normal"
+    }
+  ]
+}

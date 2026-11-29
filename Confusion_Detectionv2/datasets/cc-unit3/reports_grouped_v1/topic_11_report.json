@@ -1,0 +1,372 @@
+{
+  "topic_id": 11,
+  "assigned_slide_ids": [
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114
+  ],
+  "discovered_slide_ids": [
+    98,
+    99,
+    102,
+    104,
+    108,
+    112
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.92,
+  "report_text": "Judged by question group (grouped.py): 79 matched questions.\n\nGap t11-g1 (complete_omission, confidence 0.95, after slide 103, re-checked against a deck-wide keyword search): Logical (row‑based) replication not covered. The deck only covers statement‑based replication and WAL shipping (slide 103); it never introduces logical/row‑based replication, its benefits, or its version‑independence. Fix: Insert a new slide that defines logical (row‑based) replication, compares it with statement‑based and WAL approaches, and highlights its advantages such as version independence and easier external consumption.\n\nGap t11-g2 (shallow_coverage, confidence 0.95, after slide 105): Failover challenges and impact (risk, data loss, read availability, difficulty). Slide 105 lists the steps of a leader failover but does not explain why the process is risky, how long it usually takes, whether data loss can occur, why it is considered hard, or how reads are handled during the transition. Fix: Add a slide that explains the risks of failover, typical duration, consistency guarantees (possible data loss), read availability during failover, and why leader election is a complex part of replication.\n\nGap t11-g3 (shallow_coverage, confidence 0.92, after slide 105): Leader election and follower catch‑up criteria. Slides 105 describe failover steps and mention promoting a follower, but they do not explain the criteria for picking the new leader or how a lagging follower influences that choice. Fix: Add a slide that details leader election algorithms (e.g., priority, latest log position, health checks) and the catch‑up process for lagging followers.\n\nGap t11-g4 (complete_omission, confidence 0.94, after slide 103): Problems with statement‑based replication (non‑deterministic statements). Slide 103 mentions statement‑based replication but does not discuss issues such as non‑deterministic functions, timezone differences, or schema changes that can cause divergent results. Fix: Add a slide explaining common pitfalls of statement‑based replication and how they lead to inconsistencies.\n\nGap t11-g5 (complete_omission, confidence 0.96, after slide 113, re-checked against a deck-wide keyword search): Multi-leader replication conflict handling and failure risks. The shown slides (113,114,121) describe performance and tolerance of multi‑leader replication but do not explain how write conflicts arise, what happens if the leader fails during asynchronous replication, or why fully synchronous replication does not scale with many followers. Fix: Add a slide that explains conflict resolution mechanisms in multi‑leader setups, the impact of leader failure on async replication, and the scalability limits of fully synchronous replication.\n\nGap t11-g6 (complete_omission, confidence 0.90, after slide 105, re-checked against a deck-wide keyword search): Failover timeout configuration and consequences. None of the shown slides discuss timeout settings for automatic failover, leaving a gap in understanding how timeout values affect detection and recovery. Fix: Insert a slide that describes how failover timeout is chosen, and the trade‑offs of setting it too short (false positives, unnecessary failovers) versus too long (slow recovery).\n\nGap t11-g7 (shallow_coverage, confidence 0.85, after slide 103): Choosing replication log method for data warehousing and common usage. Slide 103 mentions the three log methods but provides no guidance on their suitability for ETL pipelines or their prevalence in modern DBMSs. Fix: Add a slide that evaluates WAL shipping vs statement‑based vs CDC for data‑warehouse ingestion and notes industry trends.\n\nGap t11-g8 (shallow_coverage, confidence 0.90, after slide 105): Leader discovery and client reconfiguration after failover. Slide 105 mentions that clients must be reconfigured to send writes to the new leader but does not explain how the new leader is discovered or how reconfiguration is performed. Fix: Add a slide describing leader‑discovery mechanisms (e.g., service registry, client driver updates, DNS, or gossip) and the steps for automatic client reconfiguration.\n\nGap t11-g9 (complete_omission, confidence 0.85, after slide 105, re-checked against a deck-wide keyword search): Handling in‑flight writes and old leader reintegration. The failover slides (105) describe promotion of a follower but do not address pending writes on the failed leader or how the system deals with the old leader rejoining the cluster. Fix: Add a slide covering write durability during failover, log replay for the old leader, and split‑brain resolution when the former leader returns.\n\nGap t11-g10 (shallow_coverage, confidence 0.94, after slide 103): Motivation for statement‑based replication. Slide 103 mentions statement‑based replication but gives no rationale for its use or its drawbacks relative to other methods. Fix: Add a slide outlining the advantages (e.g., lower bandwidth) and disadvantages of statement‑based replication, and how WAL or row‑based logs address them.\n\nGap t11-g11 (shallow_coverage, confidence 0.94, after slide 105): Leader failure detection timeout. Slide 105 lists \"determining that the leader has failed\" as a step but provides no details on the timeout values, heartbeat mechanisms, or criteria used to distinguish failure from slowness. Fix: Add a slide describing common leader‑failure detection techniques (heartbeats, timeouts, suspicion thresholds) and typical timeout settings.\n\nGap t11-g12 (complete_omission, confidence 0.95, after slide 99): Meaning of \"k out of n replicas\". The provided slides describe replication, leaderless and leader‑based approaches, but they never mention the quorum concept of \"k out of n replicas\" or explain its meaning. Fix: Add a slide that defines quorum reads/writes, explains the \"k out of n\" notation, and shows how it ensures consistency and availability.\n\nGap t11-g13 (shallow_coverage, confidence 0.88, after slide 103): WAL shipping ties followers to leader's storage engine version. Slide 103 describes WAL shipping but does not explain why the binary log format requires identical storage‑engine versions on leader and followers. Fix: Add a brief explanation that WAL files are engine‑specific and must be interpreted by the same version of the engine on followers.\n\nGap t11-g14 (shallow_coverage, confidence 0.90, after slide 103): Replication method for zero‑downtime upgrades. Slide 103 lists statement‑based, WAL shipping and change‑data‑capture log methods but does not explain which of them supports rolling upgrades without downtime. Fix: Add a slide comparing leader‑based and leaderless replication (and their log methods) with respect to upgrade impact.\n\nGap t11-g15 (complete_omission, confidence 0.90, after slide 100): Fencing in leader election. No slide addresses fencing or its purpose during leader recovery. Fix: Add a slide defining fencing, its role in preventing split‑brain, and how it protects the cluster when the former leader rejoins.\n\nGap t11-g16 (complete_omission, confidence 0.90, after slide 100): Side effects in statements and replication impact. None of the shown slides discuss side effects of statements; they focus on data change logs and replication mechanics. Fix: Add a slide defining side effects (e.g., non‑idempotent operations, external calls), giving examples, and explaining why they complicate replication consistency.\n\nGap t11-g17 (shallow_coverage, confidence 0.96, after slide 103): Statement order importance. Slide 103 mentions statement‑based replication but does not explain why the execution order of statements must be preserved on followers. Fix: Add a slide explaining that statements are replayed in the same order to maintain consistency, with examples of out‑of‑order effects.\n\nGap t11-g18 (complete_omission, confidence 0.93, after slide 103): Auto‑increment handling. The slides do not address how auto‑increment values are synchronized across replicas. Fix: Create a slide explaining the challenges of auto‑increment columns and common solutions (e.g., offsetting IDs).\n\nGap t11-g19 (complete_omission, confidence 0.92, after slide 103): Inconsistency examples. No example of inconsistency is provided in the shown slides. Fix: Insert a slide with a concrete scenario (e.g., non‑deterministic functions) that leads to divergent replicas.\n\nGap t11-g20 (complete_omission, confidence 0.93, after slide 103): Triggers and stored procedures impact. The effect of triggers/procedures on statement‑based replication is not covered. Fix: Add a slide describing how triggers and stored procedures are executed on followers and potential pitfalls.\n\nGap t11-g21 (fragmented_context, confidence 0.95, after slide 109, re-checked against a deck-wide keyword search): Explanation of consistent prefix reads. The shown slides cover strict consistency, linearizability, causal, PRAM, eventual, and sequential consistency but do not define or describe the consistent prefix reads guarantee. Fix: Add a slide defining consistent prefix reads and how it differs from other consistency models.\n\nAnswered by the deck: G47 (3 questions, e.g. \"What is change data capture or logical log replication?\").\n\nAnswered by the deck: G72 (2 questions, e.g. \"How do followers apply changes from a logical log?\").\n\nAnswered by the deck: G27 (5 questions, e.g. \"What is the difference between manual and automatic failover?\").\n\nAnswered by the deck: G109 (1 questions, e.g. \"What does reading your own writes guarantee to a user?\").\n\nAnswered by the deck: G70 (2 questions, e.g. \"Why do read-only queries to followers cause replication lag problems?\").\n\nAnswered by the deck: G71 (2 questions, e.g. \"Why would a system allow more than one leader to accept writes?\").\n\nAnswered by the deck: G75 (2 questions, e.g. \"Why can't the database just look at which write arrived last?\").\n\nNot judged (no verdict in the reply): 6 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t11-g1",
+      "title": "Logical (row‑based) replication not covered",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How is statement-based replication different from write-ahead log shipping?",
+        "Can you compare statement-based, WAL and logical log replication?",
+        "What is the advantage of logical log replication over WAL shipping?",
+        "Why can replicas run different versions with logical log replication?",
+        "Why is a logical log easier for external applications to read?",
+        "How does write-ahead log shipping avoid the problems of statement-based replication?",
+        "What is the difference between replicating statements and replicating row changes?",
+        "What does row-level granularity mean in logical log replication?"
+      ],
+      "explanation": "The deck only covers statement‑based replication and WAL shipping (slide 103); it never introduces logical/row‑based replication, its benefits, or its version‑independence.",
+      "suggested_fix": "Insert a new slide that defines logical (row‑based) replication, compares it with statement‑based and WAL approaches, and highlights its advantages such as version independence and easier external consumption.",
+      "related_slide_ids": [
+        98,
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g2",
+      "title": "Failover challenges and impact (risk, data loss, read availability, difficulty)",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why is failover described as a risky process?",
+        "How long does a typical failover take?",
+        "Can failover cause data loss?",
+        "Why is failover considered one of the hardest parts of replication?",
+        "What happens to reads during failover?"
+      ],
+      "explanation": "Slide 105 lists the steps of a leader failover but does not explain why the process is risky, how long it usually takes, whether data loss can occur, why it is considered hard, or how reads are handled during the transition.",
+      "suggested_fix": "Add a slide that explains the risks of failover, typical duration, consistency guarantees (possible data loss), read availability during failover, and why leader election is a complex part of replication.",
+      "related_slide_ids": [
+        104,
+        132
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g3",
+      "title": "Leader election and follower catch‑up criteria",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do followers start following the new leader?",
+        "Which follower is the best choice to become the new leader?",
+        "How is a new leader chosen among the followers?",
+        "How does a follower that was behind affect the choice of new leader?"
+      ],
+      "explanation": "Slides 105 describe failover steps and mention promoting a follower, but they do not explain the criteria for picking the new leader or how a lagging follower influences that choice.",
+      "suggested_fix": "Add a slide that details leader election algorithms (e.g., priority, latest log position, health checks) and the catch‑up process for lagging followers.",
+      "related_slide_ids": [
+        99,
+        104
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g4",
+      "title": "Problems with statement‑based replication (non‑deterministic statements)",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How can the same statement give different results on the leader and a follower?",
+        "What can go wrong when the leader sends SQL statements to followers?",
+        "Why do functions like NOW() or RAND() break statement-based replication?"
+      ],
+      "explanation": "Slide 103 mentions statement‑based replication but does not discuss issues such as non‑deterministic functions, timezone differences, or schema changes that can cause divergent results.",
+      "suggested_fix": "Add a slide explaining common pitfalls of statement‑based replication and how they lead to inconsistencies.",
+      "related_slide_ids": [
+        99,
+        102,
+        105,
+        134
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g5",
+      "title": "Multi-leader replication conflict handling and failure risks",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How do write conflicts happen in multi-leader replication?",
+        "What is the risk of asynchronous replication if the leader fails?",
+        "Why is fully synchronous replication impractical with many followers?"
+      ],
+      "explanation": "The shown slides (113,114,121) describe performance and tolerance of multi‑leader replication but do not explain how write conflicts arise, what happens if the leader fails during asynchronous replication, or why fully synchronous replication does not scale with many followers.",
+      "suggested_fix": "Add a slide that explains conflict resolution mechanisms in multi‑leader setups, the impact of leader failure on async replication, and the scalability limits of fully synchronous replication.",
+      "related_slide_ids": [
+        105,
+        111,
+        112
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g6",
+      "title": "Failover timeout configuration and consequences",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is choosing the timeout for failover difficult?",
+        "What goes wrong if the timeout is too short?",
+        "What goes wrong if the timeout is too long?"
+      ],
+      "explanation": "None of the shown slides discuss timeout settings for automatic failover, leaving a gap in understanding how timeout values affect detection and recovery.",
+      "suggested_fix": "Insert a slide that describes how failover timeout is chosen, and the trade‑offs of setting it too short (false positives, unnecessary failovers) versus too long (slow recovery).",
+      "related_slide_ids": [
+        104,
+        131
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g7",
+      "title": "Choosing replication log method for data warehousing and common usage",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Which log method is best for feeding data to a data warehouse?",
+        "Which replication log method do most databases use today?"
+      ],
+      "explanation": "Slide 103 mentions the three log methods but provides no guidance on their suitability for ETL pipelines or their prevalence in modern DBMSs.",
+      "suggested_fix": "Add a slide that evaluates WAL shipping vs statement‑based vs CDC for data‑warehouse ingestion and notes industry trends.",
+      "related_slide_ids": [
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g8",
+      "title": "Leader discovery and client reconfiguration after failover",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do clients find out who the new leader is?",
+        "How is the system reconfigured to use the new leader?"
+      ],
+      "explanation": "Slide 105 mentions that clients must be reconfigured to send writes to the new leader but does not explain how the new leader is discovered or how reconfiguration is performed.",
+      "suggested_fix": "Add a slide describing leader‑discovery mechanisms (e.g., service registry, client driver updates, DNS, or gossip) and the steps for automatic client reconfiguration.",
+      "related_slide_ids": [
+        104
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g9",
+      "title": "Handling in‑flight writes and old leader reintegration",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens to writes that the old leader accepted but didn't replicate?",
+        "What happens if the old leader comes back after a new leader is chosen?"
+      ],
+      "explanation": "The failover slides (105) describe promotion of a follower but do not address pending writes on the failed leader or how the system deals with the old leader rejoining the cluster.",
+      "suggested_fix": "Add a slide covering write durability during failover, log replay for the old leader, and split‑brain resolution when the former leader returns.",
+      "related_slide_ids": [
+        104,
+        106
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g10",
+      "title": "Motivation for statement‑based replication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why would a database choose statement-based replication at all?",
+        "Why is statement-based replication a problem, and how do the other replication log methods fix it?"
+      ],
+      "explanation": "Slide 103 mentions statement‑based replication but gives no rationale for its use or its drawbacks relative to other methods.",
+      "suggested_fix": "Add a slide outlining the advantages (e.g., lower bandwidth) and disadvantages of statement‑based replication, and how WAL or row‑based logs address them.",
+      "related_slide_ids": [
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g11",
+      "title": "Leader failure detection timeout",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What timeout is used to decide the leader is dead?",
+        "How does the system know that the leader has actually failed and isn't just slow?"
+      ],
+      "explanation": "Slide 105 lists \"determining that the leader has failed\" as a step but provides no details on the timeout values, heartbeat mechanisms, or criteria used to distinguish failure from slowness.",
+      "suggested_fix": "Add a slide describing common leader‑failure detection techniques (heartbeats, timeouts, suspicion thresholds) and typical timeout settings.",
+      "related_slide_ids": [
+        104,
+        137
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g12",
+      "title": "Meaning of \"k out of n replicas\"",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What does 'k out of n replicas' mean on the slides?"
+      ],
+      "explanation": "The provided slides describe replication, leaderless and leader‑based approaches, but they never mention the quorum concept of \"k out of n replicas\" or explain its meaning.",
+      "suggested_fix": "Add a slide that defines quorum reads/writes, explains the \"k out of n\" notation, and shows how it ensures consistency and availability.",
+      "related_slide_ids": [
+        96,
+        98
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g13",
+      "title": "WAL shipping ties followers to leader's storage engine version",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why does WAL shipping tie followers to the same storage engine version as the leader?"
+      ],
+      "explanation": "Slide 103 describes WAL shipping but does not explain why the binary log format requires identical storage‑engine versions on leader and followers.",
+      "suggested_fix": "Add a brief explanation that WAL files are engine‑specific and must be interpreted by the same version of the engine on followers.",
+      "related_slide_ids": [
+        99,
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g14",
+      "title": "Replication method for zero‑downtime upgrades",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Which replication method makes upgrades without downtime easier?"
+      ],
+      "explanation": "Slide 103 lists statement‑based, WAL shipping and change‑data‑capture log methods but does not explain which of them supports rolling upgrades without downtime.",
+      "suggested_fix": "Add a slide comparing leader‑based and leaderless replication (and their log methods) with respect to upgrade impact.",
+      "related_slide_ids": [
+        102,
+        125
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g15",
+      "title": "Fencing in leader election",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What is fencing, and why is it needed when the old leader returns?"
+      ],
+      "explanation": "No slide addresses fencing or its purpose during leader recovery.",
+      "suggested_fix": "Add a slide defining fencing, its role in preventing split‑brain, and how it protects the cluster when the former leader rejoins.",
+      "related_slide_ids": [
+        99,
+        104
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g16",
+      "title": "Side effects in statements and replication impact",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What are side effects in statements, and why do they matter for replication?"
+      ],
+      "explanation": "None of the shown slides discuss side effects of statements; they focus on data change logs and replication mechanics.",
+      "suggested_fix": "Add a slide defining side effects (e.g., non‑idempotent operations, external calls), giving examples, and explaining why they complicate replication consistency.",
+      "related_slide_ids": [
+        99,
+        107
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g17",
+      "title": "Statement order importance",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why does the order of statements matter in statement-based replication?"
+      ],
+      "explanation": "Slide 103 mentions statement‑based replication but does not explain why the execution order of statements must be preserved on followers.",
+      "suggested_fix": "Add a slide explaining that statements are replayed in the same order to maintain consistency, with examples of out‑of‑order effects.",
+      "related_slide_ids": [
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g18",
+      "title": "Auto‑increment handling",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens with auto-increment columns in statement-based replication?"
+      ],
+      "explanation": "The slides do not address how auto‑increment values are synchronized across replicas.",
+      "suggested_fix": "Create a slide explaining the challenges of auto‑increment columns and common solutions (e.g., offsetting IDs).",
+      "related_slide_ids": [
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g19",
+      "title": "Inconsistency examples",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Can you give an example where statement-based replication produces inconsistent replicas?"
+      ],
+      "explanation": "No example of inconsistency is provided in the shown slides.",
+      "suggested_fix": "Insert a slide with a concrete scenario (e.g., non‑deterministic functions) that leads to divergent replicas.",
+      "related_slide_ids": [
+        102,
+        107
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g20",
+      "title": "Triggers and stored procedures impact",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How do triggers and stored procedures affect statement-based replication?"
+      ],
+      "explanation": "The effect of triggers/procedures on statement‑based replication is not covered.",
+      "suggested_fix": "Add a slide describing how triggers and stored procedures are executed on followers and potential pitfalls.",
+      "related_slide_ids": [
+        102
+      ],
+      "grouped_by": "agent"
+    },
+    {
+      "gap_id": "t11-g21",
+      "title": "Explanation of consistent prefix reads",
+      "gap_type": "fragmented_context",
+      "questions": [
+        "What is consistent prefix reads?"
+      ],
+      "explanation": "The shown slides cover strict consistency, linearizability, causal, PRAM, eventual, and sequential consistency but do not define or describe the consistent prefix reads guarantee.",
+      "suggested_fix": "Add a slide defining consistent prefix reads and how it differs from other consistency models.",
+      "related_slide_ids": [
+        108,
+        145
+      ],
+      "grouped_by": "agent"
+    }
+  ]
+}

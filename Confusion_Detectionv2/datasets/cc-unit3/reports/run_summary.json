@@ -1,0 +1,14 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "questions": 410,
+  "groups": 124,
+  "batches": 36,
+  "llm_calls": 76,
+  "failed_batches": [],
+  "gaps": 47,
+  "questions_in_gaps": 271,
+  "groups_answered": 62,
+  "questions_unjudged": 0,
+  "rechecked_gaps": 19,
+  "seconds": 1238
+}

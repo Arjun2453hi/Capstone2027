@@ -47,5 +47,25 @@
   ],
   "gap_type": "shallow_coverage",
   "confidence": 0.85,
-  "report_text": "The slides for Topic 20 (257‑268) give a solid high‑level overview of continuous delivery principles, the role of Jenkins, and a generic CI/CD pipeline for containerised apps. They adequately answer questions about the definitions of CI, CD, and CD (continuous deployment), the purpose of Jenkins, and what a typical pipeline looks like. However, several student queries expose thin treatment of key concepts:\n\n* The principle “Automate wherever possible” and “Eliminate manual bottlenecks” are listed but lack concrete examples (e.g., automating environment provisioning, secret management, or roll‑back procedures). Slide 255 hints at manual intervention pre‑cloud but does not flesh out practical steps.\n* The four CD principles are enumerated without the underlying rationale. Learners ask for the reasoning behind each principle, which is not explained beyond the bullet text.\n* “Have automated tests you can trust” is mentioned, yet the slides do not discuss test reliability metrics, flakiness mitigation, or how to assess test trustworthiness.\n* The importance of “Every build is a potential release” is stated but not justified; students seek an explanation of risk reduction and faster feedback.\n\nTo close these gaps, the deck should add a short supplemental slide (or two) after slide 260 that:\n1. Provides concrete automation examples that replace manual bottlenecks (e.g., IaC with Terraform/Chef, automated database migrations, container image scanning).\n2. Explains the rationale for each of the four CD principles, linking them to risk mitigation, faster feedback, and team velocity.\n3. Details criteria for trustworthy automated tests (high pass rate, low flakiness, code coverage thresholds, deterministic environments).\n4. Clarifies why treating every build as a releasable artifact enables rapid rollback, continuous feedback, and reduces release anxiety.\n\nThese additions would transform the current shallow coverage into a more complete, actionable treatment of the students’ concerns while preserving the existing high‑level flow."
+  "report_text": "The slides for Topic 20 (257‑268) give a solid high‑level overview of continuous delivery principles, the role of Jenkins, and a generic CI/CD pipeline for containerised apps. They adequately answer questions about the definitions of CI, CD, and CD (continuous deployment), the purpose of Jenkins, and what a typical pipeline looks like. However, several student queries expose thin treatment of key concepts:\n\n* The principle “Automate wherever possible” and “Eliminate manual bottlenecks” are listed but lack concrete examples (e.g., automating environment provisioning, secret management, or roll‑back procedures). Slide 255 hints at manual intervention pre‑cloud but does not flesh out practical steps.\n* The four CD principles are enumerated without the underlying rationale. Learners ask for the reasoning behind each principle, which is not explained beyond the bullet text.\n* “Have automated tests you can trust” is mentioned, yet the slides do not discuss test reliability metrics, flakiness mitigation, or how to assess test trustworthiness.\n* The importance of “Every build is a potential release” is stated but not justified; students seek an explanation of risk reduction and faster feedback.\n\nTo close these gaps, the deck should add a short supplemental slide (or two) after slide 260 that:\n1. Provides concrete automation examples that replace manual bottlenecks (e.g., IaC with Terraform/Chef, automated database migrations, container image scanning).\n2. Explains the rationale for each of the four CD principles, linking them to risk mitigation, faster feedback, and team velocity.\n3. Details criteria for trustworthy automated tests (high pass rate, low flakiness, code coverage thresholds, deterministic environments).\n4. Clarifies why treating every build as a releasable artifact enables rapid rollback, continuous feedback, and reduces release anxiety.\n\nThese additions would transform the current shallow coverage into a more complete, actionable treatment of the students’ concerns while preserving the existing high‑level flow.",
+  "gaps": [
+    {
+      "gap_id": "t20-g1",
+      "title": "Concrete Automation & CD Principles Rationale",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does 'eliminate manual bottlenecks' actually mean in practice for a CD pipeline?",
+        "What's the reasoning behind each of the four continuous delivery principles?",
+        "Can you explain what makes automated tests 'trustworthy' in continuous delivery?",
+        "Why exactly does 'every build is a potential release' matter in continuous delivery?"
+      ],
+      "explanation": "Rebuilt from the reviewed suggestion that answers these questions; this report was written before reports had gaps. Rerun stage 4 for the agent's own grouping.",
+      "suggested_fix": "New slide after slide 261: Concrete Automation & CD Principles Rationale",
+      "related_slide_ids": [
+        258,
+        263
+      ],
+      "grouped_by": "backfill"
+    }
+  ]
 }

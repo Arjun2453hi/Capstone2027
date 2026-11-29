@@ -1,0 +1,58 @@
+W1129 21:31:15.237000 6402 .venv/lib/python3.14/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5601.90it/s]
+410 questions -> 124 groups -> 36 batches (sizes: [13, 14, 18, 16, 15, 8, 11, 11, 14, 11, 18, 9, 9, 12, 14, 16, 13, 13, 7, 5, 5, 10, 13, 11, 13, 4, 22, 9, 12, 6, 2, 11, 9, 4, 16, 16])
+[groq] skipping KEY_4: AuthenticationError
+[groq] skipping KEY_16: AuthenticationError
+[groq] 14 usable key(s), model openai/gpt-oss-120b; monitoring: /Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/.cache/groq-monitoring/events-540b742e9cb8489bb24d849955203c5d.jsonl
+  re-asked 3 question(s) left without a verdict; 0 still left
+batch 1/36: 13 questions, 5 gap(s), 5 group(s) answered, 0 unjudged
+batch 2/36: 14 questions, 1 gap(s), 0 group(s) answered, 0 unjudged
+  re-asked 7 question(s) left without a verdict; 0 still left
+batch 3/36: 18 questions, 2 gap(s), 3 group(s) answered, 0 unjudged
+  re-asked 3 question(s) left without a verdict; 0 still left
+batch 4/36: 16 questions, 2 gap(s), 1 group(s) answered, 0 unjudged
+batch 5/36: 15 questions, 1 gap(s), 1 group(s) answered, 0 unjudged
+batch 6/36: 8 questions, 1 gap(s), 5 group(s) answered, 0 unjudged
+batch 7/36: 11 questions, 1 gap(s), 5 group(s) answered, 0 unjudged
+batch 8/36: 11 questions, 4 gap(s), 1 group(s) answered, 0 unjudged
+  re-asked 1 question(s) left without a verdict; 0 still left
+batch 9/36: 14 questions, 3 gap(s), 2 group(s) answered, 0 unjudged
+batch 10/36: 11 questions, 2 gap(s), 3 group(s) answered, 0 unjudged
+  re-asked 2 question(s) left without a verdict; 0 still left
+batch 11/36: 18 questions, 2 gap(s), 1 group(s) answered, 0 unjudged
+batch 12/36: 9 questions, 2 gap(s), 2 group(s) answered, 0 unjudged
+  re-asked 1 question(s) left without a verdict; 0 still left
+batch 13/36: 9 questions, 3 gap(s), 1 group(s) answered, 0 unjudged
+batch 14/36: 12 questions, 3 gap(s), 3 group(s) answered, 0 unjudged
+batch 15/36: 14 questions, 2 gap(s), 1 group(s) answered, 0 unjudged
+batch 16/36: 16 questions, 4 gap(s), 0 group(s) answered, 0 unjudged
+batch 17/36: 13 questions, 3 gap(s), 1 group(s) answered, 0 unjudged
+batch 18/36: 13 questions, 4 gap(s), 3 group(s) answered, 0 unjudged
+batch 19/36: 7 questions, 2 gap(s), 2 group(s) answered, 0 unjudged
+batch 20/36: 5 questions, 1 gap(s), 1 group(s) answered, 0 unjudged
+batch 21/36: 5 questions, 2 gap(s), 1 group(s) answered, 0 unjudged
+batch 22/36: 10 questions, 1 gap(s), 0 group(s) answered, 0 unjudged
+[groq] rate limit: KEY_1 -> KEY_2; retrying the same request
+  re-asked 5 question(s) left without a verdict; 0 still left
+batch 23/36: 13 questions, 8 gap(s), 1 group(s) answered, 0 unjudged
+batch 24/36: 11 questions, 3 gap(s), 0 group(s) answered, 0 unjudged
+batch 25/36: 13 questions, 3 gap(s), 3 group(s) answered, 0 unjudged
+batch 26/36: 4 questions, 1 gap(s), 0 group(s) answered, 0 unjudged
+batch 27/36: 22 questions, 3 gap(s), 0 group(s) answered, 0 unjudged
+batch 28/36: 9 questions, 1 gap(s), 3 group(s) answered, 0 unjudged
+[groq] rate limit: KEY_2 -> KEY_3; retrying the same request
+batch 29/36: 12 questions, 2 gap(s), 0 group(s) answered, 0 unjudged
+batch 30/36: 6 questions, 1 gap(s), 0 group(s) answered, 0 unjudged
+batch 31/36: 2 questions, 1 gap(s), 0 group(s) answered, 0 unjudged
+batch 32/36: 11 questions, 1 gap(s), 4 group(s) answered, 0 unjudged
+  re-asked 2 question(s) left without a verdict; 0 still left
+batch 33/36: 9 questions, 2 gap(s), 3 group(s) answered, 0 unjudged
+batch 34/36: 4 questions, 1 gap(s), 1 group(s) answered, 0 unjudged
+batch 35/36: 16 questions, 1 gap(s), 3 group(s) answered, 0 unjudged
+  re-asked 3 question(s) left without a verdict; 0 still left
+batch 36/36: 16 questions, 1 gap(s), 2 group(s) answered, 0 unjudged
+[groq] rate limit: KEY_3 -> KEY_5; retrying the same request
+merged duplicate gaps across batches: 80 -> 47
+
+run summary: {"model": "openai/gpt-oss-120b", "questions": 410, "groups": 124, "batches": 36, "llm_calls": 76, "failed_batches": [], "gaps": 47, "questions_in_gaps": 271, "groups_answered": 62, "questions_unjudged": 0, "rechecked_gaps": 19, "seconds": 1238}

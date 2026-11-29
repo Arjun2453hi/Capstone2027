@@ -1,0 +1,50 @@
+Deck: datasets/cc-unit3/parsed_deck.json (163 slides)
+Gap verification input: datasets/cc-unit3/gap_verification_input.json (17 topics, 0 unmatched)
+Scoped run: only topic_id(s) [0, 1, 5, 6, 10, 14] (--topic-ids); unmatched-questions topic skipped this run.
+W1129 19:46:05.294000 33632 .venv/lib/python3.14/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10470.24it/s]
+Embedding model: retrieval-BAAI/bge-small-en-v1.5
+/Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/02_topic_segmentation/src/segmenter.py:164: RuntimeWarning: All-NaN slice encountered
+  combined = np.nanmax(stacked, axis=0)  # length n-1, one per boundary
+found_threshold=0.6540 switch_threshold=0.2281
+[groq] 1 configured key(s); quota independence unverified
+[groq] monitoring: /Users/gagan/Desktop/Capstone/Capstone2027/Confusion_Detectionv2/.cache/groq-monitoring/events-350e252d06d943a99098cc67a44a4252.jsonl
+Groq model: openai/gpt-oss-20b
+[completed] topic 0: gap_type=covered confidence=0.90 gaps=0 (tool calls: 2)
+[completed] topic 1: gap_type=shallow_coverage confidence=0.90 gaps=2 (tool calls: 10)
+[cap_hit] topic 5: gap_type=complete_omission confidence=0.35 gaps=2 (tool calls: 11)
+  [completed] topic 6 part 1/2 (slides 65-72): gap_type=covered confidence=0.90 (tool calls: 2)
+  [completed] topic 6 part 2/2 (slides 70-72): gap_type=shallow_coverage confidence=0.80 (tool calls: 9)
+[completed] topic 6: gap_type=shallow_coverage confidence=0.80 gaps=1 (tool calls: 11)
+  [cap_hit] topic 10 part 1/2 (slides 91-97): gap_type=shallow_coverage confidence=0.00 (tool calls: 11)
+  [completed] topic 10 part 2/2 (slides 96-97): gap_type=covered confidence=0.95 (tool calls: 2)
+[cap_hit] topic 10: gap_type=covered confidence=0.95 gaps=0 (tool calls: 13)
+[warn] rate limit hit on topic 14 -- waiting 3.0s, attempt 1/5
+[warn] malformed tool-call JSON on topic 14, step 9 -- asking for a more concise retry
+  [completed] topic 14 part 1/2 (slides 140-145): gap_type=complete_omission confidence=0.90 (tool calls: 10)
+  [completed] topic 14 part 2/2 (slides 144-145): gap_type=covered confidence=0.90 (tool calls: 2)
+[completed] topic 14: gap_type=complete_omission confidence=0.90 gaps=3 (tool calls: 12)
+
+run summary: {'completed': 4, 'cap_hit': 2, 'rate_limit_failed': 0, 'request_too_large': 0}
+
+Wrote: datasets/cc-unit3/reports/index.json
+
+top 5 by severity:
+  topic 2: complete_omission severity=6.709 confidence=0.90 backed_by=11 gaps=4
+    t02-g1 (1 questions, complete_omission): Why 2PC is rarely used in modern cloud services
+    t02-g2 (1 questions, complete_omission): Difference between cloud storage and local file system interface
+    t02-g3 (1 questions, shallow_coverage): Explanation of TCO reduction mechanisms
+    t02-g4 (1 questions, shallow_coverage): Definition and implications of multitenancy
+  topic 14: complete_omission severity=6.217 confidence=0.90 backed_by=9 gaps=3
+    t14-g1 (1 questions, complete_omission): Consistent Prefix Reads
+    t14-g2 (1 questions, shallow_coverage): Relation of Guarantees to Eventual Consistency
+    t14-g3 (1 questions, shallow_coverage): Read Repair and Eventual Consistency
+  topic 5: complete_omission severity=2.183 confidence=0.35 backed_by=7 gaps=2
+    t05-g2 (2 questions, complete_omission): Consistency Quorums and Repair Mechanisms
+    t05-g1 (5 questions, shallow_coverage): Global Secondary Indexes and Partition Distribution
+  topic 6: shallow_coverage severity=1.842 confidence=0.80 backed_by=9 gaps=1
+    t06-g1 (1 questions, shallow_coverage): Why hash partitioning hurts range queries
+  topic 1: shallow_coverage severity=1.613 confidence=0.90 backed_by=5 gaps=2
+    t01-g1 (1 questions, shallow_coverage): RAID level trade‑offs
+    t01-g2 (1 questions, shallow_coverage): Differences among DAS, NAS, and SAN

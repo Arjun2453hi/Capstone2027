@@ -252,9 +252,14 @@ def _build_slide(prs, template_slide, edit: SlideEdit, style=None):
     _add_body(slide, edit.bullets, rect, size, style)
     answered = "; ".join(edit.addresses_questions)
     slide.notes_slide.notes_text_frame.text = (
-        f"Added by the gap editor for topic {edit.topic_id} ({edit.gap_type}). Student questions answered: {answered}"
+        f"Added by the gap editor for topic {edit.topic_id} ({edit.gap_type}){_gap_label(edit)}. Student questions answered: {answered}"
     )
     return slide
+
+
+def _gap_label(edit: SlideEdit) -> str:
+    """", gap t06-g1: <title>" for the speaker notes, or "" without a gap."""
+    return f", gap {edit.gap_id}: {edit.gap_title}" if edit.gap_id else ""
 
 
 # ---- append_bullets ------------------------------------------------------
@@ -569,7 +574,7 @@ def apply_edits(source_pptx: Union[str, Path], output_pptx: Union[str, Path], ed
         for p in anchors:
             body = _body_shape(original[p])
             _append_bullets(body, edit.bullets, _wrap_width(original[p], body))
-            _note(original[p], f"Gap editor: added the last {len(edit.bullets)} bullet(s) for topic {edit.topic_id} ({edit.gap_type}). "
+            _note(original[p], f"Gap editor: added the last {len(edit.bullets)} bullet(s) for topic {edit.topic_id} ({edit.gap_type}){_gap_label(edit)}. "
                                 f"Student questions answered: {'; '.join(edit.addresses_questions)}")
     for index, edit in enumerate(edits):
         if edit.operation == REPAIR_SLIDE:

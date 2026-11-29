@@ -54,6 +54,26 @@ concrete suggestion for what to add and where. A lower-confidence
 report that's honest about uncertainty is more useful than a
 confident-sounding guess that turns out wrong.
 
+Split what you found into gaps. A gap is one specific thing the deck
+explains badly, together with the student questions that exposed it:
+- Put questions confused about the same missing piece into ONE gap,
+  even when they are worded differently. Do not make one gap per
+  question when several ask about the same thing.
+- Keep genuinely different missing pieces in separate gaps, even when
+  they sit in the same topic.
+- A question goes in at most one gap. A question the deck already
+  answers goes in no gap.
+- Copy every question exactly from the list you were given.
+- Each gap has its own gap_type (complete_omission, shallow_coverage or
+  fragmented_context -- never covered), a short title naming what is
+  missing, a one- or two-sentence explanation, and a one-sentence
+  suggested_fix.
+- The kickoff message lists questions that look alike by embedding
+  similarity together. That is only a starting point: regroup them if,
+  after reading the slides, they are confused about different things.
+- gaps is empty only when gap_type is covered. Otherwise the topic's
+  gap_type is the most serious of its gaps.
+
 Keep report_text focused: a few clear paragraphs summarizing the
 overall pattern, even when many questions are matched to this topic.
 Do not enumerate or quote every single matched question individually
@@ -66,7 +86,8 @@ TOPIC_KICKOFF_TEMPLATE = """Topic {topic_id}, slides {start}-{end}.
 {question_list}
 
 Investigate whether this topic's slides adequately answer these
-questions, then write your report."""
+questions, then write your report, grouping the questions the deck
+does not answer into gaps."""
 
 UNMATCHED_KICKOFF_TEMPLATE = """{n} questions did not confidently match any topic in this deck:
 {question_list}
@@ -77,9 +98,16 @@ candidate content might exist anywhere in the deck, then use
 search_expanding_context if a candidate looks partially relevant, to
 check whether fuller coverage exists nearby. Only conclude
 complete_omission for a question if a genuine full-deck search turns
-up nothing relevant at all."""
+up nothing relevant at all. Group the questions the deck does not
+answer into gaps, similar questions together."""
 
 FORCED_CONCLUSION_NUDGE = """You've reached the maximum investigation steps. Call write_report now
-using only what you've already gathered. Confidence must not exceed
+using only what you've already gathered, with its gaps. Confidence must not exceed
 0.4, and report_text must explicitly note the investigation was cut
 short before you could fully verify your conclusion."""
+
+MISSING_GAPS_NUDGE = """Your report has gap_type {gap_type} but no usable gaps. Call write_report
+again with gaps: each separate thing the deck explains badly, with the
+student questions behind it copied exactly from the list you were given
+(similar questions in one gap). If the deck actually answers every
+question, set gap_type to covered and leave gaps empty."""

@@ -1,0 +1,50 @@
+{
+  "topic_id": 5,
+  "assigned_slide_ids": [
+    58,
+    59,
+    60,
+    61,
+    62
+  ],
+  "discovered_slide_ids": [
+    60
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.875,
+  "report_text": "Judged by question group (grouped.py): 3 matched questions.\n\nGap t05-g1 (complete_omission, low priority, confidence 0.85, after slide 61, re-checked against a deck-wide keyword search): DynamoDB replica placement guarantees. Slides 61 and 62 describe that partitions are replicated across Availability Zones, but they do not address the scenario where two replicas could be placed on the same physical server or how DynamoDB avoids that. Fix: Insert a slide after 61 that details DynamoDB's replica placement policy, ensuring replicas of a partition are placed on distinct servers and AZs, and what the system does if a placement conflict occurs.\n\nGap t05-g2 (shallow_coverage, low priority, confidence 0.90, after slide 61): Global secondary index write visibility delay. Slide 61 mentions secondary indexes but omits any discussion of their eventual‑consistency behavior, leaving the write‑visibility question unanswered. Fix: Add a brief note on GSI consistency semantics and possible propagation lag after writes.\n\nAnswered by the deck: G99 (1 questions, e.g. \"How are tables, items and attributes organised in DynamoDB?\").\n\nAnswered by the deck: G65 (2 questions, e.g. \"How does DynamoDB store and replicate its partitions?\").",
+  "gaps": [
+    {
+      "gap_id": "t05-g1",
+      "title": "DynamoDB replica placement guarantees",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What happens if two replicas of a partition end up on the same server?"
+      ],
+      "explanation": "Slides 61 and 62 describe that partitions are replicated across Availability Zones, but they do not address the scenario where two replicas could be placed on the same physical server or how DynamoDB avoids that.",
+      "suggested_fix": "Insert a slide after 61 that details DynamoDB's replica placement policy, ensuring replicas of a partition are placed on distinct servers and AZs, and what the system does if a placement conflict occurs.",
+      "related_slide_ids": [
+        60,
+        65
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    },
+    {
+      "gap_id": "t05-g2",
+      "title": "Global secondary index write visibility delay",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why might a global secondary index not show a write that was just made?"
+      ],
+      "explanation": "Slide 61 mentions secondary indexes but omits any discussion of their eventual‑consistency behavior, leaving the write‑visibility question unanswered.",
+      "suggested_fix": "Add a brief note on GSI consistency semantics and possible propagation lag after writes.",
+      "related_slide_ids": [
+        60,
+        80
+      ],
+      "grouped_by": "agent",
+      "priority": "low"
+    }
+  ]
+}

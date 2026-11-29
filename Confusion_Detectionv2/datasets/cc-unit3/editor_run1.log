@@ -1,0 +1,143 @@
+[groq] skipping KEY_4: AuthenticationError
+[groq] skipping KEY_16: AuthenticationError
+Planner model: openai/gpt-oss-120b
+  topic 0 t00-g1: Writing new slides from the report and the topic's slides
+[groq] rate limit: KEY_1 -> KEY_2; retrying the same request
+  topic 0 t00-g1: 1 slide(s) proposed; running the quality checks and the fact-check
+  topic 0 t00-g1: Revision round 1: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_2 -> KEY_3; retrying the same request
+[planned] topic 0: 1 of 1 accepted
+  topic 1 t01-g1,t01-g2: Writing new slides from the report and the topic's slides
+  topic 1 t01-g1,t01-g2: 2 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_3 -> KEY_5; retrying the same request
+  topic 1 t01-g1,t01-g2: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_5 -> KEY_6; retrying the same request
+  topic 1 t01-g1,t01-g2: Revision round 2: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_6 -> KEY_7; retrying the same request
+[planned] topic 1: 2 of 2 accepted
+  topic 2 t02-g1: Writing new slides from the report and the topic's slides
+[groq] rate limit: KEY_7 -> KEY_8; retrying the same request
+  topic 2 t02-g1: 1 slide(s) proposed; running the quality checks and the fact-check
+[planned] topic 2: 1 of 1 accepted
+  topic 3 t03-g1,t03-g2: Writing new slides from the report and the topic's slides
+[groq] rate limit: KEY_8 -> KEY_9; retrying the same request
+  topic 3 t03-g1,t03-g2: 2 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_9 -> KEY_10; retrying the same request
+  topic 3 t03-g1,t03-g2: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_10 -> KEY_11; retrying the same request
+[groq] rate limit: KEY_11 -> KEY_12; retrying the same request
+  topic 3 t03-g1,t03-g2: Revision round 2: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_12 -> KEY_13; retrying the same request
+[planned] topic 3: 0 of 2 accepted
+  topic 4 t04-g1,t04-g2,t04-g3: Writing new slides from the report and the topic's slides
+[groq] rate limit: KEY_13 -> KEY_14; retrying the same request
+  topic 4 t04-g1,t04-g2,t04-g3: 3 slide(s) proposed; running the quality checks and the fact-check
+  topic 4 t04-g1,t04-g2,t04-g3: Revision round 1: fixing 3 flagged slide(s)
+[groq] rate limit: KEY_14 -> KEY_15; retrying the same request
+[groq] rate limit: KEY_15 -> KEY_2; retrying the same request
+  topic 4 t04-g1,t04-g2,t04-g3: Revision round 2: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_2 -> KEY_3; retrying the same request
+  topic 4 t04-g4,t04-g5: Writing new slides from the report and the topic's slides
+  topic 4 t04-g4,t04-g5: 2 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_3 -> KEY_5; retrying the same request
+  topic 4 t04-g4,t04-g5: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_5 -> KEY_6; retrying the same request
+  topic 4 t04-g4,t04-g5: Revision round 2: fixing 1 flagged slide(s)
+[planned] topic 4: 2 of 5 accepted
+  topic 5: Writing new slides from the report and the topic's slides
+[planned] topic 5: 0 of 0 accepted
+  topic 6 t06-g1,t06-g2: Writing new slides from the report and the topic's slides
+[groq] rate limit: KEY_6 -> KEY_7; retrying the same request
+  topic 6 t06-g1,t06-g2: 2 slide(s) proposed; running the quality checks and the fact-check
+  topic 6 t06-g1,t06-g2: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_7 -> KEY_8; retrying the same request
+  topic 6 t06-g1,t06-g2: Revision round 2: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_8 -> KEY_9; retrying the same request
+[planned] topic 6: 1 of 2 accepted
+  topic 7 t07-g1,t07-g2,t07-g3: Writing new slides from the report and the topic's slides
+  topic 7 t07-g1,t07-g2,t07-g3: 3 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_9 -> KEY_10; retrying the same request
+  topic 7 t07-g1,t07-g2,t07-g3: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_10 -> KEY_11; retrying the same request
+[groq] rate limit: KEY_11 -> KEY_12; retrying the same request
+[groq] rate limit: KEY_12 -> KEY_13; retrying the same request
+  topic 7 t07-g1,t07-g2,t07-g3: Revision round 2: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_13 -> KEY_14; retrying the same request
+[planned] topic 7: 1 of 3 accepted
+[skipped] topic 8: covered: nothing to add
+  topic 9 t09-g1: Writing new slides from the report and the topic's slides
+  topic 9 t09-g1: 1 slide(s) proposed; running the quality checks and the fact-check
+  topic 9 t09-g1: Revision round 1: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_14 -> KEY_15; retrying the same request
+  topic 9 t09-g1: Revision round 2: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_15 -> KEY_2; retrying the same request
+[planned] topic 9: 1 of 1 accepted
+[skipped] topic 10: covered: nothing to add
+  topic 11 t11-g1,t11-g2,t11-g3: Writing new slides from the report and the topic's slides
+  topic 11 t11-g4,t11-g5,t11-g6: Writing new slides from the report and the topic's slides
+[groq] rate limit: KEY_2 -> KEY_3; retrying the same request
+  topic 11 t11-g4,t11-g5,t11-g6: 3 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_3 -> KEY_5; retrying the same request
+  topic 11 t11-g4,t11-g5,t11-g6: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_5 -> KEY_6; retrying the same request
+[groq] rate limit: KEY_6 -> KEY_7; retrying the same request
+  topic 11 t11-g4,t11-g5,t11-g6: Revision round 2: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_7 -> KEY_8; retrying the same request
+  topic 11 t11-g7: Writing new slides from the report and the topic's slides
+  topic 11 t11-g7: 1 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_8 -> KEY_9; retrying the same request
+  topic 11 t11-g7: Revision round 1: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_9 -> KEY_10; retrying the same request
+  topic 11 t11-g7: Revision round 2: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_10 -> KEY_11; retrying the same request
+[planned] topic 11: 3 of 4 accepted
+  topic 12: Writing new slides from the report and the topic's slides
+[planned] topic 12: 0 of 0 accepted
+  topic 13 t13-g1,t13-g2,t13-g3: Writing new slides from the report and the topic's slides
+  topic 13 t13-g4: Writing new slides from the report and the topic's slides
+  topic 13 t13-g4: 1 slide(s) proposed; running the quality checks and the fact-check
+  topic 13 t13-g4: Revision round 1: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_11 -> KEY_12; retrying the same request
+  topic 13 t13-g4: Revision round 2: fixing 1 flagged slide(s)
+[groq] rate limit: KEY_12 -> KEY_13; retrying the same request
+[planned] topic 13: 1 of 1 accepted
+[skipped] topic 14: covered: nothing to add
+[skipped] topic 15: covered: nothing to add
+  topic 16 t16-g1,t16-g2: Writing new slides from the report and the topic's slides
+  topic 16 t16-g1,t16-g2: 2 slide(s) proposed; running the quality checks and the fact-check
+[groq] rate limit: KEY_13 -> KEY_14; retrying the same request
+[groq] rate limit: KEY_14 -> KEY_15; retrying the same request
+  topic 16 t16-g1,t16-g2: Revision round 1: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_15 -> KEY_1; retrying the same request
+[groq] rate limit: KEY_1 -> KEY_2; retrying the same request
+[groq] rate limit: KEY_2 -> KEY_3; retrying the same request
+[groq] rate limit: KEY_3 -> KEY_5; retrying the same request
+  topic 16 t16-g1,t16-g2: Revision round 2: fixing 2 flagged slide(s)
+[groq] rate limit: KEY_5 -> KEY_6; retrying the same request
+[planned] topic 16: 0 of 2 accepted
+Wrote: datasets/cc-unit3/editor/edit_plan.json
+  topic 0, new slide after 5: 'Block Storage Design for Databases' -- accepted
+  topic 1, new slide after 11: 'RAID Levels: Mechanisms, Capacity, and Use‑Cases' -- accepted
+  topic 1, new slide after 12: 'Ring Architecture: Metadata and Construction' -- accepted
+  topic 2, new slide after 23: 'Object Storage Model and Benefits' -- accepted
+  topic 3, new slide after 29: 'Thin Provisioning: Monitoring, Risks, and Operational Details' -- REJECTED: 8 bullets (need 2-6); body is 989 chars and would overflow the slide (max 900)
+  topic 3, new slide after 38: 'Location Transparency and Physical Mapping in Distributed File Systems' -- REJECTED: fact-check, bullet 4: Incorrect description of GlusterFS client behavior; GlusterFS does not use a single trusted server to obtain a brick layout but relies on a distributed, peer-to-peer lookup without a central trusted server.
+  topic 4, new slide after 59: 'Swift Ring Architecture and Partitions' -- REJECTED: after_slide_id 58 is not a slide of topic 4
+  topic 4, new slide after 48: 'Core Functions of Object Storage and Commodity Hardware' -- accepted
+  topic 4, new slide after 59: 'Swift Object Upload Flow' -- REJECTED: after_slide_id 58 is not a slide of topic 4
+  topic 4, new slide after 59: 'Swift vs S3: Design contrasts and zones' -- REJECTED: after_slide_id 58 is not a slide of topic 4
+  topic 4, new slide after 56: 'S3 Versioning: IDs and Retention' -- accepted
+  topic 6, new slide after 71: 'Key‑Range Skew and Hash Partitioning Limitations' -- accepted
+  topic 6, new slide after 58: 'Swift Ring Placement and Consistent Hashing' -- REJECTED: after_slide_id 57 is not a slide of topic 6
+  topic 7, new slide after 77: 'Consistent Hashing: Full Algorithm and Real‑World Use' -- REJECTED: body is 954 chars and would overflow the slide (max 900)
+  topic 7, new slide after 76: 'Consistent Hashing Lookup and Key Movement' -- accepted
+  topic 7, new slide after 58: 'Swift Ring Architecture and Lookup' -- REJECTED: after_slide_id 57 is not a slide of topic 7
+  topic 9, new slide after 85: 'Swift Replication and Rebalancing' -- accepted
+  topic 11, new slide after 106: 'Failover Risks, Timing, and Timeout Considerations' -- REJECTED: fact-check, bullet 2: Gives a specific time range (a few seconds to tens of seconds) for failover duration, which the deck does not provide and is not a universally documented value
+  topic 11, new slide after 113: 'Why Use Multi‑Leader Replication? Benefits and Conflict Overview' -- accepted
+  topic 11, new slide after 109: 'Consistent Prefix and Monotonic Reads' -- accepted
+  topic 11, new slide after 105: 'Write Handling During Failover and Old Leader Return' -- accepted
+  topic 13, new slide after 130: 'Selecting the Newest Value from Quorum Reads' -- accepted
+  topic 16, new slide after 163: 'Two‑Phase Commit: Failure Handling & Recovery' -- REJECTED: body is 921 chars and would overflow the slide (max 900)
+  topic 16, new slide after 162: 'Phase\u202f2 Failures & Timeouts' -- REJECTED: fact-check, bullet 2: The statement that the coordinator may abort the transaction after logging its commit/abort decision and failing to obtain acknowledgments is factually incorrect; in two‑phase commit a coordinator cannot abort after it has decided to commit.
+13 of 24 edit(s) accepted

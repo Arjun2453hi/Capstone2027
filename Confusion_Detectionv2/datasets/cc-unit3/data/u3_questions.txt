@@ -1,0 +1,410 @@
+How does a private workspace solve the nested transaction problem?
+How do followers start following the new leader?
+Can you walk through a failure case in two-phase commit step by step?
+What is striping, and which RAID levels use it?
+How do version vectors detect conflicts that timestamps can't?
+Why does consistent hashing not depend on the number of servers?
+Why is failover described as a risky process?
+What goes wrong if the timeout is too short?
+Why is block storage a good fit for databases?
+Why do read-only queries to followers cause replication lag problems?
+What are the three parts of disk latency?
+What happens if a site never receives the commit T message?
+How does RAID improve read performance?
+What alerts or thresholds are used to avoid running out of space in thin provisioning?
+If logical units show more capacity than physically exists, what happens when it fills up?
+How does a client use a version vector when it writes back?
+Can you give an example with numbers of how thin provisioning saves space?
+Why do writes reported as successful still get lost with last write wins?
+If I go from four servers to five, roughly what fraction of keys move?
+Why should cloud storage be independent of the VM the application runs on?
+What are the disadvantages of thin provisioning?
+What are accounts, containers and objects in OpenStack Swift?
+Why would a system allow more than one leader to accept writes?
+How is a version vector updated when a replica accepts a write?
+What does it mean that RAID combines disks into logical units?
+Why does the order of statements matter in statement-based replication?
+How does object storage avoid name collisions?
+Which follower is the best choice to become the new leader?
+Why are REST messages described as stateless?
+Why does a query on a document-partitioned secondary index need to ask every partition?
+What is fencing, and why is it needed when the old leader returns?
+How does last write wins know which write is 'recent' if the writes are concurrent?
+What is the rule that links a key to a server on the ring?
+What is split brain and how does it happen during failover?
+Why must a distributed transaction be committed or aborted at all sites together?
+What is the goal of schema-based partitioning?
+How does host-based block virtualization combine multiple disks into one pool?
+Why does last write wins discard some writes?
+How many partitions does a Swift cluster have, and how is that chosen?
+Why would someone choose RAID 5 over RAID 1?
+Can you explain thin provisioning with a real-life analogy?
+Why do we go clockwise around the ring to find a key's server?
+What happens when two replicas have version vectors that can't be ordered?
+What is the difference between manual and automatic failover?
+How is the anti-entropy process different from read repair?
+What happens when one replica is down during a write?
+Why would a company choose a SAN instead of directly attached storage?
+Why isn't random assignment of records to nodes used much, even though it spreads data evenly?
+Why might an admin prefer manual failover?
+Why might a hash table need to be split across several servers?
+How are version vectors merged after a conflict is resolved?
+The slide says the ring is like an encyclopedia. How does it actually find where an object is stored?
+What does strict consistency require of a read?
+What problem can happen with nested transactions when a sub-transaction commits?
+What happens to later reads once one read has returned the new value?
+What is the difference between allocated capacity and used capacity?
+What is the difference between circular, star and all-to-all replication topologies?
+How does last write wins decide which write is the most recent, and why does it lose data?
+Why does the number of partitions stay the same in the fixed partitions approach?
+What is the main difference between DAS, NAS and SAN?
+How do the log records help after a crash in two-phase commit?
+How are RAID levels chosen based on the required redundancy and performance?
+What makes Lustre suitable for very large clusters?
+What is the difference between replicating statements and replicating row changes?
+Why is over-subscribing storage risky?
+How does Swift decide which partition an object goes into?
+What if the coordinator crashes after logging Commit T but before sending it?
+What happens if a site crashes before sending Ready T?
+Can you walk through the three steps of automatic failover with an example?
+Why does last write wins ignore whether writes are concurrent?
+When is it acceptable to use last write wins?
+What does storage virtualization hide from the application?
+How does Swift decide which node gets which partitions?
+Are there separate rings for accounts, containers and objects?
+Where are version vectors stored, with the key or with the replica?
+Why do version vectors grow with the number of replicas?
+How does last write wins relate to the happens-before relationship?
+Where would something like photos or videos usually be stored, and why?
+What timeout is used to decide the leader is dead?
+How is statement-based replication different from write-ahead log shipping?
+How does routing all writes for a record through one leader avoid conflicts?
+What happens to a failed server's keys in consistent hashing?
+What steps are involved in automatic failover?
+Is thin provisioning safe for critical databases?
+What does the host see as its disk size under thin provisioning?
+How is 'recent' defined when writes arrive in different orders at different nodes?
+Does RAID replace the need for backups?
+Why is hash mod N a poor way to assign keys when nodes change?
+What happens to reads during failover?
+How can consistency be lost between replicas?
+How does giving each write a unique ID help converge to a consistent state?
+Why can hashing reduce hot spots but not avoid them completely?
+Who builds the ring and how is it shared with all nodes?
+Why does block storage split data into evenly sized blocks?
+What are the layers in the architecture of a cloud storage platform?
+How does a proxy server use the ring to serve a request?
+What are n, w and r in quorum consistency?
+What is consistent prefix reads?
+What does 'provisioning decisions not bound by currently available storage' mean?
+What is change data capture or logical log replication?
+The slide names RAID 0, RAID 1 and RAID 4 but doesn't explain them. What does each one do?
+What happens with auto-increment columns in statement-based replication?
+What is the difference between RAID 0, RAID 1 and RAID 5?
+How does consistent hashing solve the rehashing problem from the earlier slide?
+What is PRAM consistency?
+How do followers apply changes from a logical log?
+What is RAID 10 and how is it related to RAID 0 and RAID 1?
+Can you compare statement-based, WAL and logical log replication?
+Can a site abort by itself after sending Ready T if the coordinator is down?
+How are tables, items and attributes organised in DynamoDB?
+Why is cloud storage said to give universal access?
+Which keys move when a server is removed from the ring?
+If n = 5, what values of w and r guarantee an up-to-date read?
+Can you walk through storing an object in Swift from upload to disk?
+What does mapping the hash range to angles on a circle mean?
+How long does a typical failover take?
+How does Swift keep three replicas of every object?
+Why can't a site abort on its own once it has sent Ready T?
+How should w and r be set for a system with many reads and few writes?
+What are the main weaknesses of two-phase commit?
+How do write conflicts happen in multi-leader replication?
+What does the controller between the disks and the ports do in a storage subsystem?
+Why is dynamic partitioning a better fit for key-range partitioning?
+How does the client pick the newest value from the r responses?
+How does the ring handle a failed disk?
+How does partitioning proportionally to nodes work when a new node joins?
+What does a site do with a transaction it finds in the Ready state after restarting?
+What happens to an application's writes when the thin pool has no free space left?
+What happens to a write if fewer than w replicas acknowledge it?
+Why is last write wins simple but dangerous?
+How can I use last write wins safely?
+Can you walk through what happens on the hash ring when a new server is added?
+How can I control who can access my objects in S3?
+What is a version vector and how does it work with multiple replicas?
+How does RAID 0 store data across disks?
+What does it mean if one version vector is greater than another?
+How does a secondary index let me query DynamoDB differently from the primary key?
+Which databases use last write wins?
+How is Swift's design different from S3's?
+Why does every write have to be processed by every replica?
+How does the Swift ring map partitions to disks, and what happens when a node is added?
+What does a storage admin do when a thin pool is almost full?
+Why does RAID 1 only give half the usable capacity?
+Is there a protocol that avoids blocking, like three-phase commit?
+What does it mean for one operation to happen before another?
+How does consistent hashing place both keys and servers on a circle?
+What is the advantage of logical log replication over WAL shipping?
+Why is object storage described as a flat structure?
+If I have four 1 TB disks, how much usable space do I get with RAID 0, 1 and 5?
+What does a client receive along with the value when it reads a key?
+Which RAID level would be used for a database server, and why?
+How does S3 protect data against device failures?
+Why can a single data store become a bottleneck even when the application scales out?
+What happens if the replicas that have the latest write are not part of the read?
+How is vertical partitioning different from horizontal partitioning?
+How is a version vector incremented, step by step?
+How does Swift use hashing to find objects?
+How can the same statement give different results on the leader and a follower?
+Is last write wins the same as using version numbers?
+How does causal consistency relax sequential consistency?
+Which log method is best for feeding data to a data warehouse?
+Why are consensus algorithms considered linearizable?
+How does DynamoDB store and replicate its partitions?
+What is the difference between a leader and a follower?
+How are account and container databases located using the ring?
+How much more capacity can be promised than physically exists?
+If two clients write at the same moment, which one does last write wins keep?
+What happens if the servers end up unevenly spaced on the ring?
+How does consistent hashing handle servers with different capacities?
+Why is RAID 0 called RAID if it has no redundancy?
+How does adding a random number to a hot key help, and what does it cost on reads?
+How does a site find out the final result after recovering from a crash?
+Can you show with n = 3 why two writes and two reads are enough?
+What does consistency mean in ACID, for example in a money transfer?
+How does consistent hashing work when a server is added or removed, and how is load kept even?
+What is the difference between a version number and a version vector?
+Which replication methods can be linearizable?
+How many keys actually move when a server joins compared to hash mod N?
+How is object storage different from file storage in how it organises data?
+What can a read return if it happens at the same time as a write under linearizability?
+Why can't the database just look at which write arrived last?
+What timestamps are used in last write wins?
+What is the role of version vectors in eventual consistency?
+Why does hash partitioning make range queries inefficient?
+What happens to partitions when a new node is added to Swift?
+How is a new leader chosen among the followers?
+Why are distributed metadata systems more complex than centralized ones?
+Why is multitenancy useful for cloud storage providers?
+How does having a fixed number of partitions make adding a node easier?
+How does the quorum condition relate to fault tolerance?
+How can staleness be monitored in leaderless replication?
+Can failover cause data loss?
+Can you give an example of a version vector with three replicas?
+Why does reassigning partitions move only some of the data?
+Why would a database choose statement-based replication at all?
+How does the server use version numbers to decide which values to keep?
+Is the rule really w + r > n, and why does that matter?
+How does RAID 1 mirroring protect data?
+What are the main reasons for replicating data?
+Why can key-range partitioning create hot spots, for example with timestamps?
+Why does a write quorum alone not guarantee consistent reads?
+Why is n usually chosen as an odd number?
+Can you explain version vectors in simple terms?
+What happens if w and r are both 1 with three replicas?
+Can you explain quorums with a simple picture in words?
+What are the main pros and cons of using cloud storage?
+Why is choosing the timeout for failover difficult?
+What are virtual nodes, and why are they used in consistent hashing?
+How do clients find out who the new leader is?
+Does consistent hashing completely remove hot spots?
+Why must a transaction either complete all its steps or none of them?
+What is a storage brick in GlusterFS?
+Can you explain consistent hashing without the circle diagram?
+Why is unstructured data harder to store in a database than structured data?
+Is a version vector the same as a vector clock?
+What happens if the network fails during phase 2?
+Why isn't a single version number enough when there are multiple replicas?
+What happens in ZooKeeper when partitions move between nodes?
+What is the difference between file level and block level virtualization?
+What can go wrong when the leader sends SQL statements to followers?
+How does a client perform a write in leaderless replication?
+What happens to old versions of an object when versioning is enabled in S3?
+What is the job of the user access layer in cloud storage?
+What information is stored in the ring?
+What does it mean that cloud storage is a service model?
+Can the sites ask each other what the decision was?
+Can you compare the RAID levels in terms of speed, redundancy and capacity?
+How does Swift place replicas of a partition on different disks?
+Why is LVM described as a layer between the file system and the disks?
+How do version vectors capture the happens-before relationship?
+How do monotonic reads prevent a user from seeing older data after newer data?
+What does reading your own writes guarantee to a user?
+Why is the inconsistency from replication lag only temporary?
+What does the local transaction manager at each site do?
+How do the read quorum and write quorum overlap?
+Why is last write wins said to achieve eventual convergence at the cost of durability?
+Is quorum consistency the same as strong consistency?
+How does thin provisioning affect performance when new blocks are allocated?
+What is the difference between a Swift partition and a Linux partition?
+Why is two-phase commit called a blocking protocol?
+What is read repair?
+Why do cloud services use a simple key/value store even though users see a rich interface?
+How does the system know that the leader has actually failed and isn't just slow?
+Can you give a simple example of how data is spread across disks in each RAID level?
+Why is the parity disk a bottleneck in RAID 4?
+Can you give an example where statement-based replication produces inconsistent replicas?
+Do sites use timeouts in two-phase commit?
+What is the basic idea of linearizability?
+How does changing r affect read speed?
+How does thin provisioning handle the case when the physical storage actually runs out?
+Why do we need a version per replica and not just per key?
+Why is the coordinator a single point of failure in two-phase commit?
+How does dynamic partitioning decide when to split or merge a partition?
+How does Swift rebalance data after adding capacity?
+What is parity in RAID and how does it help recover data?
+Why is thin provisioning also called virtual provisioning?
+Can last write wins work if each key is only written once?
+Why might a global secondary index not show a write that was just made?
+How does file storage organise data, and why does it get slow at large scale?
+What is the job of the transaction coordinator?
+What does a compare-and-set operation do?
+What is the risk of asynchronous replication if the leader fails?
+Why do sites have to keep holding locks in the pre-committed state?
+What kind of metadata is kept with each object in object storage?
+What does last write wins do with concurrent writes?
+How does a consensus algorithm help choose the leader?
+What happens if two nodes both think they are the leader?
+How does a write flow from the leader to the followers?
+Why is object storage the most common choice for building cloud storage?
+What information does each node need to know about the ring?
+Why do concurrent writes happen even when quorums are used?
+How does thin provisioning improve storage utilization?
+How is thin provisioning different from allocating all the storage up front?
+How many nodes can be down and still allow reads and writes with n = 3?
+How does a follower that was behind affect the choice of new leader?
+Why does the quorum need to be configured to give consistency?
+What goes wrong with simple distributed hashing when a server is added or fails?
+How is a distributed transaction system organised across sites?
+Why must the read and write quorums share at least one node?
+Does last write wins guarantee all replicas end up the same?
+What is the difference between contacting any node and using a routing tier?
+How do you compare two version vectors to tell if writes are concurrent?
+Why are clock differences between nodes a problem for last write wins?
+Why would a cloud provider use thin provisioning?
+How does replication work on a consistent hashing ring?
+What does eventual consistency guarantee?
+How does hash partitioning spread data evenly across partitions?
+How does last write wins compare with keeping sibling values?
+How is leaderless replication different from single-leader and multi-leader replication?
+Which databases use version vectors?
+Why isn't two-phase commit used much across many services in the cloud?
+Why is partitioning usually combined with replication?
+How does ZooKeeper keep track of which partition is on which node?
+How do administrators know when to add more physical storage to a thin pool?
+What happens if a site crashes after sending Ready T?
+How does a cache in the storage controller speed up reads and writes?
+What happens if all hosts start using the full capacity they were promised under thin provisioning?
+Who is responsible for adding capacity before a thin pool runs out?
+What capabilities must a concurrency control mechanism have?
+What happens in two-phase commit if the coordinator crashes in the middle?
+What would happen without virtual nodes when one server leaves?
+Which RAID level gives the best performance, and which gives the best protection?
+How do you look up a key quickly on the ring?
+Why is lock-based synchronization used in a centralized metadata DFS?
+How does the coordinator decide to abort if a site doesn't reply?
+What does each of the ACID properties mean, with an example?
+What are the most important tasks an object storage system has to handle?
+What are zones in Swift and why are they used?
+How does the coordinator recover after it restarts?
+How does the leader send the log to followers in WAL shipping?
+How does a replica know which values it can safely overwrite using a version vector?
+How do triggers and stored procedures affect statement-based replication?
+What is over-subscription in thin provisioning?
+Why do writes become slower in RAID 5?
+How do version vectors work in leaderless replication with read repair?
+What does it mean that WAL is an append-only sequence of bytes?
+How do real systems like DynamoDB or Cassandra use consistent hashing?
+What do translators do in GlusterFS?
+What makes cloud storage elastic?
+Can a quorum read still return an old value?
+What happens if the Done message is lost?
+What happens if two replicas of a partition end up on the same server?
+What happens if a node's clock is ahead of the others under last write wins?
+How does a client know which node to send a request to in a partitioned system?
+How are servers placed on the ring?
+What happens to writes that the old leader accepted but didn't replicate?
+Can you give a small numeric example of consistent hashing with three servers?
+What does 'partition space mapped to physical locations' mean?
+Can you give an example where last write wins loses a user's update?
+What happens in phase 1 of two-phase commit?
+What does a site do if it sent Ready T but never hears back from the coordinator?
+What are the trade-offs between the different RAID levels?
+What is the in-doubt state in two-phase commit?
+How do the nodes agree on who the new leader is?
+How does a version vector help merge sibling values?
+Why can replicas run different versions with logical log replication?
+What is the difference between in-band and out-of-band appliance virtualization?
+What does consistency mean for copies of the same data in a distributed system?
+How is a key assigned to a server on the circle, step by step?
+What does sequential consistency require about the order of operations?
+What happens to my data in RAID 0 if one disk fails?
+How do you monitor a thin-provisioned storage pool?
+What happens to the locks held by sites when the coordinator fails?
+Why is consistent hashing better for elastic cloud systems?
+How long can sites stay stuck waiting in two-phase commit?
+How many disks can fail in RAID 5 before data is lost?
+How does changing w affect write speed?
+What goes wrong if the timeout is too long?
+How does automatic failover detect that the leader has failed and choose a new one?
+In what situations is multi-leader replication useful, such as multiple datacenters?
+What is the alternative to last write wins for concurrent writes?
+How are partitions mapped to physical disks in Swift?
+How is change data capture different from statement-based replication?
+How does a distributed file system with centralized metadata work?
+Why is statement-based replication a problem, and how do the other replication log methods fix it?
+How are buckets, objects and keys related in S3?
+How does the system decide when to actually allocate physical storage?
+How does a follower catch up after it crashes and restarts?
+What happens to a shopping cart under last write wins if two people add items at once?
+How does consistent hashing avoid one server getting too many keys?
+Why is WAL described as low level?
+What is the difference between standard storage and Reduced Redundancy Storage in S3?
+Why is fully synchronous replication impractical with many followers?
+Can you walk through two concurrent writes on different replicas using version vectors?
+Why does WAL shipping tie followers to the same storage engine version as the leader?
+How is RAID 5 different from RAID 4?
+Why is a logical log easier for external applications to read?
+What is skew, and why does it make partitioning less effective?
+Why is failover considered one of the hardest parts of replication?
+Why are reads faster but writes slower with a term-partitioned global index?
+Why are Swift partitions described as moving bins in a warehouse?
+What happens in phase 2 of two-phase commit?
+How does a composite key like (user_id, timestamp) help with range queries?
+How does write-ahead log shipping avoid the problems of statement-based replication?
+Where can storage virtualization be implemented: in the server, the device or the network?
+When is a write considered successful in leaderless replication?
+How are physical volumes, volume groups and logical volumes related in LVM?
+Why is the quorum rule written as w = r = (n + 1) / 2?
+Which replication method makes upgrades without downtime easier?
+What are side effects in statements, and why do they matter for replication?
+Why do distributed file systems cache recently accessed blocks?
+How is the Swift ring similar to consistent hashing?
+What does 'older values are overwritten and discarded' mean in practice?
+How does clock skew make last write wins pick the wrong value?
+How does a client know which value is the latest when reading from several replicas?
+How does key-range partitioning decide which partition a key goes to?
+Which replication log method do most databases use today?
+What does location transparency mean in a distributed file system?
+What does 'k out of n replicas' mean on the slides?
+Why do functions like NOW() or RAND() break statement-based replication?
+Why can object storage run on cheap commodity hardware?
+How does leaderless replication handle multiple datacenters?
+How does a client read a file in Lustre?
+Why would someone choose a small w and a large r?
+What is the minimum number of replies needed for a successful read with n = 3?
+Which HTTP operations are used to work with objects in object storage?
+How does cloud storage reduce the total cost of ownership compared to block or file storage?
+Why does single-leader replication add latency for users in other datacenters?
+What happens if the old leader comes back after a new leader is chosen?
+How does file level virtualization use protocols like NFS or CIFS?
+What does row-level granularity mean in logical log replication?
+Does deleting files give space back to the shared pool in thin provisioning?
+What are the different ways of accessing Amazon S3?
+How is the system reconfigured to use the new leader?
+How does GlusterFS work without a central metadata server?
+How does a file system help in storage virtualization?
+The slide says a version number per replica and per key is stored in a version vector. How does that work?
+Why does setting w = r = (n + 1) / 2 make sure a read returns the latest value?
+What kinds of changes make it necessary to rebalance partitions?
+How does a RAID controller rebuild data after a disk is replaced?

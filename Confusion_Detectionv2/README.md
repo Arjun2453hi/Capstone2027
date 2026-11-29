@@ -144,8 +144,8 @@ or a later stage.
 | 1 | `01_deck_parsing` | PDF → one record per slide (title, bullets, text) | `parsed_deck.json` |
 | 2 | `02_topic_segmentation` | Splits the deck into 23 topics where the content shifts | `topics.json` |
 | 3 | `03_question_mapping` | Assigns each question to the topic holding its best-matching slide | `question_mapping.json`, `gap_verification_input.json` |
-| 4 | `04_gap_reporting_agent` | An LLM agent investigates each topic with tools and writes a gap report | `output/topic_XX_report.json`, `output/index.json` |
-| 5 | `05_agentic_editor` | Plans new slides from the reports, checks, fact-checks and inserts them | `output/edit_plan.json`, `output/change_log.json`, the edited `.pptx` |
+| 4 | `04_gap_reporting_agent` | An LLM agent investigates each topic with tools and writes a gap report, grouping similar questions into gaps | `output/topic_XX_report.json`, `output/index.json` |
+| 5 | `05_agentic_editor` | Plans one new slide per gap, checks, fact-checks and inserts it; each change names the gap and questions it answers | `output/edit_plan.json`, `output/change_log.json`, the edited `.pptx` |
 
 Each folder's `CLAUDE.md` explains its design in detail.
 

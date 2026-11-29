@@ -19,6 +19,7 @@ from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
 from ._upstream import block_similarity, cosine_similarity, depth_score
+from .grouping import group_similar_questions, similarity_threshold
 
 MAX_RADIUS = 8  # claude.md Section 6: "pin MAX_RADIUS, e.g. 8"
 
@@ -67,6 +68,7 @@ class InvestigationContext:
             else l2_normalize(np.asarray(embedding_model.embed([s.raw_text for s in deck.slides])))
         )
         self._embedding_cache: dict = {}
+        self._question_threshold: Optional[float] = None
 
     def embed(self, text: str) -> np.ndarray:
         if not text.strip():
@@ -75,6 +77,26 @@ class InvestigationContext:
             vec = np.asarray(self.embedding_model.embed([text])[0], dtype=float)
             self._embedding_cache[text] = vec
         return self._embedding_cache[text]
+
+    @property
+    def question_group_threshold(self) -> float:
+        """Similarity above which two questions count as alike, from the
+        pairs of questions that share a topic (grouping.similarity_threshold).
+        Computed once; part contexts (copy.copy) share the value."""
+        if self._question_threshold is None:
+            topics = [[m.question for m in d.matched_questions] for d in self.dossiers_by_id.values()]
+            topics.append([u.question for u in self.unmatched_questions])
+            self._question_threshold = similarity_threshold(
+                [np.vstack([self.embed(q) for q in qs]) for qs in topics if len(qs) > 1]
+            )
+        return self._question_threshold
+
+    def group_questions(self, questions: List[str]) -> List[List[int]]:
+        """Indices of `questions`, alike ones grouped (largest first)."""
+        if not questions:
+            return []
+        vectors = np.vstack([self.embed(q) for q in questions])
+        return group_similar_questions(vectors, self.question_group_threshold)
 
     def boundary_switch_signal(self, anchor_row: int, radius: int) -> Optional[float]:
         """depth_k(i) at the boundary nearest the anchor slide, scale
@@ -103,10 +125,37 @@ class GapReportArgs(BaseModel):
     during this investigation) after write_report is called, not from
     the model's own arguments."""
 
-    topic_id: int
+    # topic_id and report_text are optional: with a gaps list to write,
+    # the model sometimes left them out, and Groq then rejected the whole
+    # call (tool_use_failed) -- on the last step that lost the topic.
+    # agent.py knows the topic id and builds a write-up from the gaps.
+    topic_id: Optional[int] = Field(default=None, description="This topic's id (optional)")
     gap_type: str
     confidence: float
-    report_text: str
+    report_text: str = Field(default="", description="A few paragraphs: what you checked, what you found")
+    gaps: List["GapArgs"] = Field(
+        default_factory=list,
+        description=(
+            "Each separate thing the deck explains badly, with the questions that exposed it. "
+            "Put questions confused about the same missing piece in ONE gap. A question goes in "
+            "at most one gap; a question the deck already answers goes in none. Empty only when "
+            "gap_type is covered."
+        ),
+    )
+
+
+class GapArgs(BaseModel):
+    """One gap inside write_report. The model writes the grouping; agent.py
+    checks every question against the topic's real matched questions."""
+
+    title: str = Field(description="Short name of what is missing or thin, e.g. 'How EPT removes shadow page tables'")
+    gap_type: str = Field(description="complete_omission, shallow_coverage or fragmented_context (never covered)")
+    questions: List[str] = Field(description="The student questions behind this gap, copied exactly from the list you were given")
+    explanation: str = Field(description="One or two sentences: what the deck says, and what is missing for these questions")
+    suggested_fix: str = Field(default="", description="One sentence: what to add, and after which slide")
+
+
+GapReportArgs.model_rebuild()
 
 
 def build_tools(ctx: InvestigationContext, own_topic_id: Optional[int] = None) -> list:
@@ -225,7 +274,7 @@ def build_tools(ctx: InvestigationContext, own_topic_id: Optional[int] = None) -
         return [{"slide_id": s.slide_id, "title": s.title, "score": float(score)} for score, s in scored[:top_k]]
 
     @tool(args_schema=GapReportArgs)
-    def write_report(topic_id: int, gap_type: str, confidence: float, report_text: str) -> dict:
+    def write_report(gap_type: str, confidence: float, report_text: str = "", topic_id: Optional[int] = None, gaps: list = None) -> dict:
         """Terminal tool -- ends this topic's investigation. Call this
         only after you've actually investigated per the system prompt's
         checklist. gap_type must be one of: complete_omission,
@@ -235,12 +284,16 @@ def build_tools(ctx: InvestigationContext, own_topic_id: Optional[int] = None) -
         called search_similar_slides or search_expanding_context at
         least once in this investigation to verify that -- an
         unverified omission claim will be rejected and you'll be asked
-        to actually search first."""
+        to actually search first. gaps lists each separate thing the
+        deck explains badly, with the exact student questions behind it:
+        similar questions share one gap, and answered questions are in
+        no gap."""
         return {
             "topic_id": topic_id,
             "gap_type": gap_type,
             "confidence": confidence,
             "report_text": report_text,
+            "gaps": [g.model_dump() if hasattr(g, "model_dump") else g for g in (gaps or [])],
         }
 
     return [

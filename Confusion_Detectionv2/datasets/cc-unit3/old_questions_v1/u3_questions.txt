@@ -1,0 +1,410 @@
+What problem arises when a sub-transaction commits but the parent aborts?
+What is the trade-off between choosing a small w and a large r?
+How does thin provisioning affect performance?
+What exactly changes in key placement when the number of servers in consistent hashing changes?
+What does a user experience when replication lag breaks monotonic reads?
+Why can't participants simply ask each other for the outcome in all cases?
+What is split brain in leader-based replication?
+How does increasing w affect write latency and availability?
+How does block storage split and identify data?
+What is replication lag?
+What are seek time and rotational latency in a magnetic disk?
+Why are provisioning decisions not bound by current physical capacity in thin provisioning?
+What are virtual nodes in consistent hashing and why are they used?
+Why doesn't file data go through the metadata server in Lustre?
+What role does the metadata server play when a client reads a file in Lustre?
+How do you implement read-after-write consistency when users have multiple devices?
+What is the difference between the MDS, MDT, OSS and OST in Lustre?
+What does it mean for two operations to be concurrent if they don't happen at the same time?
+What are the main weaknesses of two-phase commit?
+How is cloud storage different from the file system interface a PC user sees?
+What happens when a client creates a new file in Lustre?
+What is DynamoDB?
+What is multi-leader replication?
+What is the difference between read-your-own-writes and monotonic reads?
+Why is consistent hashing used in systems like DynamoDB and Cassandra?
+Why are values that are rarely read a problem for read repair?
+How does a flat namespace avoid name collisions in object storage?
+What do n, w and r mean in quorum consistency?
+Why can object storage run on commodity hardware?
+What is document-based partitioning of secondary indexes?
+How do Dynamo-style databases use w and r?
+How does the server decide whether two writes are concurrent or one happened before the other?
+How does the coordinator decide to abort if a site does not respond in time?
+How many node failures can a quorum system tolerate for writes and reads?
+What is a commit protocol?
+What is schema-based partitioning?
+What is network-based block virtualization?
+Can you walk through the version number algorithm with the shopping cart example?
+Why are reads faster with term-partitioned indexes?
+Why do only neighbouring keys move when a server is removed from the ring?
+Is the metadata server a bottleneck in Lustre and why or why not?
+What role do log records play in recovery in two-phase commit?
+Why is eventual consistency not enough for read-your-own-writes?
+Why would you choose w = n and r = 1?
+Why do concurrent writes cause conflicts in leaderless replication?
+What is read repair?
+What does the controller in a storage subsystem do?
+Why is random assignment of records to nodes rarely used despite spreading data evenly?
+What is a sloppy quorum and how is it different from a strict quorum?
+What is distributed hashing?
+Why does sticking a user to one replica help, and what is the downside?
+Why are secondary indexes hard to partition?
+What is linearizability?
+What is a nested transaction?
+What is a compare-and-set operation?
+Why is Lustre said to have centralized metadata but distributed data?
+What are the circular, star and all-to-all replication topologies?
+How are version numbers used to detect concurrent writes in leaderless replication?
+How does the fixed number of partitions strategy work?
+What is the difference between DAS, NAS and SAN?
+Can you give an example of thin provisioning with numbers?
+What happens to the keys of a failed server in consistent hashing?
+How does a DFS with distributed metadata differ from one with centralized metadata?
+Which is more reliable for rarely-read data, read repair or anti-entropy, and why?
+What is the logical object volume in Lustre and what does it do during a read?
+What is a local index versus a global index?
+Why is thin provisioning called virtual provisioning?
+How do administrators monitor and prevent running out of space with thin provisioning?
+What does a successful read mean when at least r replicas must respond?
+Why does every write need to include the version number from the previous read?
+What is the happens-before relationship between two operations?
+What is storage virtualization?
+Can you explain secondary index partitioning with a simple example table?
+What is tail latency amplification and how does it relate to document-partitioned indexes?
+How long does replication lag usually last and when does it become a problem?
+How does monitoring replication lag help route reads correctly?
+Can you give a step-by-step example of two clients writing to the same key concurrently?
+Why is unstructured data usually kept in object stores rather than databases?
+Why is w = r = (n + 1) / 2 a common choice?
+What is write-ahead log shipping?
+How can write conflicts be avoided or resolved?
+What is three-phase commit and how does it avoid blocking?
+What is failover when the leader fails?
+Can you explain the Lustre read path in simple steps?
+How do Lustre clients find which object storage targets hold a file's data?
+What problem do version numbers solve that quorums alone cannot?
+Can you explain consistent hashing with a simple numeric example?
+What are the requirements of a good rebalancing scheme?
+Why does the quorum condition not protect against concurrent writes?
+What is eventual consistency?
+How does single-leader compare with multi-leader replication for performance across datacenters?
+Why can hashing not avoid hot spots completely?
+How is a term-partitioned index itself partitioned, by term or by hash of term?
+What are the limitations of file storage when the amount of data grows very large?
+What is cloud storage as a service model?
+How does DynamoDB handle global secondary indexes?
+What are the advantages and disadvantages of out-of-band block virtualization?
+What are some solutions to problems caused by replication lag?
+What happens in Lustre if two clients write to the same file?
+What is logical (row-based) log replication?
+Why does consistent hashing move fewer keys than hash mod N when the cluster changes?
+How does a client detect that a replica returned a stale response?
+How does consistent hashing reduce the number of keys that move when a server is added or removed?
+How does recovery work for a participant whose log has ready T but no commit or abort?
+What is strict consistency?
+Why doesn't leaderless replication use a replication log for catch-up like leader-based replication?
+How does consistent hashing avoid uneven load when servers are unevenly spaced on the ring?
+Why is a background process needed in addition to read repair?
+When is physical storage actually allocated in thin provisioning?
+What are tables, items and attributes in DynamoDB?
+What does multitenancy mean for cloud storage?
+What does a participant do if it has voted ready but never hears back from the coordinator?
+What are the advantages and disadvantages of in-band block virtualization?
+What would a distributed transaction be needed for when updating a global index?
+How long can locks be held when the coordinator fails in 2PC?
+What is the minimum number of nodes that must be up for a quorum read with n = 3 and r = 2?
+Why would partitioning the index by the term itself be good for range scans?
+What happens in phase 2 of two-phase commit?
+Does in-band virtualization add latency to every I/O request?
+What are the disadvantages of thin provisioning?
+What are write conflicts in multi-leader replication?
+What is RAID and why is it used?
+How does dynamic partitioning split and merge partitions?
+Which approach is easier to deploy, in-band or out-of-band, and why?
+When should I choose document-based over term-based index partitioning?
+What is partitioning proportionally to nodes?
+What happens to writes when a thin pool is full?
+How are a file's objects spread across OSTs in Lustre?
+Can you give an example of an in-band and an out-of-band storage virtualization product?
+Can you explain concurrent write detection without too much jargon?
+How do version vectors extend version numbers to multiple replicas?
+Why is two-phase commit called a blocking protocol?
+How does S3 protect data through replication?
+How do the read-your-own-writes and monotonic reads guarantees fix problems caused by replication lag?
+When a new server joins a consistent hashing ring, which keys actually get moved?
+How can timestamps of the last write be used to choose a replica for reading?
+What are secondary indexes in DynamoDB used for?
+How is a deleted item handled when merging siblings, and what is a tombstone?
+What happens to index consistency when a document is updated in a term-partitioned scheme?
+What is a replica?
+What is the difference between document-based and term-based partitioning of secondary indexes?
+Why does Lustre scale to thousands of clients if there is a single metadata server?
+Why is consistent hashing better than simple distributed hashing for scaling out?
+How is free space reclaimed in thin provisioning when files are deleted?
+What is a quorum in leaderless replication?
+What is consistent hashing?
+Does anti-entropy copy writes in the same order they happened?
+What metadata is stored along with an object in object storage?
+If I add a fourth server to a ring of three, what fraction of keys move?
+How do you choose which reads must go to the leader?
+What problem with hash mod N does consistent hashing fix, and how?
+What is Reduced Redundancy Storage in S3?
+How is partitioning combined with replication?
+What is the role of the host agent in out-of-band block virtualization?
+What is horizontal partitioning or sharding?
+How do applications hide replication lag from users?
+Why are writes slower with a global term-partitioned index?
+What is an anti-entropy process and how is it different from read repair?
+What's the difference between detecting concurrent writes and resolving them?
+How does causal consistency differ from sequential consistency?
+What triggers the comparison of data between replicas in anti-entropy?
+Why are consensus algorithms linearizable?
+How does DynamoDB distribute data across partitions?
+What does a follower do in single-leader replication?
+Why do database vendors recommend structuring partitions so index queries hit one partition?
+What is the sequence of messages between client, MDS and OSS in Lustre?
+How does the client merge sibling values after a read?
+What happens if a participant fails before sending its ready message?
+What happens if one site sends abort T in phase 1?
+How do you find which server stores a key using consistent hashing, step by step?
+How can a hot key be split to relieve a hot spot?
+How do alerts and thresholds work for thin-provisioned pools?
+What passes through the appliance in in-band block virtualization?
+What does isolation mean for concurrent transactions?
+What happens in two-phase commit if the coordinator fails after sending prepare?
+Can you give a real example of a monotonic reads violation?
+Is single-leader replication linearizable?
+Can a participant decide to abort on its own after replying ready in 2PC?
+Why is block storage often used for databases and virtual machine disks?
+What happens when a read is concurrent with a write under linearizability?
+How do Riak and similar databases handle concurrent writes?
+What does the client send back to the server along with a write?
+Are read-your-own-writes and monotonic reads provided by default in leader-based replication?
+How does hash partitioning distribute data?
+How does a write work with term-partitioned secondary indexes?
+Can you give a numeric example of quorum reads and writes with n = 3?
+What is a brick in GlusterFS?
+Why is cloud storage said to have unlimited scalability?
+Why is hash mod N a bad way to rebalance partitions?
+How does switch-based virtualization relate to in-band and out-of-band appliances?
+How can staleness be monitored in leaderless replication?
+How does a client decide which value is the latest when replicas return different versions?
+How does reading from the same replica every time give monotonic reads?
+What does each partition maintain in document-based index partitioning?
+What are the two mechanisms Dynamo-style stores use to repair missing data?
+Why is n usually chosen as an odd number like 3 or 5?
+Which is faster, in-band or out-of-band virtualization, and why?
+How many keys need to be remapped in consistent hashing compared to normal hashing?
+What is replication and why is it used?
+What is the risk of hot spots with key-range partitioning?
+Can you explain in-band and out-of-band virtualization with a simple diagram in words?
+Why does out-of-band virtualization need software on the host?
+What are practical techniques for preventing users from seeing stale data after an update?
+What does the appliance do in out-of-band virtualization if data doesn't go through it?
+How do I decide whether to use in-band or out-of-band virtualization?
+What does the data service layer do in a cloud storage platform?
+Can quorum reads still return stale values even when w + r > n?
+What happens if a participant fails after voting ready?
+If n = 5, what values of w and r give a strict quorum?
+Why is the coordinator a single point of failure in 2PC?
+What is a transaction?
+What is block level virtualization?
+How do consensus algorithms like Paxos or Raft help with atomic commit?
+What is the difference between structured and unstructured data?
+What anomalies can happen when reading from asynchronous followers?
+How does thin provisioning reduce cost compared to allocating all storage up front?
+How can a system guarantee that users always read their own writes?
+How does ZooKeeper help with request routing?
+What are the categories of storage virtualization?
+How does read repair fix stale replicas?
+How does a write work in leaderless replication?
+What are partitions in OpenStack Swift?
+What are the layers in the architecture of a cloud storage platform?
+What are the trade-offs between local and global secondary indexes for reads and writes?
+Why does an application in the cloud need storage that is independent of the server it runs on?
+What does a host see when its thin-provisioned volume grows?
+Why doesn't consistent hashing depend on the number of servers?
+Can you give an example of searching cars by colour with each type of index?
+What is thin provisioning?
+What is consistent prefix reads and why does it matter?
+What are monotonic reads?
+What is the read-your-own-writes guarantee?
+What is eventual consistency in the context of replication lag?
+What is the architecture of a distributed transaction system?
+In out-of-band virtualization, how does the client know where to send its I/O?
+Why does last write wins lose data with concurrent writes?
+How does an out-of-band appliance map logical blocks to physical blocks for the host?
+What is the job of an object storage server in Lustre?
+Why might a term-partitioned index be out of date right after a write?
+How can a logical unit show more capacity than is physically allocated?
+What is an anti-entropy process?
+Why do cloud services expose a simple key/value store underneath a rich user interface?
+Why does w + r > n guarantee that at least one node has the newest write?
+How does the hash circle make adding servers cheap?
+How does consistent hashing keep data movement small during rebalancing?
+How does read repair relate to eventual consistency?
+How does thin provisioning help with capacity planning?
+Why is linearizability also called atomic consistency?
+Why is out-of-band virtualization considered more scalable?
+How does a Lustre client read or write a file using the MDS and the OSS?
+How do these guarantees relate to eventual consistency?
+What is the relationship between thin provisioning and the shared storage pool?
+What happens when a node is added in the fixed number of partitions approach?
+How does a single write touch multiple partitions with a global index?
+What does placing servers and keys on a hash circle achieve?
+How does Lustre achieve parallel I/O for one large file?
+Why can events arrive in different orders at different nodes?
+What is term-based partitioning of secondary indexes?
+How does file storage organise data?
+What does the transaction coordinator do?
+How can you test whether a system's behaviour is linearizable?
+What is statement-based replication and what are its problems?
+Can you explain thin provisioning in simple terms?
+What is object storage and how is it different from file and block storage?
+How are version numbers used to detect concurrent writes?
+Why are n values usually odd numbers like 3 or 5?
+What happens to a write if fewer than w replicas acknowledge it?
+How does leader-based replication work?
+Why is object storage the main approach for building cloud storage systems?
+If the coordinator crashes after logging commit T but before sending it, what happens?
+What is last write wins and what are its drawbacks?
+How does locking work for reads and writes in Lustre?
+Can you walk through a write operation in Lustre from start to finish?
+How is metadata handled differently in in-band and out-of-band appliances?
+How should I pick n, w and r for a read-heavy workload?
+What is meant by symmetric and asymmetric storage virtualization?
+What is the rehashing problem when servers are added or removed?
+How does a private workspace help with nested transactions?
+Why does in-band virtualization become a bottleneck?
+Why does the algorithm say two operations are concurrent if neither knows about the other?
+What are the different approaches to request routing?
+Why can a user see data move backwards in time when reading from followers?
+How does the server use the version number in a write to decide what to overwrite?
+How does a Lustre client get the file data after the metadata lookup?
+How does a site handle a commit message it receives after restarting?
+What is sequential consistency?
+What is graph partitioning?
+What does a client receive when it reads a key that has concurrent values?
+What is leaderless replication?
+What is cross-device read-after-write consistency?
+Is thin provisioning done at the array level or the host level?
+What is a skewed partition and what is a hot spot?
+How does a routing tier work?
+Why does the Lustre client talk to the OSS directly after contacting the MDS?
+What are the benefits of thin provisioning for storage utilization?
+How do RAID levels trade off redundancy against performance?
+What are the exact steps when a Lustre client opens and reads a file?
+How does the layout of a file decide where its data is stored in Lustre?
+What capabilities must a concurrency control mechanism have?
+How does thin provisioning work, and what happens when the physical storage runs out?
+What is the timeout behaviour of participants in two-phase commit?
+Can you give a worked example of adding a node to a consistent hashing ring?
+Why is 2PC rarely used across many services in modern cloud systems?
+What is Lustre and what kind of architecture does it use?
+Why would a storage admin choose thin provisioning over fixed allocation?
+What do the ACID properties mean?
+What is Amazon S3 and how can it be accessed?
+Which databases use document-based secondary index partitioning?
+How is thin provisioning different from thick provisioning?
+Is read repair done by the database or by the client?
+What happens to read-your-own-writes if the user's replica fails?
+How does a node rejoining the cluster get updated data in a leaderless system?
+How does the client use the file layout returned by the MDS in Lustre?
+Is there a diagram-free explanation of how keys map to servers in consistent hashing?
+What is the simplest rule for avoiding stale reads of a user's own profile?
+Why might anti-entropy introduce a long delay before data is consistent?
+Can you walk through a failure scenario in two-phase commit step by step?
+How does host-based block virtualization use LVM?
+How does cloud storage reduce the total cost of ownership?
+What is the data path versus the control path in out-of-band virtualization?
+What is the difference between allocated capacity and used capacity in thin provisioning?
+How do secondary indexes complicate request routing?
+How are conflicting concurrent writes eventually converged into one value?
+What is request routing?
+What happens if the network partitions during the commit phase of 2PC?
+Why do the read set and write set have to overlap in quorum systems?
+How do participants learn the outcome if the coordinator is down for a long time?
+How does a query know which partition to ask in a term-partitioned index?
+What are sibling values and why does the server keep them?
+Why must a distributed transaction commit at all sites or abort at all sites?
+What happens in thin provisioning if all hosts actually use the space they were promised?
+How much data has to be reshuffled when the cluster grows if we use consistent hashing?
+What happens to an application if its thin-provisioned disk cannot get more physical blocks?
+How does quorum consistency work in leaderless replication?
+Why does reading critical data from the leader solve read-your-own-writes but hurt scalability?
+How does read repair work when the client reads from several nodes in parallel?
+What is the difference between switch-based and appliance-based block virtualization?
+What does consistency mean in a replicated distributed system?
+How does the coordinator recover after a crash in two-phase commit?
+What is causal consistency?
+Can you walk through what happens to the keys on the ring when one server fails?
+How does Lustre separate metadata operations from data operations?
+What is over-subscription in thin provisioning and why is it risky?
+What is the difference between prepare T, ready T and commit T log records?
+How does thin provisioning allocate capacity on demand from a shared pool?
+How does consistent hashing solve the rehashing problem?
+What happens if the appliance fails in in-band versus out-of-band virtualization?
+Can you explain why overlapping quorums give consistency, with a simple picture in words?
+How does the quorum condition w + r > n ensure that a read returns the latest value?
+When is multi-leader replication useful?
+Why is timestamp-based ordering not reliable for concurrent writes?
+Why does a query on a secondary index need scatter/gather with document-partitioned indexes?
+How long can a stale value survive if only read repair is used?
+How does a DFS with centralized metadata work?
+How does a replica that missed writes catch up in leaderless replication, through read repair and anti-entropy?
+How can users secure their data in S3?
+What does the MDS return to the client on a filename lookup?
+How does a follower recover after a crash?
+How does the server know which old values can be safely overwritten?
+Why are participants said to be in doubt during 2PC?
+How do Merkle trees help in anti-entropy?
+What does versioning do in an S3 bucket?
+What is the difference between synchronous and asynchronous replication?
+Can you explain the replication lag problems with a timeline example?
+How does a node that was down learn about the writes it missed?
+How is a key assigned to a server on the consistent hashing ring?
+What is hinted handoff and how does it help a node catch up?
+What is vertical partitioning?
+What happens with quorums when nodes in another datacenter are slow?
+What is scatter/gather and why does it cause tail latency?
+How are global secondary indexes updated asynchronously?
+What happens in phase 1 of two-phase commit?
+Why does hash partitioning make range queries inefficient?
+Can you walk through read repair with version numbers as an example?
+What are the main enablers of storage virtualization?
+How does a read work in leaderless replication?
+What is a Logical Volume Manager and how are physical volumes, volume groups and logical volumes related?
+How does in-band virtualization differ from out-of-band virtualization in a SAN?
+Can you explain how replicas become consistent again after a node comes back online?
+What does the client write back to the stale replica during read repair?
+What is location transparency in a distributed file system?
+Why is document-based partitioning called a local index?
+What happens if a client writes without first reading the key?
+How does the server increment and store version numbers per key?
+What happens when a write is sent while one replica is down?
+How does key-range partitioning work?
+What happens when a client reads version 6 from one replica and version 7 from two others?
+What is a distributed file system?
+How does caching work in an in-band virtualization appliance?
+When does read repair happen and who triggers it?
+What are the critical tasks of an object storage system?
+How does leaderless replication work across multiple datacenters?
+What is GlusterFS and how does it avoid a metadata server?
+In in-band mode, why don't the clients talk to the storage devices directly?
+Where exactly does the virtualization logic sit in in-band and out-of-band setups?
+Which REST operations are used to manipulate objects?
+What are the pros and cons of using a cloud storage service?
+Which replication setup tolerates network problems between datacenters better?
+What happens if w + r is not greater than n?
+What is file level virtualization and which protocols does it use?
+What happens to durability if a replica misses writes and nobody reads that key?
+How does striping work in Lustre?
+What are buckets, objects and keys in S3?
+Is quorum consistency the same as linearizability?
+What are translators in GlusterFS?
+What is a file system and what role does it play in storage virtualization?
+Why might a user not see their own update right after submitting it?
+What is the difference between in-band and out-of-band appliance-based block virtualization?
+Why do partitions need to be rebalanced over time?
+Why do we go clockwise on the ring to find the server for a key?

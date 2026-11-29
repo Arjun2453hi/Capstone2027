@@ -6,7 +6,17 @@
     "confidence": 0.9,
     "backed_by_questions": 13,
     "outcome": "completed",
-    "severity": 4.750303193307465
+    "severity": 4.750303193307465,
+    "gaps": [
+      {
+        "gap_id": "t14-g1",
+        "title": "Docker namespaces and their purposes",
+        "gap_type": "fragmented_context",
+        "questions": 2,
+        "grouped_by": "backfill",
+        "severity": 1.9775021196025977
+      }
+    ]
   },
   {
     "topic_id": 8,
@@ -15,7 +25,17 @@
     "confidence": 0.85,
     "backed_by_questions": 6,
     "outcome": "completed",
-    "severity": 3.3080472533940326
+    "severity": 3.3080472533940326,
+    "gaps": [
+      {
+        "gap_id": "t08-g1",
+        "title": "Docker Improves Application Portability",
+        "gap_type": "fragmented_context",
+        "questions": 6,
+        "grouped_by": "backfill",
+        "severity": 3.3080472533940326
+      }
+    ]
   },
   {
     "topic_id": 9,
@@ -24,7 +44,17 @@
     "confidence": 0.9,
     "backed_by_questions": 5,
     "outcome": "completed",
-    "severity": 3.225167044610499
+    "severity": 3.225167044610499,
+    "gaps": [
+      {
+        "gap_id": "t09-g1",
+        "title": "Containers share host OS kernel",
+        "gap_type": "fragmented_context",
+        "questions": 1,
+        "grouped_by": "backfill",
+        "severity": 1.2476649250079015
+      }
+    ]
   },
   {
     "topic_id": 11,
@@ -33,7 +63,25 @@
     "confidence": 0.78,
     "backed_by_questions": 20,
     "outcome": "completed",
-    "severity": 2.37472750142427
+    "severity": 2.37472750142427,
+    "gaps": [
+      {
+        "gap_id": "t11-g2",
+        "title": "Veth pair creation and chroot vs pivot_root comparison",
+        "gap_type": "shallow_coverage",
+        "questions": 5,
+        "grouped_by": "backfill",
+        "severity": 1.3975723859978828
+      },
+      {
+        "gap_id": "t11-g1",
+        "title": "Namespace creation and joining details",
+        "gap_type": "shallow_coverage",
+        "questions": 2,
+        "grouped_by": "backfill",
+        "severity": 0.8569175851611257
+      }
+    ]
   },
   {
     "topic_id": 6,
@@ -42,7 +90,25 @@
     "confidence": 0.85,
     "backed_by_questions": 15,
     "outcome": "completed",
-    "severity": 2.356700413903814
+    "severity": 2.356700413903814,
+    "gaps": [
+      {
+        "gap_id": "t06-g1",
+        "title": "Trap‑and‑Emulate Syscall – Detailed Ring Flow",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "backfill",
+        "severity": 0.5891751034759535
+      },
+      {
+        "gap_id": "t06-g2",
+        "title": "Worked Example – PUSHF in Ring 3",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "backfill",
+        "severity": 0.5891751034759535
+      }
+    ]
   },
   {
     "topic_id": 16,
@@ -51,7 +117,25 @@
     "confidence": 0.65,
     "backed_by_questions": 27,
     "outcome": "cap_hit",
-    "severity": 2.1659329316138827
+    "severity": 2.1659329316138827,
+    "gaps": [
+      {
+        "gap_id": "t16-g2",
+        "title": "VETH pair and cgroup hierarchy examples",
+        "gap_type": "shallow_coverage",
+        "questions": 3,
+        "grouped_by": "backfill",
+        "severity": 0.9010913347279289
+      },
+      {
+        "gap_id": "t16-g1",
+        "title": "Namespace creation, unshare, and clone details",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "backfill",
+        "severity": 0.45054566736396445
+      }
+    ]
   },
   {
     "topic_id": 18,
@@ -60,7 +144,17 @@
     "confidence": 0.93,
     "backed_by_questions": 2,
     "outcome": "completed",
-    "severity": 2.0434188569226843
+    "severity": 2.0434188569226843,
+    "gaps": [
+      {
+        "gap_id": "t18-g1",
+        "title": "Linux Namespaces Used by Docker",
+        "gap_type": "fragmented_context",
+        "questions": 2,
+        "grouped_by": "backfill",
+        "severity": 2.0434188569226843
+      }
+    ]
   },
   {
     "topic_id": 20,
@@ -69,7 +163,17 @@
     "confidence": 0.85,
     "backed_by_questions": 10,
     "outcome": "completed",
-    "severity": 2.038210981878615
+    "severity": 2.038210981878615,
+    "gaps": [
+      {
+        "gap_id": "t20-g1",
+        "title": "Concrete Automation & CD Principles Rationale",
+        "gap_type": "shallow_coverage",
+        "questions": 4,
+        "grouped_by": "backfill",
+        "severity": 1.3680222255689851
+      }
+    ]
   },
   {
     "topic_id": 21,
@@ -78,7 +182,17 @@
     "confidence": 0.7,
     "backed_by_questions": 14,
     "outcome": "completed",
-    "severity": 1.8956351407715468
+    "severity": 1.8956351407715468,
+    "gaps": [
+      {
+        "gap_id": "t21-g1",
+        "title": "Comparing Container Orchestration Tools",
+        "gap_type": "shallow_coverage",
+        "questions": 3,
+        "grouped_by": "backfill",
+        "severity": 0.9704060527839233
+      }
+    ]
   },
   {
     "topic_id": -1,
@@ -87,7 +201,8 @@
     "confidence": 0.35,
     "backed_by_questions": 5,
     "outcome": "cap_hit",
-    "severity": 1.8813474426894576
+    "severity": 1.8813474426894576,
+    "gaps": []
   },
   {
     "topic_id": 12,
@@ -96,7 +211,17 @@
     "confidence": 0.87,
     "backed_by_questions": 7,
     "outcome": "completed",
-    "severity": 1.809114141261457
+    "severity": 1.809114141261457,
+    "gaps": [
+      {
+        "gap_id": "t12-g1",
+        "title": "cgroup hierarchy example",
+        "gap_type": "shallow_coverage",
+        "questions": 6,
+        "grouped_by": "backfill",
+        "severity": 1.6929418296781225
+      }
+    ]
   },
   {
     "topic_id": 10,
@@ -105,7 +230,17 @@
     "confidence": 0.85,
     "backed_by_questions": 1,
     "outcome": "completed",
-    "severity": 1.178350206951907
+    "severity": 1.178350206951907,
+    "gaps": [
+      {
+        "gap_id": "t10-g1",
+        "title": "Runtime Composition of Image Layers",
+        "gap_type": "fragmented_context",
+        "questions": 1,
+        "grouped_by": "backfill",
+        "severity": 1.178350206951907
+      }
+    ]
   },
   {
     "topic_id": 19,
@@ -114,7 +249,17 @@
     "confidence": 0.85,
     "backed_by_questions": 3,
     "outcome": "completed",
-    "severity": 1.178350206951907
+    "severity": 1.178350206951907,
+    "gaps": [
+      {
+        "gap_id": "t19-g1",
+        "title": "Historical Conflict Between Development and Operations",
+        "gap_type": "shallow_coverage",
+        "questions": 1,
+        "grouped_by": "backfill",
+        "severity": 0.5891751034759535
+      }
+    ]
   },
   {
     "topic_id": 0,
@@ -123,7 +268,8 @@
     "confidence": 0.9,
     "backed_by_questions": 8,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 2,
@@ -132,7 +278,8 @@
     "confidence": 0.9,
     "backed_by_questions": 3,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 3,
@@ -141,7 +288,8 @@
     "confidence": 0.9,
     "backed_by_questions": 2,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 4,
@@ -150,7 +298,8 @@
     "confidence": 0.95,
     "backed_by_questions": 9,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 5,
@@ -159,7 +308,8 @@
     "confidence": 0.9,
     "backed_by_questions": 13,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 7,
@@ -168,7 +318,8 @@
     "confidence": 0.675,
     "backed_by_questions": 13,
     "outcome": "cap_hit",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 13,
@@ -177,7 +328,8 @@
     "confidence": 0.93,
     "backed_by_questions": 3,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 15,
@@ -186,7 +338,8 @@
     "confidence": 0.92,
     "backed_by_questions": 1,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 17,
@@ -195,7 +348,8 @@
     "confidence": 0.93,
     "backed_by_questions": 3,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   },
   {
     "topic_id": 22,
@@ -204,6 +358,7 @@
     "confidence": 0.97,
     "backed_by_questions": 1,
     "outcome": "completed",
-    "severity": 0.0
+    "severity": 0.0,
+    "gaps": []
   }
 ]

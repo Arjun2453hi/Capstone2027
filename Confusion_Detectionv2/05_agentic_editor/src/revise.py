@@ -19,7 +19,7 @@ from typing import Callable, List, Optional
 
 from .checker import check_edits
 from .grounding import slide_context
-from .planner import EditGenerator, parse_edits, snap_to_known_questions
+from .planner import EditGenerator, find_gap, parse_edits, snap_to_known_questions
 from .schema import APPEND_BULLETS, CheckedEdit, SlideEdit
 from .verifier import NEIGHBOUR_SLIDES, EditVerifier, drop_unanswered_questions
 
@@ -51,7 +51,7 @@ Respond with strict JSON only, the revised slide as the single edit:
 {"edits": [{"operation": "<same as before, unless told to change it>", "after_slide_id": <same>, "title": "<str>", "bullets": ["<str>", ...], "addresses_questions": ["<str>", ...]}]}"""
 
 
-def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -> str:
+def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck, gap=None) -> str:
     first, last = min(dossier.slide_ids), max(dossier.slide_ids)
     ids = sorted(set(dossier.slide_ids) | set(range(max(first - NEIGHBOUR_SLIDES, 0), last + NEIGHBOUR_SLIDES + 1)))
     proposed = {
@@ -65,8 +65,9 @@ def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -
         "Deck slides:",
         slide_context(deck, ids, focus_slide_id=edit.after_slide_id),
         "",
-        "Student questions matched to this topic:",
-        *[f"- {m.question}" for m in dossier.matched_questions],
+        *(["Student questions behind the gap this slide closes (" + gap.title + "):", *[f"- {q}" for q in gap.questions]]
+          if gap is not None else
+          ["Student questions matched to this topic:", *[f"- {m.question}" for m in dossier.matched_questions]]),
         "",
         "Proposed slide:",
         json.dumps(proposed, ensure_ascii=False, indent=1),
@@ -79,7 +80,8 @@ def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -
 
 def revise_edit(edit: SlideEdit, problems: List[str], dossier, deck, report, generator: EditGenerator) -> Optional[SlideEdit]:
     """The model's fix for one flagged edit, or None if it gave none."""
-    raw = generator.generate(SYSTEM_PROMPT, build_revision_prompt(edit, problems, dossier, deck))
+    gap = find_gap(report, edit.gap_id)
+    raw = generator.generate(SYSTEM_PROMPT, build_revision_prompt(edit, problems, dossier, deck, gap))
     revised = parse_edits(raw, report)
     if not revised:
         return None
@@ -90,7 +92,13 @@ def revise_edit(edit: SlideEdit, problems: List[str], dossier, deck, report, gen
     if not (no_room and edit.operation == APPEND_BULLETS and new.operation == "insert_slide_after"):
         new.operation = edit.operation
     new.after_slide_id = edit.after_slide_id
-    new.addresses_questions = snap_to_known_questions(new.addresses_questions, [m.question for m in dossier.matched_questions])
+    if gap is not None:
+        # A revision closes the same gap, with that gap's questions only.
+        new.gap_id, new.gap_title = gap.gap_id, gap.title
+        new.addresses_questions = [q for q in dict.fromkeys(snap_to_known_questions(new.addresses_questions, gap.questions)) if q in gap.questions]
+    else:
+        new.gap_id, new.gap_title = edit.gap_id, edit.gap_title
+        new.addresses_questions = snap_to_known_questions(new.addresses_questions, [m.question for m in dossier.matched_questions])
     if new.operation == APPEND_BULLETS:
         new.title = edit.title
     return new
@@ -109,11 +117,13 @@ def suggest_for_topic(
     progress: Callable[[str], None] = lambda message: None,
     trace: Callable = lambda event, **fields: None,
     room=None,
+    gap_ids: Optional[List[str]] = None,
 ) -> List[CheckedEdit]:
     """Every suggestion for one gap, each accepted or rejected with its
     findings. `earlier`: accepted edits for other gaps, so a repeat of one
     of them is caught. `verifier=None` skips the fact-check (and with it
-    the revisions it would trigger)."""
+    the revisions it would trigger). `gap_ids`: plan only these gaps of
+    the report (all of them, up to planner.MAX_GAPS_PER_RUN, by default)."""
     earlier = earlier or []
     # Legacy CLI/Streamlit reuse model objects across topics. Give each task
     # fresh budgets, shared with its verifier. The web runner owns its runtime.
@@ -135,7 +145,7 @@ def suggest_for_topic(
         return checked
 
     progress("Writing new slides from the report and the topic's slides")
-    edits = planner.plan_topic(report, dossier, deck)
+    edits = planner.plan_topic(report, dossier, deck, gap_ids=gap_ids) if gap_ids is not None else planner.plan_topic(report, dossier, deck)
     if not edits:
         return []
     progress(f"{len(edits)} slide(s) proposed; running the quality checks and the fact-check")

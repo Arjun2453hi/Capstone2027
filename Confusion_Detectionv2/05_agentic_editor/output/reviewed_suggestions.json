@@ -26,7 +26,9 @@
         "problems": [
           "fact-check, bullet 2: Refers to a \"VM‑exit structure\", which is specific to hardware‑assisted virtualization (VT‑x/AMD‑V) and does not apply to the classic trap‑and‑emulate mechanism described in the surrounding slides."
         ],
-        "revisions": 2
+        "revisions": 2,
+        "gap_id": "t06-g1",
+        "gap_title": "Trap‑and‑Emulate Syscall – Detailed Ring Flow"
       },
       {
         "topic_id": 6,
@@ -49,7 +51,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 2
+        "revisions": 2,
+        "gap_id": "t06-g2",
+        "gap_title": "Worked Example – PUSHF in Ring 3"
       }
     ],
     "8": [
@@ -80,7 +84,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 2
+        "revisions": 2,
+        "gap_id": "t08-g1",
+        "gap_title": "Docker Improves Application Portability"
       }
     ],
     "9": [
@@ -103,7 +109,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 2
+        "revisions": 2,
+        "gap_id": "t09-g1",
+        "gap_title": "Containers share host OS kernel"
       }
     ],
     "10": [
@@ -128,7 +136,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t10-g1",
+        "gap_title": "Runtime Composition of Image Layers"
       }
     ],
     "11": [
@@ -157,7 +167,9 @@
         "problems": [
           "fact-check, bullet 6: The deck's slide 158 does not contain a diagram showing the hierarchy before and after unshare; it only shows code snippets, so the statement about such a diagram is inaccurate."
         ],
-        "revisions": 2
+        "revisions": 2,
+        "gap_id": "t11-g1",
+        "gap_title": "Namespace creation and joining details"
       },
       {
         "topic_id": 11,
@@ -185,7 +197,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 2
+        "revisions": 2,
+        "gap_id": "t11-g2",
+        "gap_title": "Veth pair creation and chroot vs pivot_root comparison"
       }
     ],
     "12": [
@@ -215,7 +229,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t12-g1",
+        "gap_title": "cgroup hierarchy example"
       }
     ],
     "14": [
@@ -242,7 +258,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 1
+        "revisions": 1,
+        "gap_id": "t14-g1",
+        "gap_title": "Docker namespaces and their purposes"
       }
     ],
     "16": [
@@ -269,7 +287,9 @@
         "problems": [
           "reviewed by hand: 'clone --mount' and 'setns <nsfd>' are not real commands (the command-line tools are unshare and nsenter)"
         ],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t16-g1",
+        "gap_title": "Namespace creation, unshare, and clone details"
       },
       {
         "topic_id": 16,
@@ -296,7 +316,9 @@
         "problems": [
           "repeats 'Veth pair creation and chroot vs pivot_root comparison' (topic 11) and topic 12's cgroup hierarchy example, planned for the same place in the deck (reviewed by hand: same veth commands, same cgroup example)"
         ],
-        "revisions": 1
+        "revisions": 1,
+        "gap_id": "t16-g2",
+        "gap_title": "VETH pair and cgroup hierarchy examples"
       }
     ],
     "18": [
@@ -323,7 +345,9 @@
         "problems": [
           "repeats 'Docker namespaces and their purposes' (topic 14), planned for the same place in the deck (52% shared content words)"
         ],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t18-g1",
+        "gap_title": "Linux Namespaces Used by Docker"
       }
     ],
     "19": [
@@ -346,7 +370,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t19-g1",
+        "gap_title": "Historical Conflict Between Development and Operations"
       }
     ],
     "20": [
@@ -373,7 +399,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t20-g1",
+        "gap_title": "Concrete Automation & CD Principles Rationale"
       }
     ],
     "21": [
@@ -400,7 +428,9 @@
         "keep_pictures": true,
         "accepted": true,
         "problems": [],
-        "revisions": 0
+        "revisions": 0,
+        "gap_id": "t21-g1",
+        "gap_title": "Comparing Container Orchestration Tools"
       }
     ]
   },

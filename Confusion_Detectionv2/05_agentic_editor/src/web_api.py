@@ -15,9 +15,9 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
@@ -29,7 +29,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from common.llm_monitoring import sanitize_text
 from . import _upstream, applier, checker, evaluation, layout_check, preview, repair, revise, storage
 from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
-from .planner import EditPlanner, GroqEditGenerator, skip_reason, with_max_tokens
+from .planner import EditPlanner, GroqEditGenerator, find_gap, skip_reason, with_gap_questions, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
 from .verifier import EditVerifier
 from .workspace_store import EvidenceCache, WorkspaceStore
@@ -38,6 +38,65 @@ PROJECT = Path(__file__).resolve().parents[2]
 EDITOR = PROJECT / "05_agentic_editor"
 SOURCE = PROJECT / "data" / "cc-unit2-slides.pptx"
 PDF = PROJECT / "data" / "cc-unit2-slides.pdf"
+
+
+@dataclass(frozen=True)
+class Dataset:
+    """One deck and its pipeline outputs: everything the workspace reads."""
+    name: str
+    title: str
+    subtitle: str
+    pptx: Path
+    pdf: Path
+    deck_json: Path
+    gap_input: Path
+    reports_dir: Path
+    questions: Path
+    reviewed: Path  # pre-checked suggestions; optional
+    state_dir: Path  # default workspace state, one per dataset
+
+
+def default_dataset() -> Dataset:
+    """The unit 2 deck, laid out across the stage folders as committed."""
+    return Dataset(
+        name="cc-unit2", title="Cloud Computing", subtitle="Unit 02", pptx=SOURCE, pdf=PDF,
+        deck_json=PROJECT / "01_deck_parsing" / "parsed_deck.json",
+        gap_input=PROJECT / "03_question_mapping" / "gap_verification_input.json",
+        reports_dir=PROJECT / "04_gap_reporting_agent" / "output",
+        questions=PROJECT / "data" / "u2_v2_questions.txt",
+        reviewed=EDITOR / "output" / "reviewed_suggestions.json",
+        state_dir=PROJECT / ".cache" / "editor-workspace",
+    )
+
+
+def load_dataset(folder) -> Dataset:
+    """A deck run through the pipeline into its own folder (see
+    datasets/README.md): data/<deck>.pptx, data/<deck>.pdf, data/*questions*.txt,
+    parsed_deck.json, gap_verification_input.json, reports/, and optionally
+    reviewed_suggestions.json and dataset.json ({"title", "subtitle"})."""
+    folder = Path(folder).resolve()
+
+    def one(pattern, what):
+        found = sorted((folder / "data").glob(pattern))
+        if len(found) != 1:
+            raise RuntimeError(f"{folder / 'data'} needs exactly one {what} ({pattern}); found {len(found)}")
+        return found[0]
+
+    meta_path = folder / "dataset.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    for required in ("parsed_deck.json", "gap_verification_input.json", "reports"):
+        if not (folder / required).exists():
+            raise RuntimeError(f"{folder} has no {required}; run stages 1-4 into this folder first")
+    return Dataset(
+        name=folder.name, title=meta.get("title", folder.name), subtitle=meta.get("subtitle", ""),
+        pptx=one("*.pptx", "PowerPoint deck"), pdf=one("*.pdf", "PDF of the same deck"),
+        deck_json=folder / "parsed_deck.json", gap_input=folder / "gap_verification_input.json",
+        reports_dir=folder / "reports", questions=one("*questions*.txt", "questions file"),
+        # Suggestions read by a person, else the last run_editor.py plan for this deck.
+        reviewed=next((p for p in (folder / "reviewed_suggestions.json", folder / "editor" / "edit_plan.json") if p.exists()),
+                      folder / "reviewed_suggestions.json"),
+        state_dir=PROJECT / ".cache" / f"editor-workspace-{folder.name}",
+    )
 
 
 class StrictBody(BaseModel):
@@ -51,6 +110,8 @@ class Decision(StrictBody):
 class StartRun(StrictBody):
     kind: Literal["gap", "repair"] = "gap"
     target_id: int = Field(ge=0, le=10000)
+    # Plan only this gap of the topic's report (kind "gap" only).
+    gap_id: Optional[str] = Field(default=None, pattern=r"^[a-z0-9-]{1,32}$")
 
 
 class ApplyRequest(StrictBody):
@@ -66,27 +127,32 @@ def _edit(row):
     return SlideEdit(**{k: v for k, v in row.items() if k in fields})
 
 
-def create_app(state_dir=None, generator_factory=None):
+def create_app(state_dir=None, generator_factory=None, dataset: Optional[Dataset] = None):
+    ds = dataset or default_dataset()
+    SOURCE, PDF = ds.pptx, ds.pdf  # this workspace's deck, shadowing the unit 2 defaults
     load_dotenv(PROJECT / ".env")
     policy = HarnessPolicy.from_env()
-    store = WorkspaceStore(state_dir or PROJECT / ".cache" / "editor-workspace")
+    store = WorkspaceStore(state_dir or ds.state_dir)
     source_digest = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
     room = applier.RoomChecker(SOURCE)
     identity_path = store.directory / "source.sha256"
     if identity_path.exists() and identity_path.read_text().strip() != source_digest:
         raise RuntimeError("Source deck changed. Use a fresh workspace state directory before reviewing new edits.")
     identity_path.write_text(source_digest, encoding="utf-8")
-    deck = _upstream.load_deck_json(PROJECT / "01_deck_parsing" / "parsed_deck.json")
-    inputs = _upstream.load_gap_verification_input_json(PROJECT / "03_question_mapping" / "gap_verification_input.json")
+    deck = _upstream.load_deck_json(ds.deck_json)
+    inputs = _upstream.load_gap_verification_input_json(ds.gap_input)
     dossiers = {d.topic_id: d for d in inputs.topics}
     reports = {r.topic_id: r for r in (_upstream.GapReport(**json.loads(p.read_text(encoding="utf-8")))
-               for p in sorted((PROJECT / "04_gap_reporting_agent" / "output").glob("topic_*_report.json")))}
-    reviewed = EDITOR / "output" / "reviewed_suggestions.json"
+               for p in sorted(ds.reports_dir.glob("topic_*_report.json")))}
+    dossiers = with_gap_questions(dossiers, reports)
+    reviewed = ds.reviewed
     if reviewed.exists():
         raw = json.loads(reviewed.read_text(encoding="utf-8"))
         for group in ("topics", "repairs"):
             for items in raw.get(group, {}).values():
                 store.add_proposals(items, "saved")
+        if raw.get("edits"):  # an edit_plan.json written by run_editor.py --plan-only
+            store.add_proposals(raw["edits"], "saved")
     cache = EvidenceCache()
     render_lock = threading.Lock()
     mutation_lock = threading.Lock()
@@ -94,7 +160,7 @@ def create_app(state_dir=None, generator_factory=None):
     cancellations = {}
     token = secrets.token_urlsafe(32)
     factory = generator_factory or GroqEditGenerator
-    questions = list(dict.fromkeys((PROJECT / "data" / "u2_v2_questions.txt").read_text(encoding="utf-8-sig").splitlines()))
+    questions = list(dict.fromkeys(ds.questions.read_text(encoding="utf-8-sig").splitlines()))
     questions = [q.strip() for q in questions if q.strip()]
 
     @asynccontextmanager
@@ -164,8 +230,9 @@ def create_app(state_dir=None, generator_factory=None):
             if kind == "gap":
                 earlier = [_edit(row) for row in store.proposals() if row["decision"] == "approved"]
                 checked = revise.suggest_for_topic(reports[target], dossiers[target], deck, dossiers,
-                    EditPlanner(generator), EditVerifier(with_max_tokens(generator, 1500)), earlier=earlier,
-                    progress=progress, room=room, trace=lambda event, **fields: store.event(key, event, **fields))
+                    EditPlanner(generator), EditVerifier(with_max_tokens(generator, 2500)), earlier=earlier,
+                    progress=progress, room=room, trace=lambda event, **fields: store.event(key, event, **fields),
+                    gap_ids=[run["gap_id"]] if run.get("gap_id") else None)
             else:
                 edits = repair.plan_repairs(repair.RepairPlanner(generator), SOURCE, [target], deck)
                 checked = checker.check_edits(edits, dossiers, deck)
@@ -193,9 +260,10 @@ def create_app(state_dir=None, generator_factory=None):
             title = next((deck.get(s).title for s in slides if deck.get(s) and deck.get(s).title), "Unmatched questions")
             topics.append({"id": topic_id, "title": title, "gap_type": report.gap_type,
                            "confidence": report.confidence, "slide_ids": slides,
+                           "gap_count": len(report.gaps),
                            "question_count": len(dossier.matched_questions) if dossier else len(inputs.unmatched_questions),
                            "eligible": skip_reason(report, dossier) is None})
-        return {"token": token, "title": "Cloud Computing", "filename": SOURCE.name,
+        return {"token": token, "title": ds.title, "subtitle": ds.subtitle, "filename": SOURCE.name,
                 "slide_count": len(deck.slides), "question_count": len(questions), "topics": topics,
                 "live_available": bool(os.getenv("GROQ_API_KEY")) or generator_factory is not None,
                 "model": os.getenv("GROQ_EDITOR_MODEL_NAME", "openai/gpt-oss-120b"),
@@ -206,10 +274,28 @@ def create_app(state_dir=None, generator_factory=None):
         if topic_id not in reports:
             raise HTTPException(404, "Topic not found")
         dossier = dossiers.get(topic_id)
+        questions = [m.question for m in dossier.matched_questions] if dossier else [q.question for q in inputs.unmatched_questions]
+        in_gap = {q for g in reports[topic_id].gaps for q in g.questions}
         return {"report": reports[topic_id].model_dump(),
-                "questions": [m.question for m in dossier.matched_questions] if dossier else [q.question for q in inputs.unmatched_questions],
+                "gaps": [g.model_dump() for g in reports[topic_id].gaps],
+                # Matched questions no gap holds: the report found the deck answers them.
+                "questions_outside_gaps": [q for q in questions if q not in in_gap],
+                "questions": questions,
                 "slides": [{"id": s, "title": deck.get(s).title, "text": deck.get(s).raw_text}
                            for s in (dossier.slide_ids if dossier else []) if deck.get(s)]}
+
+    @app.get("/api/gaps")
+    def all_gaps():
+        """Every gap of every report, with its topic and questions: what the
+        Teacher review and Presentation views show next to each slide."""
+        out = []
+        for topic_id, report in sorted(reports.items()):
+            dossier = dossiers.get(topic_id)
+            slides = dossier.slide_ids if dossier else []
+            title = next((deck.get(s).title for s in slides if deck.get(s) and deck.get(s).title), "Unmatched questions")
+            for gap in report.gaps:
+                out.append({**gap.model_dump(), "topic_id": topic_id, "topic_title": title})
+        return out
 
     @app.get("/api/proposals")
     def proposals():
@@ -247,14 +333,19 @@ def create_app(state_dir=None, generator_factory=None):
         if body.kind == "gap":
             if body.target_id not in reports or skip_reason(reports[body.target_id], dossiers.get(body.target_id)):
                 raise HTTPException(422, "This topic is not eligible for gap editing")
+            if body.gap_id is not None and find_gap(reports[body.target_id], body.gap_id) is None:
+                raise HTTPException(422, "This gap is not part of the topic's report")
+        elif body.gap_id is not None:
+            raise HTTPException(422, "gap_id applies only to gap runs")
         elif deck.get(body.target_id) is None:
             raise HTTPException(422, "Slide does not exist")
         with mutation_lock:
             if len(cancellations) >= 4:
                 raise HTTPException(429, "The local run queue is full")
-            if any(r["status"] in ("queued", "running") and r.get("kind") == body.kind and r.get("target_id") == body.target_id for r in store.runs()):
+            if any(r["status"] in ("queued", "running") and r.get("kind") == body.kind and r.get("target_id") == body.target_id
+                   and r.get("gap_id") in (None, body.gap_id) for r in store.runs()):
                 raise HTTPException(409, "This task is already queued or running")
-            run = store.create_run(body.kind, target_id=body.target_id, message="Queued")
+            run = store.create_run(body.kind, target_id=body.target_id, gap_id=body.gap_id, message="Queued")
             cancel = threading.Event()
             cancellations[run["id"]] = cancel
             executor.submit(execute, run, cancel)
