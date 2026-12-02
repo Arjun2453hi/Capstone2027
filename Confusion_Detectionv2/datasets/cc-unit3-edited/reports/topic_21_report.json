@@ -1,0 +1,17 @@
+{
+  "topic_id": 21,
+  "assigned_slide_ids": [
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 15 matched questions.\n\nAnswered by the deck: G92 (2 questions, e.g. \"What does consistency mean in ACID, for example in a money transfer?\").\n\nAnswered by the deck: G143 (1 questions, e.g. \"What is the job of the transaction coordinator?\").\n\nAnswered by the deck: G31 (4 questions, e.g. \"How does a private workspace solve the nested transaction problem?\").\n\nAnswered by the deck: G93 (2 questions, e.g. \"What does the local transaction manager at each site do?\").\n\nAnswered by the deck: G53 (3 questions, e.g. \"Is there a protocol that avoids blocking, like three-phase commit?\").",
+  "gaps": []
+}

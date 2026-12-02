@@ -490,6 +490,7 @@ def build_reports(gaps: List[dict], answered_groups: List[QuestionGroup], unjudg
             Gap(gap_id="tmp", title=g["title"], gap_type=g["gap_type"], questions=g["questions"],
                 explanation=g["explanation"], suggested_fix=g["suggested_fix"],
                 related_slide_ids=sorted({sid for sid in [g.get("anchor")] + [best_slide.get(q) for q in g["questions"]] if sid is not None}),
+                anchor_slide_id=g.get("anchor"),
                 grouped_by="agent", priority="low" if len(g["questions"]) < MIN_QUESTIONS_FOR_PRIORITY else "normal")
             for g in sorted(by_topic.get(topic_id, []), key=lambda g: -len(g["questions"]))
         ], topic_id)

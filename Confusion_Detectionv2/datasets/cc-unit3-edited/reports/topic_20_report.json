@@ -1,0 +1,16 @@
+{
+  "topic_id": 20,
+  "assigned_slide_ids": [
+    170,
+    171,
+    172,
+    173,
+    174,
+    175
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 9 matched questions.\n\nAnswered by the deck: G141 (1 questions, e.g. \"What does a compare-and-set operation do?\").\n\nAnswered by the deck: G140 (1 questions, e.g. \"What is the basic idea of linearizability?\").\n\nAnswered by the deck: G90 (2 questions, e.g. \"Why are consensus algorithms considered linearizable?\").",
+  "gaps": []
+}

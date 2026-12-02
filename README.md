@@ -1,9 +1,10 @@
 # Capstone2027
 
-The current pipeline lives in **[`Confusion_Detectionv2/`](Confusion_Detectionv2/README.md)**:
+The project lives in **[`Confusion_Detectionv2/`](Confusion_Detectionv2/README.md)**:
 it finds what a lecture deck explains badly from real student questions,
-and inserts LLM-written, checked slides into a copy of the deck. Its
-README has the setup steps, how to run the live demo, the API keys
-needed, and troubleshooting.
+groups those questions into gaps, and inserts LLM-written, checked slides
+that a teacher approves into a copy of the deck. Its README has the setup
+steps, the API keys needed, how to use the web editor, and troubleshooting.
 
-`Confusion_Detection/` is the first version, kept for reference.
+The first version (question clustering) has been removed from this branch;
+it is still in the git history.

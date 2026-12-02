@@ -1,0 +1,87 @@
+{
+  "topic_id": 22,
+  "assigned_slide_ids": [
+    183,
+    184,
+    185,
+    186,
+    187
+  ],
+  "discovered_slide_ids": [
+    185
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.923,
+  "report_text": "Judged by question group (grouped.py): 24 matched questions.\n\nGap t22-g1 (complete_omission, confidence 0.95, after slide 186): Two‑Phase Commit failure scenarios and recovery (locks, coordinator crash, site abort rul…. Slides 183‑187 describe the basic phases and a generic timeout‑based recovery, but they do not explain why locks are retained in the pre‑committed state, what happens to those locks on coordinator failure, how the coordinator recovers after a crash, why it is a single point of failure, or the precise abort rules for sites and handling of site crashes before/after sending Ready. Fix: Add a slide after 186 that details lock retention in the pre‑committed state, coordinator crash/recovery procedures, single‑point‑of‑failure implications, and site‑crash/abort handling.\n\nGap t22-g2 (shallow_coverage, confidence 0.92, after slide 186): Weaknesses, blocking nature, and alternatives to two-phase commit. Slides 183‑186 describe the mechanics and failure handling of two‑phase commit but never discuss its fundamental weakness (blocking), why it limits cloud adoption, or introduce non‑blocking alternatives such as three‑phase commit. Fix: Add a slide after slide 186 that explains the blocking problem, its impact on scalability, and briefly presents three‑phase commit as a non‑blocking alternative.\n\nGap t22-g3 (shallow_coverage, confidence 0.90, after slide 186): Two‑Phase Commit recovery of Ready state after crash. Slides 184 and 186 describe the phases and handling of uncertain states, but they do not explain the specific recovery procedure for a site that restarts with a transaction in the Ready (pre‑committed) state or how it learns the final commit/abort outcome. Fix: Add a slide that details the recovery steps for a Ready‑state transaction, including querying the coordinator and applying the final decision.\n\nAnswered by the deck: G144 (1 questions, e.g. \"What happens if the network fails during phase 2?\").\n\nAnswered by the deck: G145 (1 questions, e.g. \"Can the sites ask each other what the decision was?\").\n\nAnswered by the deck: G146 (1 questions, e.g. \"What happens if the Done message is lost?\").\n\nAnswered by the deck: G54 (3 questions, e.g. \"What happens if a site never receives the commit T message?\").\n\nAnswered by the deck: G10 (9 questions, e.g. \"Do sites use timeouts in two-phase commit?\").",
+  "gaps": [
+    {
+      "gap_id": "t22-g1",
+      "title": "Two‑Phase Commit failure scenarios and recovery (locks, coordinator crash, site abort rul…",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why do sites have to keep holding locks in the pre-committed state?",
+        "What happens to the locks held by sites when the coordinator fails?",
+        "What if the coordinator crashes after logging Commit T but before sending it?",
+        "Why is the coordinator a single point of failure in two-phase commit?",
+        "What happens in two-phase commit if the coordinator crashes in the middle?",
+        "How does the coordinator recover after it restarts?",
+        "Can a site abort by itself after sending Ready T if the coordinator is down?",
+        "Why can't a site abort on its own once it has sent Ready T?",
+        "How does the coordinator decide to abort if a site doesn't reply?",
+        "What does a site do if it sent Ready T but never hears back from the coordinator?",
+        "What happens if a site crashes before sending Ready T?",
+        "What happens if a site crashes after sending Ready T?"
+      ],
+      "explanation": "Slides 183‑187 describe the basic phases and a generic timeout‑based recovery, but they do not explain why locks are retained in the pre‑committed state, what happens to those locks on coordinator failure, how the coordinator recovers after a crash, why it is a single point of failure, or the precise abort rules for sites and handling of site crashes before/after sending Ready.",
+      "suggested_fix": "Add a slide after 186 that details lock retention in the pre‑committed state, coordinator crash/recovery procedures, single‑point‑of‑failure implications, and site‑crash/abort handling.",
+      "related_slide_ids": [
+        182,
+        183,
+        184,
+        185
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 185
+    },
+    {
+      "gap_id": "t22-g2",
+      "title": "Weaknesses, blocking nature, and alternatives to two-phase commit",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What are the main weaknesses of two-phase commit?",
+        "Why isn't two-phase commit used much across many services in the cloud?",
+        "Why is two-phase commit called a blocking protocol?",
+        "Is there a protocol that avoids blocking, like three-phase commit?"
+      ],
+      "explanation": "Slides 183‑186 describe the mechanics and failure handling of two‑phase commit but never discuss its fundamental weakness (blocking), why it limits cloud adoption, or introduce non‑blocking alternatives such as three‑phase commit.",
+      "suggested_fix": "Add a slide after slide 186 that explains the blocking problem, its impact on scalability, and briefly presents three‑phase commit as a non‑blocking alternative.",
+      "related_slide_ids": [
+        182,
+        185,
+        186
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 185
+    },
+    {
+      "gap_id": "t22-g3",
+      "title": "Two‑Phase Commit recovery of Ready state after crash",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What does a site do with a transaction it finds in the Ready state after restarting?",
+        "How does a site find out the final result after recovering from a crash?"
+      ],
+      "explanation": "Slides 184 and 186 describe the phases and handling of uncertain states, but they do not explain the specific recovery procedure for a site that restarts with a transaction in the Ready (pre‑committed) state or how it learns the final commit/abort outcome.",
+      "suggested_fix": "Add a slide that details the recovery steps for a Ready‑state transaction, including querying the coordinator and applying the final decision.",
+      "related_slide_ids": [
+        178,
+        185
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 185
+    }
+  ]
+}

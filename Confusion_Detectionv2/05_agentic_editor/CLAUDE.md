@@ -31,7 +31,7 @@ structured fields, and tested code writes the file.
 
     python 05_agentic_editor/run_editor.py --topic-ids 6 12 20 --plan-only
     python 05_agentic_editor/run_editor.py --apply-plan 05_agentic_editor/output/edit_plan.json
-    streamlit run 05_agentic_editor/app.py        # the live demo
+    python 05_agentic_editor/serve.py --dataset datasets/cc-unit3   # the web editor
 
 The editor model defaults to `openai/gpt-oss-120b`
 (`GROQ_EDITOR_MODEL_NAME` overrides it), separate from the pipeline-wide

@@ -1,0 +1,117 @@
+{
+  "topic_id": 13,
+  "assigned_slide_ids": [
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120
+  ],
+  "discovered_slide_ids": [
+    116,
+    117,
+    119,
+    120
+  ],
+  "gap_type": "fragmented_context",
+  "confidence": 0.915,
+  "report_text": "Judged by question group (grouped.py): 30 matched questions.\n\nGap t13-g1 (fragmented_context, confidence 0.90, after slide 118): Side‑by‑side comparison of statement‑based, WAL, and logical replication with industry adoption insights. Slides 118 and 121 each explain a subset of the methods (statement‑based vs WAL, and logical replication) but no single slide presents a side‑by‑side comparison of all three, leaving students to piece together fragmented information. Fix: Add a slide that directly compares statement‑based replication, WAL shipping, and logical replication, highlighting their mechanisms, advantages, limitations, and typical use‑cases.\n\nGap t13-g2 (shallow_coverage, confidence 0.93, after slide 117, re-checked against a deck-wide keyword search): Risks of asynchronous replication and limits of synchronous replication. The shown slides (134, 142) describe performance and outage tolerance of single‑leader vs multi‑leader replication but do not discuss the consistency risks of asynchronous replication, why synchronous replication does not scale, or how write conflicts arise in multi‑leader setups. Fix: Add a slide explaining asynchronous vs synchronous replication trade‑offs, failure scenarios, and conflict generation in multi‑leader replication.\n\nGap t13-g3 (shallow_coverage, low priority, confidence 0.92, after slide 118): Version compatibility requirement for WAL shipping. Slide 118 describes WAL shipping but does not explain why followers must run the same storage‑engine version, leaving the compatibility reason unclear. Fix: Add a slide after 118 that explains WAL log format dependence on the storage engine version and why followers need the identical version to correctly replay logs.\n\nGap t13-g4 (shallow_coverage, low priority, confidence 0.90, after slide 120): Advantages of statement‑based replication. Slides 120‑121 focus on the problems of statement‑based replication and on alternatives, but they never explain the situations where statement‑based replication is preferred (e.g., simplicity, lower bandwidth, compatibility). Fix: Add a slide after slide 120 that outlines the benefits and typical use‑cases of statement‑based replication.\n\nGap t13-g5 (shallow_coverage, low priority, confidence 0.85, after slide 121): How followers apply logical log changes. Slide 121 introduces logical replication and CDC but does not describe the follower’s processing steps; slide 118 explains log shipping for WAL but not for logical row‑level logs. Fix: Insert a slide after slide 121 that details the follower’s workflow for consuming and applying logical replication events.\n\nAnswered by the deck: G74 (2 questions, e.g. \"How can the same statement give different results on the leader and a follower?\").\n\nAnswered by the deck: G77 (2 questions, e.g. \"How does the leader send the log to followers in WAL shipping?\").\n\nAnswered by the deck: G125 (1 questions, e.g. \"How does a follower catch up after it crashes and restarts?\").\n\nAnswered by the deck: G126 (1 questions, e.g. \"What are side effects in statements, and why do they matter for replication?\").\n\nAnswered by the deck: G3 (10 questions, e.g. \"Why does the order of statements matter in statement-based replication?\").\n\nAnswered by the deck: G47 (3 questions, e.g. \"What is change data capture or logical log replication?\").\n\nAnswered by the deck: G27 (4 questions, e.g. \"How do followers start following the new leader?\").\n\nAnswered by the deck: G76 (2 questions, e.g. \"What can go wrong when the leader sends SQL statements to followers?\").",
+  "gaps": [
+    {
+      "gap_id": "t13-g1",
+      "title": "Side‑by‑side comparison of statement‑based, WAL, and logical replication with industry adoption insights",
+      "gap_type": "fragmented_context",
+      "questions": [
+        "How is statement-based replication different from write-ahead log shipping?",
+        "Can you compare statement-based, WAL and logical log replication?",
+        "What is the advantage of logical log replication over WAL shipping?",
+        "Why can replicas run different versions with logical log replication?",
+        "Why is a logical log easier for external applications to read?",
+        "How does write-ahead log shipping avoid the problems of statement-based replication?",
+        "Which log method is best for feeding data to a data warehouse?",
+        "Which replication log method do most databases use today?"
+      ],
+      "explanation": "Slides 118 and 121 each explain a subset of the methods (statement‑based vs WAL, and logical replication) but no single slide presents a side‑by‑side comparison of all three, leaving students to piece together fragmented information.",
+      "suggested_fix": "Add a slide that directly compares statement‑based replication, WAL shipping, and logical replication, highlighting their mechanisms, advantages, limitations, and typical use‑cases.",
+      "related_slide_ids": [
+        117,
+        120
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 117
+    },
+    {
+      "gap_id": "t13-g2",
+      "title": "Risks of asynchronous replication and limits of synchronous replication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is the risk of asynchronous replication if the leader fails?",
+        "Why is fully synchronous replication impractical with many followers?",
+        "How do write conflicts happen in multi-leader replication?"
+      ],
+      "explanation": "The shown slides (134, 142) describe performance and outage tolerance of single‑leader vs multi‑leader replication but do not discuss the consistency risks of asynchronous replication, why synchronous replication does not scale, or how write conflicts arise in multi‑leader setups.",
+      "suggested_fix": "Add a slide explaining asynchronous vs synchronous replication trade‑offs, failure scenarios, and conflict generation in multi‑leader replication.",
+      "related_slide_ids": [
+        116,
+        122,
+        132
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 116
+    },
+    {
+      "gap_id": "t13-g3",
+      "title": "Version compatibility requirement for WAL shipping",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why does WAL shipping tie followers to the same storage engine version as the leader?"
+      ],
+      "explanation": "Slide 118 describes WAL shipping but does not explain why followers must run the same storage‑engine version, leaving the compatibility reason unclear.",
+      "suggested_fix": "Add a slide after 118 that explains WAL log format dependence on the storage engine version and why followers need the identical version to correctly replay logs.",
+      "related_slide_ids": [
+        114,
+        117
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 117
+    },
+    {
+      "gap_id": "t13-g4",
+      "title": "Advantages of statement‑based replication",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why would a database choose statement-based replication at all?"
+      ],
+      "explanation": "Slides 120‑121 focus on the problems of statement‑based replication and on alternatives, but they never explain the situations where statement‑based replication is preferred (e.g., simplicity, lower bandwidth, compatibility).",
+      "suggested_fix": "Add a slide after slide 120 that outlines the benefits and typical use‑cases of statement‑based replication.",
+      "related_slide_ids": [
+        119
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 119
+    },
+    {
+      "gap_id": "t13-g5",
+      "title": "How followers apply logical log changes",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do followers apply changes from a logical log?"
+      ],
+      "explanation": "Slide 121 introduces logical replication and CDC but does not describe the follower’s processing steps; slide 118 explains log shipping for WAL but not for logical row‑level logs.",
+      "suggested_fix": "Insert a slide after slide 121 that details the follower’s workflow for consuming and applying logical replication events.",
+      "related_slide_ids": [
+        120
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 120
+    }
+  ]
+}

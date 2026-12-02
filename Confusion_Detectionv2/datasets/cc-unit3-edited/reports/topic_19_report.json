@@ -1,0 +1,32 @@
+{
+  "topic_id": 19,
+  "assigned_slide_ids": [
+    167,
+    168,
+    169
+  ],
+  "discovered_slide_ids": [
+    168
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.94,
+  "report_text": "Judged by question group (grouped.py): 4 matched questions.\n\nGap t19-g1 (shallow_coverage, low priority, confidence 0.94, after slide 169): PRAM consistency definition. Slide 169 only names PRAM consistency and gives a fragmentary description, lacking a clear definition and examples. Fix: Add a slide that fully defines PRAM consistency, explains its guarantees, and provides simple examples.",
+  "gaps": [
+    {
+      "gap_id": "t19-g1",
+      "title": "PRAM consistency definition",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is PRAM consistency?"
+      ],
+      "explanation": "Slide 169 only names PRAM consistency and gives a fragmentary description, lacking a clear definition and examples.",
+      "suggested_fix": "Add a slide that fully defines PRAM consistency, explains its guarantees, and provides simple examples.",
+      "related_slide_ids": [
+        168
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 168
+    }
+  ]
+}

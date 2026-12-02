@@ -1,0 +1,35 @@
+{
+  "topic_id": 7,
+  "assigned_slide_ids": [
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "discovered_slide_ids": [
+    69
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.8,
+  "report_text": "Judged by question group (grouped.py): 3 matched questions.\n\nGap t07-g1 (shallow_coverage, low priority, confidence 0.80, after slide 70): DynamoDB replica placement safety. Slides note replication across AZs but do not discuss safeguards against co‑locating replicas on the same node. Fix: Add a slide detailing DynamoDB's replica placement algorithm and how it avoids placing replicas on the same physical host.\n\nAnswered by the deck: G115 (1 questions, e.g. \"How are tables, items and attributes organised in DynamoDB?\").\n\nAnswered by the deck: G68 (2 questions, e.g. \"How does DynamoDB store and replicate its partitions?\").",
+  "gaps": [
+    {
+      "gap_id": "t07-g1",
+      "title": "DynamoDB replica placement safety",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens if two replicas of a partition end up on the same server?"
+      ],
+      "explanation": "Slides note replication across AZs but do not discuss safeguards against co‑locating replicas on the same node.",
+      "suggested_fix": "Add a slide detailing DynamoDB's replica placement algorithm and how it avoids placing replicas on the same physical host.",
+      "related_slide_ids": [
+        69,
+        75
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 69
+    }
+  ]
+}

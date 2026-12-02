@@ -1,7 +1,6 @@
 # Secrets — never commit real values
 .env
 **/.env
-Confusion_Detection/backend/.env
 .env.groq-rotation
 **/.env.groq-rotation
 # Other local environment variants; keep credential-free example templates.
@@ -36,3 +35,6 @@ dist/
 # Agentic editor: the edited deck is regenerated from edit_plan.json
 Confusion_Detectionv2/05_agentic_editor/output/*.pptx
 Confusion_Detectionv2/05_agentic_editor/output/demo_*
+
+# Answer keys for evaluation: never committed, never read by the pipeline
+Confusion_Detectionv2/datasets/*/evaluation/

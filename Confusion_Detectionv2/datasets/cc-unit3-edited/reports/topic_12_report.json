@@ -1,0 +1,17 @@
+{
+  "topic_id": 12,
+  "assigned_slide_ids": [
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 6 matched questions.\n\nAnswered by the deck: G123 (1 questions, e.g. \"What is the difference between contacting any node and using a routing tier?\").\n\nAnswered by the deck: G46 (3 questions, e.g. \"What happens in ZooKeeper when partitions move between nodes?\").\n\nAnswered by the deck: G73 (2 questions, e.g. \"What are the main reasons for replicating data?\").",
+  "gaps": []
+}

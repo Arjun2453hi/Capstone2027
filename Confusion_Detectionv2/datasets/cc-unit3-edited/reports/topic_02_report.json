@@ -1,0 +1,21 @@
+{
+  "topic_id": 2,
+  "assigned_slide_ids": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 9 matched questions.\n\nAnswered by the deck: G58 (2 questions, e.g. \"What does it mean that cloud storage is a service model?\").\n\nAnswered by the deck: G7 (9 questions, e.g. \"Why should cloud storage be independent of the VM the application runs on?\").",
+  "gaps": []
+}

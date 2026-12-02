@@ -58,23 +58,9 @@ The browser test checks previews, approval/reset, tabs, evaluation form
 download/upload, Activity and desktop/mobile overflow. It makes no model
 calls. Screenshots are saved under `.cache/editor-ui/`.
 
-## Legacy Streamlit demo
-
-Setup, API keys and how to run the live demo are in the project README:
-[`Confusion_Detectionv2/README.md`](../README.md).
-
-Short version, from `Confusion_Detectionv2`:
-
-```bash
-.venv/bin/streamlit run 05_agentic_editor/app.py
-```
-
-How the editor works (planner, checks, fact-check, applier) and what it
-has achieved so far: [CLAUDE.md](CLAUDE.md).
-
 ## Measurable editor evaluations
 
-The React **Evaluation** page and Streamlit **Editor evaluation** section evaluate current suggestions or
+The React **Evaluation** page evaluates current suggestions or
 saved gap/repair plans, exports a human-review form, and accepts the
 completed form. All evaluation runs offline and uses no Groq tokens.
 

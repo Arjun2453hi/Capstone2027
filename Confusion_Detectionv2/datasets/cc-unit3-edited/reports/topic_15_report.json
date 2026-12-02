@@ -1,0 +1,37 @@
+{
+  "topic_id": 15,
+  "assigned_slide_ids": [
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137
+  ],
+  "discovered_slide_ids": [
+    132
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.95,
+  "report_text": "Judged by question group (grouped.py): 9 matched questions.\n\nGap t15-g1 (complete_omission, low priority, confidence 0.95, after slide 133): Motivation for Multi-Leader Replication. The deck explains multi‑leader challenges and conflict avoidance (slides 133/141) but never states why a system would choose to have multiple leaders that can accept writes. Fix: Add a slide after slide 133 that outlines the benefits of multi‑leader replication such as higher availability, lower write latency, geographic distribution, and write scalability.\n\nAnswered by the deck: G85 (2 questions, e.g. \"Why would a system allow more than one leader to accept writes?\").\n\nAnswered by the deck: G5 (10 questions, e.g. \"What is the risk of asynchronous replication if the leader fails?\").\n\nAnswered by the deck: G28 (4 questions, e.g. \"How does the quorum condition relate to fault tolerance?\").",
+  "gaps": [
+    {
+      "gap_id": "t15-g1",
+      "title": "Motivation for Multi-Leader Replication",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why would a system allow more than one leader to accept writes?"
+      ],
+      "explanation": "The deck explains multi‑leader challenges and conflict avoidance (slides 133/141) but never states why a system would choose to have multiple leaders that can accept writes.",
+      "suggested_fix": "Add a slide after slide 133 that outlines the benefits of multi‑leader replication such as higher availability, lower write latency, geographic distribution, and write scalability.",
+      "related_slide_ids": [
+        132
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 132
+    }
+  ]
+}

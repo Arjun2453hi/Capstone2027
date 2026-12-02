@@ -1,0 +1,38 @@
+{
+  "topic_id": 0,
+  "assigned_slide_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "discovered_slide_ids": [
+    3
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.95,
+  "report_text": "Judged by question group (grouped.py): 7 matched questions.\n\nGap t00-g1 (shallow_coverage, confidence 0.95, after slide 4, re-checked against a deck-wide keyword search): File storage architecture and scaling limitations vs object storage. The deck covers object storage (slides 7, 53) and block virtualization, but provides no description of file storage's hierarchical directory model, block allocation, or why its performance degrades at large scale, nor a direct comparison with object storage. Fix: Add a slide explaining file storage concepts, its directory hierarchy, block allocation, scaling bottlenecks, and a side‑by‑side comparison with object storage.\n\nAnswered by the deck: G34 (3 questions, e.g. \"Why is block storage a good fit for databases?\").\n\nAnswered by the deck: G35 (3 questions, e.g. \"Why is unstructured data harder to store in a database than structured data?\").",
+  "gaps": [
+    {
+      "gap_id": "t00-g1",
+      "title": "File storage architecture and scaling limitations vs object storage",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does file storage organise data, and why does it get slow at large scale?",
+        "How is object storage different from file storage in how it organises data?"
+      ],
+      "explanation": "The deck covers object storage (slides 7, 53) and block virtualization, but provides no description of file storage's hierarchical directory model, block allocation, or why its performance degrades at large scale, nor a direct comparison with object storage.",
+      "suggested_fix": "Add a slide explaining file storage concepts, its directory hierarchy, block allocation, scaling bottlenecks, and a side‑by‑side comparison with object storage.",
+      "related_slide_ids": [
+        3,
+        52
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 3
+    }
+  ]
+}

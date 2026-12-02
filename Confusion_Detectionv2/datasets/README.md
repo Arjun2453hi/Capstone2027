@@ -29,3 +29,20 @@ Stage 4 is the expensive step: a deck with a few hundred questions needs
 hundreds of Groq calls, more than one free key's daily quota. Run it in
 batches of topics with `--topic-ids`; reports already written are kept,
 and `index.json` always covers every report in the folder.
+
+## Scoring gap reports against an answer key
+
+If a deck has known (seeded) gaps, put an answer key in
+`$D/evaluation/answer_key.json` (git-ignored; the pipeline never reads it;
+format in `04_gap_reporting_agent/src/scoring.py`) and run:
+
+    .venv/bin/python 04_gap_reporting_agent/evaluate_gaps.py --key $D/evaluation/answer_key.json \
+        --questions $D/data/<x>questions.txt --reports $D/reports --out $D/evaluation
+
+It writes `scores.md`/`scores.json` (gap recall, placement, question recall,
+background false-positive rate, fragmentation, gap precision) and
+`triage.json`: main gaps that match no seeded gap, to be labelled `real` or
+`false_alarm` and passed back with `--triage` for an adjusted precision.
+Pass `--reports` once per run of the same pipeline version to get the mean
+and standard deviation across runs; comparing different versions, read the
+per-run columns only.

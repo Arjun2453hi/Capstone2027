@@ -26,7 +26,7 @@ questions it was added for.
 """
 from __future__ import annotations
 
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -67,6 +67,9 @@ class Gap(BaseModel):
     # signal for changing a deck, so the editor skips these unless a gap
     # is asked for by id (grouped.py sets it; older reports are "normal").
     priority: Literal["normal", "low"] = "normal"
+    # The slide a new slide closing this gap should follow (grouped.py);
+    # None in reports written before it was recorded.
+    anchor_slide_id: Optional[int] = None
 
 
 class GapReport(BaseModel):

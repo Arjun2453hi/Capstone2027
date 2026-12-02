@@ -1,0 +1,14 @@
+{
+  "topic_id": 3,
+  "assigned_slide_ids": [
+    27,
+    28,
+    29,
+    30
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 2 matched questions.\n\nAnswered by the deck: G102 (1 questions, e.g. \"How are physical volumes, volume groups and logical volumes related in LVM?\").",
+  "gaps": []
+}

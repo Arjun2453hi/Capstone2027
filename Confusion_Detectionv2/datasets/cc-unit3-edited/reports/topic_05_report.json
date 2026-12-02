@@ -1,0 +1,78 @@
+{
+  "topic_id": 5,
+  "assigned_slide_ids": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "discovered_slide_ids": [
+    52,
+    54,
+    55
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.907,
+  "report_text": "Judged by question group (grouped.py): 15 matched questions.\n\nGap t05-g1 (shallow_coverage, low priority, confidence 0.90, after slide 55): Typical storage location for media files (photos/videos). Slides 4 and 55 mention file storage and object storage but do not explain why unstructured media like photos or videos are usually placed in object storage for scalability, durability, and cost efficiency. Fix: Add a slide that compares file, block, and object storage and explains why media files are typically stored in object storage.\n\nGap t05-g2 (shallow_coverage, low priority, confidence 0.90, after slide 53): HTTP methods for object storage APIs. Slide 53 mentions REST HTTP APIs but does not list the concrete HTTP verbs (GET, PUT, POST, DELETE, HEAD) that clients use to manipulate objects. Fix: Add a slide that enumerates and briefly explains the standard HTTP methods used for object storage operations.\n\nGap t05-g3 (shallow_coverage, low priority, confidence 0.92, after slide 56): Explanation of statelessness in REST messages. Slide 56 mentions that messages are stateless but does not explain why REST messages are defined as such. Fix: Add a slide that explains the concept of statelessness in REST, describing how each request contains all information needed and no server-side session is kept.\n\nAnswered by the deck: G12 (6 questions, e.g. \"Why is object storage described as a flat structure?\").\n\nAnswered by the deck: G113 (1 questions, e.g. \"What are the different ways of accessing Amazon S3?\").\n\nAnswered by the deck: G65 (2 questions, e.g. \"How can I control who can access my objects in S3?\").\n\nAnswered by the deck: G111 (1 questions, e.g. \"How does S3 protect data against device failures?\").\n\nAnswered by the deck: G112 (1 questions, e.g. \"What is the difference between standard storage and Reduced Redundancy Storage in S3?\").\n\nAnswered by the deck: G66 (2 questions, e.g. \"What happens to old versions of an object when versioning is enabled in S3?\").",
+  "gaps": [
+    {
+      "gap_id": "t05-g1",
+      "title": "Typical storage location for media files (photos/videos)",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Where would something like photos or videos usually be stored, and why?"
+      ],
+      "explanation": "Slides 4 and 55 mention file storage and object storage but do not explain why unstructured media like photos or videos are usually placed in object storage for scalability, durability, and cost efficiency.",
+      "suggested_fix": "Add a slide that compares file, block, and object storage and explains why media files are typically stored in object storage.",
+      "related_slide_ids": [
+        3,
+        54
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 54
+    },
+    {
+      "gap_id": "t05-g2",
+      "title": "HTTP methods for object storage APIs",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Which HTTP operations are used to work with objects in object storage?"
+      ],
+      "explanation": "Slide 53 mentions REST HTTP APIs but does not list the concrete HTTP verbs (GET, PUT, POST, DELETE, HEAD) that clients use to manipulate objects.",
+      "suggested_fix": "Add a slide that enumerates and briefly explains the standard HTTP methods used for object storage operations.",
+      "related_slide_ids": [
+        52,
+        55
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 52
+    },
+    {
+      "gap_id": "t05-g3",
+      "title": "Explanation of statelessness in REST messages",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why are REST messages described as stateless?"
+      ],
+      "explanation": "Slide 56 mentions that messages are stateless but does not explain why REST messages are defined as such.",
+      "suggested_fix": "Add a slide that explains the concept of statelessness in REST, describing how each request contains all information needed and no server-side session is kept.",
+      "related_slide_ids": [
+        55
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 55
+    }
+  ]
+}

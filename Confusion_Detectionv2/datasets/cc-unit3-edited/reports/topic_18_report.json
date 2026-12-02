@@ -1,0 +1,13 @@
+{
+  "topic_id": 18,
+  "assigned_slide_ids": [
+    164,
+    165,
+    166
+  ],
+  "discovered_slide_ids": [],
+  "gap_type": "covered",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 5 matched questions.\n\nAnswered by the deck: G16 (6 questions, e.g. \"How can consistency be lost between replicas?\").",
+  "gaps": []
+}

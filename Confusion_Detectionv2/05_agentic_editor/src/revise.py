@@ -125,7 +125,7 @@ def suggest_for_topic(
     the revisions it would trigger). `gap_ids`: plan only these gaps of
     the report (all of them, up to planner.MAX_GAPS_PER_RUN, by default)."""
     earlier = earlier or []
-    # Legacy CLI/Streamlit reuse model objects across topics. Give each task
+    # The CLI reuses model objects across topics. Give each task
     # fresh budgets, shared with its verifier. The web runner owns its runtime.
     runtime = getattr(planner.generator, "runtime", None)
     if runtime is not None and not runtime.managed:

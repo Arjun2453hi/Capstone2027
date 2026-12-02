@@ -1,0 +1,159 @@
+{
+  "topic_id": 17,
+  "assigned_slide_ids": [
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163
+  ],
+  "discovered_slide_ids": [
+    153,
+    155,
+    158,
+    159,
+    160
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.91,
+  "report_text": "Judged by question group (grouped.py): 78 matched questions.\n\nGap t17-g1 (complete_omission, confidence 0.92, after slide 156, re-checked against a deck-wide keyword search): Last‑Write‑Wins: semantics, safety, limitations, clock‑skew effects, and overwriting behavior. Slides 156‑158 introduce last write wins and version numbers but do not explain when it is safe, give concrete examples of data loss (e.g., shopping cart), list databases that use it, or discuss alternatives such as keeping sibling values. Fix: Add a slide that explains the LWW rule, shows a concrete shopping‑cart example, outlines safety criteria, lists systems that employ LWW, compares it with sibling‑value approaches, and mentions alternatives.\n\nGap t17-g2 (shallow_coverage, confidence 0.90, after slide 160): Version vectors: need, structure, conflict detection, and resolution. Slide 160 defines version vectors and shows basic comparison, but it does not explain how they detect conflicts versus timestamps, how clients use them for write‑back, merging after resolution, concrete examples, or which systems employ them. Fix: Add a slide that details conflict detection with version vectors, the merge algorithm after conflicts, example of concurrent writes, their role in eventual consistency, and real‑world database usage.\n\nGap t17-g3 (shallow_coverage, low priority, confidence 0.92, after slide 154): Write quorum failure handling. Slide 154 shows a successful write when two of three replicas ack, but does not explain what occurs when the number of acknowledgments is below the required write quorum w. Fix: Add a slide explaining write quorum requirements, failure cases when acknowledgments are insufficient, and the resulting client error or retry behavior.\n\nGap t17-g4 (shallow_coverage, low priority, confidence 0.88, after slide 161): Read quorum without overlap leading to stale reads. Slide 161 describes the overlap rule w+r>n to guarantee up‑to‑date reads, but it does not describe the situation when the rule is violated and a read may miss the latest write. Fix: Insert a slide illustrating stale‑read scenarios when read quorum does not intersect the write quorum and how consistency degrades.\n\nGap t17-g5 (shallow_coverage, low priority, confidence 0.94, after slide 159): Reason for choosing odd quorum size. Slide 159 mentions using an odd n (e.g., 3 or 5) but does not explain that an odd number avoids tie votes and ensures a clear majority for quorum decisions. Fix: Add a slide after slide 159 that explains that an odd quorum size prevents split votes, guarantees a strict majority, and simplifies quorum calculations.\n\nAnswered by the deck: G26 (4 questions, e.g. \"Why are reads faster but writes slower with a term-partitioned global index?\").\n\nAnswered by the deck: G88 (2 questions, e.g. \"How does the client pick the newest value from the r responses?\").\n\nAnswered by the deck: G29 (4 questions, e.g. \"What happens when one replica is down during a write?\").\n\nAnswered by the deck: G86 (2 questions, e.g. \"How is the anti-entropy process different from read repair?\").\n\nAnswered by the deck: G131 (1 questions, e.g. \"What does it mean for one operation to happen before another?\").\n\nAnswered by the deck: G20 (5 questions, e.g. \"Why do writes reported as successful still get lost with last write wins?\").\n\nAnswered by the deck: G138 (1 questions, e.g. \"Why would someone choose a small w and a large r?\").\n\nAnswered by the deck: G89 (2 questions, e.g. \"Is the rule really w + r > n, and why does that matter?\").\n\nAnswered by the deck: G22 (5 questions, e.g. \"What does it mean if one version vector is greater than another?\").\n\nAnswered by the deck: G4 (10 questions, e.g. \"Why isn't a single version number enough when there are multiple replicas?\").\n\nAnswered by the deck: G133 (1 questions, e.g. \"What happens if w and r are both 1 with three replicas?\").\n\nAnswered by the deck: G134 (1 questions, e.g. \"Can you explain quorums with a simple picture in words?\").\n\nAnswered by the deck: G30 (4 questions, e.g. \"Why does a write quorum alone not guarantee consistent reads?\").\n\nAnswered by the deck: G52 (3 questions, e.g. \"Can you show with n = 3 why two writes and two reads are enough?\").\n\nAnswered by the deck: G87 (2 questions, e.g. \"If n = 5, what values of w and r guarantee an up-to-date read?\").",
+  "gaps": [
+    {
+      "gap_id": "t17-g1",
+      "title": "Last‑Write‑Wins: semantics, safety, limitations, clock‑skew effects, and overwriting behavior",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How does clock skew make last write wins pick the wrong value?",
+        "What happens if a node's clock is ahead of the others under last write wins?",
+        "Why are clock differences between nodes a problem for last write wins?",
+        "Does last write wins guarantee all replicas end up the same?",
+        "How can I use last write wins safely?",
+        "Can you give an example where last write wins loses a user's update?",
+        "How does last write wins know which write is 'recent' if the writes are concurrent?",
+        "How does last write wins decide which write is the most recent, and why does it lose data?",
+        "Why does last write wins ignore whether writes are concurrent?",
+        "When is it acceptable to use last write wins?",
+        "Which databases use last write wins?",
+        "Is last write wins the same as using version numbers?",
+        "If two clients write at the same moment, which one does last write wins keep?",
+        "What timestamps are used in last write wins?",
+        "Can last write wins work if each key is only written once?",
+        "What does last write wins do with concurrent writes?",
+        "How does last write wins compare with keeping sibling values?",
+        "What is the alternative to last write wins for concurrent writes?",
+        "What happens to a shopping cart under last write wins if two people add items at once?",
+        "What does 'older values are overwritten and discarded' mean in practice?"
+      ],
+      "explanation": "Slides 156‑158 introduce last write wins and version numbers but do not explain when it is safe, give concrete examples of data loss (e.g., shopping cart), list databases that use it, or discuss alternatives such as keeping sibling values.",
+      "suggested_fix": "Add a slide that explains the LWW rule, shows a concrete shopping‑cart example, outlines safety criteria, lists systems that employ LWW, compares it with sibling‑value approaches, and mentions alternatives.",
+      "related_slide_ids": [
+        81,
+        123,
+        126,
+        155,
+        156,
+        157,
+        170
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 155
+    },
+    {
+      "gap_id": "t17-g2",
+      "title": "Version vectors: need, structure, conflict detection, and resolution",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why isn't a single version number enough when there are multiple replicas?",
+        "Why do we need a version per replica and not just per key?",
+        "Why do version vectors grow with the number of replicas?",
+        "How do version vectors detect conflicts that timestamps can't?",
+        "How does a client use a version vector when it writes back?",
+        "How are version vectors merged after a conflict is resolved?",
+        "What is the role of version vectors in eventual consistency?",
+        "How do version vectors capture the happens-before relationship?",
+        "How do you compare two version vectors to tell if writes are concurrent?",
+        "Which databases use version vectors?",
+        "How do version vectors work in leaderless replication with read repair?",
+        "How does a version vector help merge sibling values?",
+        "Can you walk through two concurrent writes on different replicas using version vectors?"
+      ],
+      "explanation": "Slide 160 defines version vectors and shows basic comparison, but it does not explain how they detect conflicts versus timestamps, how clients use them for write‑back, merging after resolution, concrete examples, or which systems employ them.",
+      "suggested_fix": "Add a slide that details conflict detection with version vectors, the merge algorithm after conflicts, example of concurrent writes, their role in eventual consistency, and real‑world database usage.",
+      "related_slide_ids": [
+        113,
+        152,
+        157,
+        159
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 159
+    },
+    {
+      "gap_id": "t17-g3",
+      "title": "Write quorum failure handling",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens to a write if fewer than w replicas acknowledge it?"
+      ],
+      "explanation": "Slide 154 shows a successful write when two of three replicas ack, but does not explain what occurs when the number of acknowledgments is below the required write quorum w.",
+      "suggested_fix": "Add a slide explaining write quorum requirements, failure cases when acknowledgments are insufficient, and the resulting client error or retry behavior.",
+      "related_slide_ids": [
+        153,
+        160
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 153
+    },
+    {
+      "gap_id": "t17-g4",
+      "title": "Read quorum without overlap leading to stale reads",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What happens if the replicas that have the latest write are not part of the read?"
+      ],
+      "explanation": "Slide 161 describes the overlap rule w+r>n to guarantee up‑to‑date reads, but it does not describe the situation when the rule is violated and a read may miss the latest write.",
+      "suggested_fix": "Insert a slide illustrating stale‑read scenarios when read quorum does not intersect the write quorum and how consistency degrades.",
+      "related_slide_ids": [
+        154,
+        160
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 160
+    },
+    {
+      "gap_id": "t17-g5",
+      "title": "Reason for choosing odd quorum size",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why is n usually chosen as an odd number?"
+      ],
+      "explanation": "Slide 159 mentions using an odd n (e.g., 3 or 5) but does not explain that an odd number avoids tie votes and ensures a clear majority for quorum decisions.",
+      "suggested_fix": "Add a slide after slide 159 that explains that an odd quorum size prevents split votes, guarantees a strict majority, and simplifies quorum calculations.",
+      "related_slide_ids": [
+        158
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 158
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "topic_id": 11,
+  "assigned_slide_ids": [
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "discovered_slide_ids": [
+    99
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 14 matched questions.\n\nGap t11-g1 (complete_omission, low priority, confidence 0.90, after slide 100): Swift zones concept. No slide mentions zones (availability zones) in Swift, so students lack this context. Fix: Insert a slide explaining Swift zones, their purpose for fault isolation and data distribution.\n\nAnswered by the deck: G71 (2 questions, e.g. \"How does Swift keep three replicas of every object?\").\n\nAnswered by the deck: G11 (8 questions, e.g. \"How is vertical partitioning different from horizontal partitioning?\").\n\nAnswered by the deck: G72 (2 questions, e.g. \"How does adding a random number to a hot key help, and what does it cost on reads?\").",
+  "gaps": [
+    {
+      "gap_id": "t11-g1",
+      "title": "Swift zones concept",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What are zones in Swift and why are they used?"
+      ],
+      "explanation": "No slide mentions zones (availability zones) in Swift, so students lack this context.",
+      "suggested_fix": "Insert a slide explaining Swift zones, their purpose for fault isolation and data distribution.",
+      "related_slide_ids": [
+        65,
+        99
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 99
+    }
+  ]
+}

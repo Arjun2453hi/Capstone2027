@@ -1,0 +1,39 @@
+{
+  "topic_id": 9,
+  "assigned_slide_ids": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90
+  ],
+  "discovered_slide_ids": [
+    87
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.95,
+  "report_text": "Judged by question group (grouped.py): 26 matched questions.\n\nGap t09-g1 (complete_omission, confidence 0.95, after slide 88): Consistent Hashing Walkthrough and Proxy Routing Example. Slides describe the algorithm, virtual nodes and capacity weighting but never show a concrete numeric walkthrough, so students lack a concrete illustration of how keys map to servers. Fix: Insert a slide that walks through a small numeric example (e.g., three servers, a few keys) mapping hashes onto the ring and showing key placement and movement.\n\nAnswered by the deck: G14 (6 questions, e.g. \"What happens to a failed server's keys in consistent hashing?\").\n\nAnswered by the deck: G25 (4 questions, e.g. \"How does consistent hashing solve the rehashing problem from the earlier slide?\").\n\nAnswered by the deck: G119 (1 questions, e.g. \"If I go from four servers to five, roughly what fraction of keys move?\").\n\nAnswered by the deck: G121 (1 questions, e.g. \"How do you look up a key quickly on the ring?\").\n\nAnswered by the deck: G18 (5 questions, e.g. \"What is the rule that links a key to a server on the ring?\").\n\nAnswered by the deck: G120 (1 questions, e.g. \"The slide says the ring is like an encyclopedia. How does it actually find where an object is stored?\").\n\nNot judged (no verdict in the reply): 10 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t09-g1",
+      "title": "Consistent Hashing Walkthrough and Proxy Routing Example",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Can you give a small numeric example of consistent hashing with three servers?",
+        "How does a proxy server use the ring to serve a request?"
+      ],
+      "explanation": "Slides describe the algorithm, virtual nodes and capacity weighting but never show a concrete numeric walkthrough, so students lack a concrete illustration of how keys map to servers.",
+      "suggested_fix": "Insert a slide that walks through a small numeric example (e.g., three servers, a few keys) mapping hashes onto the ring and showing key placement and movement.",
+      "related_slide_ids": [
+        14,
+        86,
+        87
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 87
+    }
+  ]
+}

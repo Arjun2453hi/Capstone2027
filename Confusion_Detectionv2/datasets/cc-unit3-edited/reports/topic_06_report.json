@@ -1,0 +1,33 @@
+{
+  "topic_id": 6,
+  "assigned_slide_ids": [
+    64,
+    65,
+    66
+  ],
+  "discovered_slide_ids": [
+    64
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.95,
+  "report_text": "Judged by question group (grouped.py): 12 matched questions.\n\nGap t06-g1 (complete_omission, low priority, confidence 0.95, after slide 65): Swift vs S3 design differences. Slides describe Swift architecture but never compare it to Amazon S3, leaving students without a contrast. Fix: Add a slide comparing Swift and S3 design principles, APIs, and data placement models.\n\nAnswered by the deck: G67 (2 questions, e.g. \"What are accounts, containers and objects in OpenStack Swift?\").\n\nAnswered by the deck: G9 (9 questions, e.g. \"How many partitions does a Swift cluster have, and how is that chosen?\").",
+  "gaps": [
+    {
+      "gap_id": "t06-g1",
+      "title": "Swift vs S3 design differences",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How is Swift's design different from S3's?"
+      ],
+      "explanation": "Slides describe Swift architecture but never compare it to Amazon S3, leaving students without a contrast.",
+      "suggested_fix": "Add a slide comparing Swift and S3 design principles, APIs, and data placement models.",
+      "related_slide_ids": [
+        63,
+        64
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 64
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "topic_id": 4,
+  "assigned_slide_ids": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "discovered_slide_ids": [
+    31,
+    32,
+    37,
+    38
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.875,
+  "report_text": "Judged by question group (grouped.py): 44 matched questions.\n\nGap t04-g1 (complete_omission, confidence 0.85, after slide 32): Practical analogies and cloud provider motivations for thin provisioning. Slides define thin provisioning and its benefits but provide no real‑world analogy and do not discuss why cloud providers adopt it, leaving a conceptual and motivational gap. Fix: Insert a slide that uses an everyday analogy (e.g., hotel overbooking) and explains cloud provider advantages such as cost efficiency, elasticity, and multi‑tenant resource sharing.\n\nGap t04-g2 (shallow_coverage, confidence 0.90, after slide 32): Limits of over‑provisioning in thin provisioning. Slides 32 and 33 explain that logical units can present more capacity and that over‑subscription can cause write failures, but they never state how much extra capacity can safely be promised. Fix: Add a slide that outlines typical over‑commit ratios, factors that affect safe limits, and guidelines for deciding how much capacity can be promised.\n\nGap t04-g3 (shallow_coverage, low priority, confidence 0.85, after slide 38, re-checked against a deck-wide keyword search): Caching in distributed file systems. Slide 41 describes the operation of a distributed file system but does not discuss any caching mechanisms or their purpose. Fix: Add a slide that explains caching strategies in distributed file systems and how they improve read performance.\n\nGap t04-g4 (shallow_coverage, low priority, confidence 0.90, after slide 39, re-checked against a deck-wide keyword search): Single data store bottleneck in scaled‑out applications. No slide addresses the concept that a single storage node can limit overall system throughput despite horizontal scaling of the application. Fix: Add a slide explaining how a single storage point can become a performance bottleneck and introduce partitioning/sharding as mitigation.\n\nGap t04-g5 (shallow_coverage, low priority, confidence 0.85, after slide 33): Performance impact of thin provisioning when allocating new blocks. Slide 33 discusses risks, monitoring and operations of thin provisioning but does not explain how allocating new blocks impacts performance, such as latency or throughput changes. Fix: Add a slide after slide 33 that explains the performance characteristics of thin provisioning, including allocation latency and potential impact on I/O performance.\n\nAnswered by the deck: G103 (1 questions, e.g. \"What is the difference between allocated capacity and used capacity?\").\n\nAnswered by the deck: G62 (2 questions, e.g. \"What does 'provisioning decisions not bound by currently available storage' mean?\").\n\nAnswered by the deck: G105 (1 questions, e.g. \"Why is over-subscribing storage risky?\").\n\nAnswered by the deck: G41 (3 questions, e.g. \"What does a storage admin do when a thin pool is almost full?\").\n\nAnswered by the deck: G60 (2 questions, e.g. \"What are the disadvantages of thin provisioning?\").\n\nAnswered by the deck: G61 (2 questions, e.g. \"What does the host see as its disk size under thin provisioning?\").\n\nAnswered by the deck: G8 (9 questions, e.g. \"What alerts or thresholds are used to avoid running out of space in thin provisioning?\").\n\nAnswered by the deck: G40 (3 questions, e.g. \"What does storage virtualization hide from the application?\").\n\nAnswered by the deck: G39 (3 questions, e.g. \"How does host-based block virtualization combine multiple disks into one pool?\").\n\nAnswered by the deck: G42 (3 questions, e.g. \"Why are distributed metadata systems more complex than centralized ones?\").\n\nAnswered by the deck: G104 (1 questions, e.g. \"What makes Lustre suitable for very large clusters?\").\n\nAnswered by the deck: G108 (1 questions, e.g. \"How does a client read a file in Lustre?\").\n\nAnswered by the deck: G63 (2 questions, e.g. \"What is a storage brick in GlusterFS?\").\n\nAnswered by the deck: G64 (2 questions, e.g. \"What does 'partition space mapped to physical locations' mean?\").\n\nAnswered by the deck: G106 (1 questions, e.g. \"What do translators do in GlusterFS?\").\n\nAnswered by the deck: G107 (1 questions, e.g. \"What is the difference between in-band and out-of-band appliance virtualization?\").",
+  "gaps": [
+    {
+      "gap_id": "t04-g1",
+      "title": "Practical analogies and cloud provider motivations for thin provisioning",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Can you explain thin provisioning with a real-life analogy?",
+        "Why is thin provisioning also called virtual provisioning?",
+        "Why would a cloud provider use thin provisioning?",
+        "What is over-subscription in thin provisioning?"
+      ],
+      "explanation": "Slides define thin provisioning and its benefits but provide no real‑world analogy and do not discuss why cloud providers adopt it, leaving a conceptual and motivational gap.",
+      "suggested_fix": "Insert a slide that uses an everyday analogy (e.g., hotel overbooking) and explains cloud provider advantages such as cost efficiency, elasticity, and multi‑tenant resource sharing.",
+      "related_slide_ids": [
+        31,
+        32
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 31
+    },
+    {
+      "gap_id": "t04-g2",
+      "title": "Limits of over‑provisioning in thin provisioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "If logical units show more capacity than physically exists, what happens when it fills up?",
+        "How much more capacity can be promised than physically exists?"
+      ],
+      "explanation": "Slides 32 and 33 explain that logical units can present more capacity and that over‑subscription can cause write failures, but they never state how much extra capacity can safely be promised.",
+      "suggested_fix": "Add a slide that outlines typical over‑commit ratios, factors that affect safe limits, and guidelines for deciding how much capacity can be promised.",
+      "related_slide_ids": [
+        31
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 31
+    },
+    {
+      "gap_id": "t04-g3",
+      "title": "Caching in distributed file systems",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why do distributed file systems cache recently accessed blocks?"
+      ],
+      "explanation": "Slide 41 describes the operation of a distributed file system but does not discuss any caching mechanisms or their purpose.",
+      "suggested_fix": "Add a slide that explains caching strategies in distributed file systems and how they improve read performance.",
+      "related_slide_ids": [
+        37
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 37
+    },
+    {
+      "gap_id": "t04-g4",
+      "title": "Single data store bottleneck in scaled‑out applications",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why can a single data store become a bottleneck even when the application scales out?"
+      ],
+      "explanation": "No slide addresses the concept that a single storage node can limit overall system throughput despite horizontal scaling of the application.",
+      "suggested_fix": "Add a slide explaining how a single storage point can become a performance bottleneck and introduce partitioning/sharding as mitigation.",
+      "related_slide_ids": [
+        38,
+        74
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 38
+    },
+    {
+      "gap_id": "t04-g5",
+      "title": "Performance impact of thin provisioning when allocating new blocks",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How does thin provisioning affect performance when new blocks are allocated?"
+      ],
+      "explanation": "Slide 33 discusses risks, monitoring and operations of thin provisioning but does not explain how allocating new blocks impacts performance, such as latency or throughput changes.",
+      "suggested_fix": "Add a slide after slide 33 that explains the performance characteristics of thin provisioning, including allocation latency and potential impact on I/O performance.",
+      "related_slide_ids": [
+        32
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 32
+    }
+  ]
+}

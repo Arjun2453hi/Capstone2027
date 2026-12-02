@@ -1,0 +1,59 @@
+{
+  "topic_id": 8,
+  "assigned_slide_ids": [
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83
+  ],
+  "discovered_slide_ids": [
+    78,
+    82
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.93,
+  "report_text": "Judged by question group (grouped.py): 13 matched questions.\n\nGap t08-g1 (shallow_coverage, low priority, confidence 0.96, after slide 83): Range query inefficiency with hash partitioning. Slide 83 introduces hash partitioning and its even distribution but does not explain that hashing destroys key order, so range queries must touch all partitions, making them inefficient. Fix: Add a slide after 83 explaining that hash partitioning breaks ordering, requiring full scans for range queries, with examples and performance impact.\n\nGap t08-g2 (complete_omission, low priority, confidence 0.90, after slide 79): Vertical vs horizontal partitioning. Slide 79 describes horizontal partitioning and random assignment but does not mention vertical partitioning at all. Fix: Insert a slide that describes vertical partitioning, contrasts it with horizontal partitioning, and gives examples.\n\nAnswered by the deck: G70 (2 questions, e.g. \"How is the Swift ring similar to consistent hashing?\").\n\nAnswered by the deck: G118 (1 questions, e.g. \"How does a composite key like (user_id, timestamp) help with range queries?\").\n\nAnswered by the deck: G44 (3 questions, e.g. \"Why can key-range partitioning create hot spots, for example with timestamps?\").\n\nAnswered by the deck: G116 (1 questions, e.g. \"What is the goal of schema-based partitioning?\").\n\nAnswered by the deck: G69 (2 questions, e.g. \"Why isn't random assignment of records to nodes used much, even though it spreads data evenly?\").\n\nNot judged (no verdict in the reply): 1 question(s).",
+  "gaps": [
+    {
+      "gap_id": "t08-g1",
+      "title": "Range query inefficiency with hash partitioning",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why does hash partitioning make range queries inefficient?"
+      ],
+      "explanation": "Slide 83 introduces hash partitioning and its even distribution but does not explain that hashing destroys key order, so range queries must touch all partitions, making them inefficient.",
+      "suggested_fix": "Add a slide after 83 explaining that hash partitioning breaks ordering, requiring full scans for range queries, with examples and performance impact.",
+      "related_slide_ids": [
+        82
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 82
+    },
+    {
+      "gap_id": "t08-g2",
+      "title": "Vertical vs horizontal partitioning",
+      "gap_type": "complete_omission",
+      "questions": [
+        "How is vertical partitioning different from horizontal partitioning?"
+      ],
+      "explanation": "Slide 79 describes horizontal partitioning and random assignment but does not mention vertical partitioning at all.",
+      "suggested_fix": "Insert a slide that describes vertical partitioning, contrasts it with horizontal partitioning, and gives examples.",
+      "related_slide_ids": [
+        77,
+        78
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 78
+    }
+  ]
+}

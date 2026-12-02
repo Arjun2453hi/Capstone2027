@@ -1,0 +1,56 @@
+{
+  "topic_id": 14,
+  "assigned_slide_ids": [
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129
+  ],
+  "discovered_slide_ids": [
+    121,
+    126
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 42 matched questions.\n\nGap t14-g1 (shallow_coverage, confidence 0.90, after slide 122): Client reconfiguration after leader failover. Slide 122 mentions that clients need to be reconfigured to send writes to the new leader, but it does not explain how clients discover the new leader or how the reconfiguration is performed. Fix: Add a slide describing mechanisms (e.g., service registry, DNS updates, client library failover logic) that inform clients of the new leader and how they switch.\n\nGap t14-g2 (complete_omission, low priority, confidence 0.95, after slide 127): Fencing of old leader during failover. None of the shown slides (124-127) explain the concept of fencing or why the old leader must be fenced before rejoining the cluster. Fix: Add a slide after slide 127 that defines fencing, explains its purpose to prevent split-brain and stale writes, and shows typical implementation methods (e.g., lease, quorum, network partition handling).\n\nAnswered by the deck: G21 (5 questions, e.g. \"What is the difference between manual and automatic failover?\").\n\nAnswered by the deck: G128 (1 questions, e.g. \"What is split brain and how does it happen during failover?\").\n\nAnswered by the deck: G130 (1 questions, e.g. \"How does a consensus algorithm help choose the leader?\").\n\nAnswered by the deck: G83 (2 questions, e.g. \"What happens if two nodes both think they are the leader?\").\n\nAnswered by the deck: G48 (3 questions, e.g. \"Why is failover described as a risky process?\").\n\nAnswered by the deck: G49 (3 questions, e.g. \"What goes wrong if the timeout is too short?\").\n\nAnswered by the deck: G79 (2 questions, e.g. \"What timeout is used to decide the leader is dead?\").\n\nAnswered by the deck: G80 (2 questions, e.g. \"What happens to reads during failover?\").\n\nAnswered by the deck: G81 (2 questions, e.g. \"Why can't the database just look at which write arrived last?\").\n\nAnswered by the deck: G84 (2 questions, e.g. \"What happens to writes that the old leader accepted but didn't replicate?\").\n\nAnswered by the deck: G129 (1 questions, e.g. \"What does reading your own writes guarantee to a user?\").\n\nAnswered by the deck: G78 (2 questions, e.g. \"Why do read-only queries to followers cause replication lag problems?\").\n\nAnswered by the deck: G50 (3 questions, e.g. \"What does strict consistency require of a read?\").\n\nAnswered by the deck: G51 (3 questions, e.g. \"How do monotonic reads prevent a user from seeing older data after newer data?\").",
+  "gaps": [
+    {
+      "gap_id": "t14-g1",
+      "title": "Client reconfiguration after leader failover",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "How do clients find out who the new leader is?",
+        "How is the system reconfigured to use the new leader?"
+      ],
+      "explanation": "Slide 122 mentions that clients need to be reconfigured to send writes to the new leader, but it does not explain how clients discover the new leader or how the reconfiguration is performed.",
+      "suggested_fix": "Add a slide describing mechanisms (e.g., service registry, DNS updates, client library failover logic) that inform clients of the new leader and how they switch.",
+      "related_slide_ids": [
+        121
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 121
+    },
+    {
+      "gap_id": "t14-g2",
+      "title": "Fencing of old leader during failover",
+      "gap_type": "complete_omission",
+      "questions": [
+        "What is fencing, and why is it needed when the old leader returns?"
+      ],
+      "explanation": "None of the shown slides (124-127) explain the concept of fencing or why the old leader must be fenced before rejoining the cluster.",
+      "suggested_fix": "Add a slide after slide 127 that defines fencing, explains its purpose to prevent split-brain and stale writes, and shows typical implementation methods (e.g., lease, quorum, network partition handling).",
+      "related_slide_ids": [
+        126
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 126
+    }
+  ]
+}

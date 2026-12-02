@@ -1,0 +1,33 @@
+{
+  "topic_id": 10,
+  "assigned_slide_ids": [
+    91,
+    92,
+    93,
+    94
+  ],
+  "discovered_slide_ids": [
+    94
+  ],
+  "gap_type": "shallow_coverage",
+  "confidence": 0.9,
+  "report_text": "Judged by question group (grouped.py): 3 matched questions.\n\nGap t10-g1 (shallow_coverage, low priority, confidence 0.90, after slide 95): Global secondary index write visibility delay. Slide 95 notes that writes to a term‑partitioned global index are slower and more complicated, but it does not explain that writes are eventually consistent and may not be visible immediately after the write. Fix: Add a slide describing the eventual‑consistency model of global secondary indexes, including write propagation latency and how to achieve read‑after‑write consistency if needed.\n\nAnswered by the deck: G43 (3 questions, e.g. \"How does a secondary index let me query DynamoDB differently from the primary key?\").",
+  "gaps": [
+    {
+      "gap_id": "t10-g1",
+      "title": "Global secondary index write visibility delay",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why might a global secondary index not show a write that was just made?"
+      ],
+      "explanation": "Slide 95 notes that writes to a term‑partitioned global index are slower and more complicated, but it does not explain that writes are eventually consistent and may not be visible immediately after the write.",
+      "suggested_fix": "Add a slide describing the eventual‑consistency model of global secondary indexes, including write propagation latency and how to achieve read‑after‑write consistency if needed.",
+      "related_slide_ids": [
+        94
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 94
+    }
+  ]
+}

@@ -91,7 +91,7 @@ EDITOR_HARNESS_MAX_RETRY_DELAY_SECONDS=30
 Tune request limits to the actual model/account limits, with the evaluator
 and recorded failures guiding changes. Increasing a budget does not
 increase Groq's provider quota. Invalid/nonpositive settings fail startup;
-attempts cannot exceed three. CLI/Streamlit tasks receive fresh budgets
+attempts cannot exceed three. CLI tasks receive fresh budgets
 per topic, shared between generation, fact-check and revision.
 
 ## Guardrail boundaries

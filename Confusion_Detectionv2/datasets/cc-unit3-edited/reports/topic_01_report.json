@@ -1,0 +1,95 @@
+{
+  "topic_id": 1,
+  "assigned_slide_ids": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "discovered_slide_ids": [
+    7,
+    10,
+    12
+  ],
+  "gap_type": "complete_omission",
+  "confidence": 0.96,
+  "report_text": "Judged by question group (grouped.py): 40 matched questions.\n\nGap t01-g1 (shallow_coverage, confidence 0.97, after slide 13): RAID Levels: Mechanics, Trade‑offs, Capacity, and Reliability. Slides 11 and 13 mention RAID and give a brief overview of each level, but they do not explain striping, mirroring, parity mechanics, capacity calculations, selection criteria for workloads, or detailed trade‑offs. Fix: Add a comprehensive RAID overview slide that defines striping, mirroring, parity, shows example data layouts, capacity formulas, and discusses performance vs. redundancy trade‑offs for each level.\n\nGap t01-g2 (shallow_coverage, confidence 0.95, after slide 8): Comparison of DAS, NAS, and SAN. Slide 8 lists SAN and DAS as storage architectures but does not elaborate on the advantages of SAN such as shared access, scalability, and performance. Fix: Add a slide that outlines the benefits of SAN compared to directly attached storage.\n\nGap t01-g3 (complete_omission, low priority, confidence 0.95, after slide 11): Write‑Ahead Logging (WAL) low‑level description. None of the shown slides cover Write‑Ahead Logging; the deck focuses on storage virtualization and RAID. Fix: Insert a slide after slide 11 that introduces WAL, explains its low‑level nature, and its role in durability.\n\nAnswered by the deck: G55 (2 questions, e.g. \"What does the controller between the disks and the ports do in a storage subsystem?\").\n\nAnswered by the deck: G100 (1 questions, e.g. \"How does RAID 1 mirroring protect data?\").\n\nAnswered by the deck: G36 (3 questions, e.g. \"How does RAID improve read performance?\").\n\nAnswered by the deck: G37 (3 questions, e.g. \"Why would someone choose RAID 5 over RAID 1?\").\n\nAnswered by the deck: G96 (1 questions, e.g. \"What are the three parts of disk latency?\").\n\nAnswered by the deck: G38 (3 questions, e.g. \"Who builds the ring and how is it shared with all nodes?\").\n\nAnswered by the deck: G57 (2 questions, e.g. \"How are servers placed on the ring?\").\n\nAnswered by the deck: G99 (1 questions, e.g. \"How does the ring handle a failed disk?\").\n\nAnswered by the deck: G56 (2 questions, e.g. \"How are account and container databases located using the ring?\").",
+  "gaps": [
+    {
+      "gap_id": "t01-g1",
+      "title": "RAID Levels: Mechanics, Trade‑offs, Capacity, and Reliability",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "What is striping, and which RAID levels use it?",
+        "How are RAID levels chosen based on the required redundancy and performance?",
+        "Which RAID level would be used for a database server, and why?",
+        "Can you compare the RAID levels in terms of speed, redundancy and capacity?",
+        "Which RAID level gives the best performance, and which gives the best protection?",
+        "What are the trade-offs between the different RAID levels?",
+        "What does it mean that RAID combines disks into logical units?",
+        "How does RAID 0 store data across disks?",
+        "Can you give a simple example of how data is spread across disks in each RAID level?",
+        "Why is the parity disk a bottleneck in RAID 4?",
+        "What is parity in RAID and how does it help recover data?",
+        "The slide names RAID 0, RAID 1 and RAID 4 but doesn't explain them. What does each one do?",
+        "What is RAID 10 and how is it related to RAID 0 and RAID 1?",
+        "Why does RAID 1 only give half the usable capacity?",
+        "If I have four 1 TB disks, how much usable space do I get with RAID 0, 1 and 5?",
+        "Why is RAID 0 called RAID if it has no redundancy?",
+        "Does RAID replace the need for backups?",
+        "What happens to my data in RAID 0 if one disk fails?",
+        "How many disks can fail in RAID 5 before data is lost?",
+        "How does a RAID controller rebuild data after a disk is replaced?"
+      ],
+      "explanation": "Slides 11 and 13 mention RAID and give a brief overview of each level, but they do not explain striping, mirroring, parity mechanics, capacity calculations, selection criteria for workloads, or detailed trade‑offs.",
+      "suggested_fix": "Add a comprehensive RAID overview slide that defines striping, mirroring, parity, shows example data layouts, capacity formulas, and discusses performance vs. redundancy trade‑offs for each level.",
+      "related_slide_ids": [
+        9,
+        10,
+        12
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 12
+    },
+    {
+      "gap_id": "t01-g2",
+      "title": "Comparison of DAS, NAS, and SAN",
+      "gap_type": "shallow_coverage",
+      "questions": [
+        "Why would a company choose a SAN instead of directly attached storage?",
+        "What is the main difference between DAS, NAS and SAN?"
+      ],
+      "explanation": "Slide 8 lists SAN and DAS as storage architectures but does not elaborate on the advantages of SAN such as shared access, scalability, and performance.",
+      "suggested_fix": "Add a slide that outlines the benefits of SAN compared to directly attached storage.",
+      "related_slide_ids": [
+        7
+      ],
+      "grouped_by": "agent",
+      "priority": "normal",
+      "anchor_slide_id": 7
+    },
+    {
+      "gap_id": "t01-g3",
+      "title": "Write‑Ahead Logging (WAL) low‑level description",
+      "gap_type": "complete_omission",
+      "questions": [
+        "Why is WAL described as low level?"
+      ],
+      "explanation": "None of the shown slides cover Write‑Ahead Logging; the deck focuses on storage virtualization and RAID.",
+      "suggested_fix": "Insert a slide after slide 11 that introduces WAL, explains its low‑level nature, and its role in durability.",
+      "related_slide_ids": [
+        10,
+        12
+      ],
+      "grouped_by": "agent",
+      "priority": "low",
+      "anchor_slide_id": 10
+    }
+  ]
+}
