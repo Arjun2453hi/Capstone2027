@@ -18,7 +18,7 @@ try {
   // Live demo (default page): Run replays the pipeline, then shows the generated slide.
   await page.getByRole('heading', { name: 'From student questions to a new slide.' }).waitFor();
   await page.getByRole('button', { name: 'Run', exact: true }).click();
-  await page.getByRole('button', { name: 'Run again', exact: true }).waitFor({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Run again', exact: true }).waitFor({ timeout: 40000 });
   await page.locator('.demo-result .slide-image.loaded').nth(1).waitFor({ timeout: 30000 });
   assert.equal(await page.locator('.demo-steps li.done').count(), await page.locator('.demo-steps li').count());
   await page.screenshot({ path: fileURLToPath(new URL('demo-desktop.png', screenshots)), animations: 'disabled' });

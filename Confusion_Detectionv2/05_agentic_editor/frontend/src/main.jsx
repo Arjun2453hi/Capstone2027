@@ -134,7 +134,10 @@ function Presentation({ proposals, gaps }) {
   </main>;
 }
 
-const STEP_MS = 900;
+// The replay takes about 15 seconds; heavier steps get more of it.
+const DEMO_SECONDS = 15;
+const STEP_WEIGHT = { 'Read the deck': 1.5, 'Find the topics': 2, 'Map the student questions': 2, 'Group similar questions': 2,
+  'Find the gap': 3, 'Write a new slide': 3, 'Check and fact-check it': 1.5 };
 
 function LiveDemo({ workspace, proposals, gaps }) {
   // Replays the pipeline from saved results: no model calls, so it is
@@ -158,7 +161,9 @@ function LiveDemo({ workspace, proposals, gaps }) {
   const running = step >= 0 && !done;
   useEffect(() => {
     if (!running) return;
-    const id = setTimeout(() => setStep(s => s + 1), STEP_MS);
+    const total = steps.reduce((sum, [label]) => sum + (STEP_WEIGHT[label] || 2), 0);
+    const ms = 1000 * DEMO_SECONDS * (STEP_WEIGHT[steps[step][0]] || 2) / total;
+    const id = setTimeout(() => setStep(s => s + 1), ms);
     return () => clearTimeout(id);
   }, [step, running]);
   const run = () => setStep(0);
