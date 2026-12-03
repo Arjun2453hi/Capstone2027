@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, CheckCheck, ChevronDown, ChevronRight, Circle, CircleAlert, Clock3, FileText, Layers3, LayoutDashboard, Loader2, PanelLeftClose, Play, Search, ShieldCheck, SlidersHorizontal, Sparkles, Square, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, CheckCheck, ChevronDown, ChevronRight, Circle, CircleAlert, Clock3, FileText, Layers3, LayoutDashboard, Loader2, PanelLeftClose, Play, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Sparkles, Square, X } from 'lucide-react';
 import './styles.css';
 import './contrast.css';
 
@@ -58,7 +58,7 @@ function SlideImage({ src, title, fallback }) {
   }, [enlarged]);
   return <div className={`slide-image ${loaded ? 'loaded' : ''}`}>
     {!failed && !loaded && <div className="image-loading"><Loader2 size={20} className="spin"/> Loading slide</div>}
-    {failed ? <div className="slide-fallback">{fallback || <><FileText/><p>Preview unavailable. Use the slide text below.</p></>}</div> : <img src={src} alt={title} onLoad={() => setLoaded(true)} onError={() => setFailed(true)}/>}
+    {failed ? <div className="slide-fallback">{fallback || <><FileText/><p>Preview unavailable. Use the slide text below.</p></>}</div> : <img src={src} alt={title} loading="lazy" onLoad={() => setLoaded(true)} onError={() => setFailed(true)}/>}
     {!failed && loaded && <button className="slide-zoom" ref={trigger} aria-label={`Enlarge ${title}`} onClick={() => setEnlarged(true)}>Expand <ArrowRight size={12}/></button>}
     {enlarged && createPortal(<div className="preview-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) setEnlarged(false); }}><section className="preview-dialog" role="dialog" aria-modal="true" aria-label={title}><div><strong>{title}</strong><button ref={closeButton} className="icon-button" aria-label="Close slide preview" onClick={() => setEnlarged(false)}><X size={21}/></button></div><img src={src} alt={title}/></section></div>, document.body)}
   </div>;
@@ -134,9 +134,65 @@ function Presentation({ proposals, gaps }) {
   </main>;
 }
 
+const STEP_MS = 900;
+
+function LiveDemo({ workspace, proposals, gaps }) {
+  // Replays the pipeline from saved results: no model calls, so it is
+  // instant and cannot fail in front of an audience.
+  const choices = proposals.filter(p => p.accepted && p.operation !== 'repair_slide' && gaps[p.gap_id])
+    .sort((a, b) => gaps[b.gap_id].questions.length - gaps[a.gap_id].questions.length);
+  const [choiceId, setChoiceId] = useState(null), [step, setStep] = useState(-1);
+  const p = choices.find(c => c.id === choiceId) || choices[0];
+  const gap = p && gaps[p.gap_id];
+  const summary = workspace.run_summary;
+  const steps = p ? [
+    ['Read the deck', `${workspace.slide_count} slides parsed into titles and bullets`],
+    ['Find the topics', `${workspace.topics.length} topics where the content shifts`],
+    ['Map the student questions', `${workspace.question_count} questions matched to the slides that answer them best`],
+    ...(summary ? [['Group similar questions', `${summary.groups} groups, judged in ${summary.batches} batches`]] : []),
+    ['Find the gap', `${gap.title} · ${plural(gap.questions.length, 'student question')} · ${labels[gap.gap_type]}`],
+    ['Write a new slide', `${opLabels[p.operation]} ${placement(p)}: “${p.title}”`],
+    ['Check and fact-check it', p.revisions ? `Passed after ${plural(p.revisions, 'correction')} by the model` : 'Passed every check'],
+  ] : [];
+  const done = step >= steps.length;
+  const running = step >= 0 && !done;
+  useEffect(() => {
+    if (!running) return;
+    const id = setTimeout(() => setStep(s => s + 1), STEP_MS);
+    return () => clearTimeout(id);
+  }, [step, running]);
+  const run = () => setStep(0);
+  const result = useRef(null);
+  useEffect(() => { if (done) result.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [done]);
+  if (!p) return <main className="present-main"><div className="surface empty-state"><Layers3 size={30}/><h2>No generated slide to show.</h2><p>Run the editor on this deck first.</p></div></main>;
+  const answered = gap.questions.filter(q => p.addresses_questions.includes(q));
+  const rest = gap.questions.filter(q => !p.addresses_questions.includes(q));
+  return <main className="present-main demo-main">
+    <div className="page-heading"><div><div className="eyebrow">LIVE DEMO <span className="eyebrow-rule"/></div><h1>From student questions to a new slide.</h1><p>{workspace.title}{workspace.subtitle ? ` · ${workspace.subtitle}` : ''} · {workspace.slide_count} slides · {workspace.question_count} student questions</p></div></div>
+    <div className="demo-controls">
+      <label><span>Gap to show</span><select value={p.id} disabled={running} onChange={e => { setChoiceId(e.target.value); setStep(-1); }}>{choices.map(c => <option key={c.id} value={c.id}>{gaps[c.gap_id].title} ({plural(gaps[c.gap_id].questions.length, 'question')})</option>)}</select></label>
+      <button className="button primary demo-run" disabled={running} onClick={run}>{running ? <Loader2 size={18} className="spin"/> : done ? <RotateCcw size={18}/> : <Play size={18}/>}{running ? 'Running…' : done ? 'Run again' : 'Run'}</button>
+    </div>
+    <ol className="demo-steps" aria-live="polite">{steps.map(([label, detail], i) => {
+      const state = i < step ? 'done' : i === step && running ? 'active' : 'waiting';
+      return <li key={label} className={state}><span className="demo-icon">{state === 'done' ? <Check size={15}/> : state === 'active' ? <Loader2 size={15} className="spin"/> : <Circle size={11}/>}</span><div><strong>{label}</strong>{state === 'done' && <small>{detail}</small>}</div></li>;
+    })}</ol>
+    {done && <section className="demo-result" aria-label="Generated slide" ref={result}>
+      <div className="demo-why"><span className="eyebrow">THE GAP</span><h2>{gap.title}</h2>{gap.explanation && <p>{gap.explanation}</p>}
+        <span className="eyebrow">STUDENT QUESTIONS IT ANSWERS · {answered.length} OF {gap.questions.length}</span>
+        <ul>{answered.map(q => <li key={q} className="answered">{q}</li>)}{rest.slice(0, Math.max(0, 6 - answered.length)).map(q => <li key={q}>{q}</li>)}</ul>
+        {gap.questions.length > Math.max(6, answered.length) && <small>and {gap.questions.length - Math.max(6, answered.length)} more questions in this gap</small>}</div>
+      <div className="demo-slides">
+        <div className="present-panel"><span className="eyebrow">ORIGINAL · SLIDE {p.after_slide_id + 1}</span><SlideImage src={`/api/slides/${p.after_slide_id}/image`} title={`Original slide ${p.after_slide_id + 1}`}/></div>
+        <div className="present-panel demo-new"><span className="eyebrow">GENERATED · {opLabels[p.operation].toUpperCase()} {placement(p).toUpperCase()}</span><SlideImage src={`/api/proposals/${p.id}/image`} title={p.title} fallback={<div className="text-slide"><h3>{p.title}</h3><ul>{p.bullets.map((b, k) => <li key={k}>{b}</li>)}</ul></div>}/></div>
+      </div>
+    </section>}
+  </main>;
+}
+
 function App() {
   const [workspace, setWorkspace] = useState(null), [proposals, setProposals] = useState([]), [runs, setRuns] = useState([]);
-  const [page, setPage] = useState('teacher'), [topicId, setTopicId] = useState(null), [topic, setTopic] = useState(null);
+  const [page, setPage] = useState('demo'), [topicId, setTopicId] = useState(null), [topic, setTopic] = useState(null);
   const [selectedId, setSelectedId] = useState(null), [search, setSearch] = useState(''), [filter, setFilter] = useState('gaps');
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [exported, setExported] = useState(null);
   const [tab, setTab] = useState('questions'), [metrics, setMetrics] = useState(null), [issues, setIssues] = useState(null), [activeRun, setActiveRun] = useState(null);
@@ -215,7 +271,7 @@ function App() {
       <div className="rail-bottom" title="Local workspace"><span className="online-dot"/><span>Local</span></div>
     </aside>
     <div className="app-body">
-      <header className="topbar"><div className="breadcrumbs"><span className="wordmark">Margin</span><span className="crumb-divider">/</span><span>{workspace.title}</span>{workspace.subtitle && <><ChevronRight size={13}/><span className="muted">{workspace.subtitle}</span></>}</div><div className="view-tabs" role="tablist" aria-label="Views">{[['teacher', 'Teacher review'], ['presentation', 'Presentation']].map(([key, label]) => <button key={key} role="tab" aria-selected={page === key} className={page === key ? 'selected' : ''} onClick={() => setPage(key)}>{label}</button>)}</div><div className="header-actions"><Badge><span className="online-dot"/> {workspace.live_available ? 'Groq connected' : 'Saved workspace'}</Badge><button className="button primary" disabled={busy || !approved.length} onClick={() => act(async () => { const result = await api('/apply', { method: 'POST', body: JSON.stringify({ proposal_ids: approved.map(p => p.id) }) }); setExported(result); setNotice('Your edited deck is ready.'); await refresh(); })}><ArrowDownToLine size={15}/>{busy ? 'Working…' : 'Export deck'}<span className="button-count">{approved.length}</span></button>{!approved.length && <span className="export-hint">Approve a change to enable export</span>}</div></header>
+      <header className="topbar"><div className="breadcrumbs"><span className="wordmark">Margin</span><span className="crumb-divider">/</span><span>{workspace.title}</span>{workspace.subtitle && <><ChevronRight size={13}/><span className="muted">{workspace.subtitle}</span></>}</div><div className="view-tabs" role="tablist" aria-label="Views">{[['demo', 'Live demo'], ['teacher', 'Teacher review'], ['presentation', 'Presentation']].map(([key, label]) => <button key={key} role="tab" aria-selected={page === key} className={page === key ? 'selected' : ''} onClick={() => setPage(key)}>{label}</button>)}</div><div className="header-actions"><Badge><span className="online-dot"/> {workspace.live_available ? 'Groq connected' : 'Saved workspace'}</Badge><button className="button primary" disabled={busy || !approved.length} onClick={() => act(async () => { const result = await api('/apply', { method: 'POST', body: JSON.stringify({ proposal_ids: approved.map(p => p.id) }) }); setExported(result); setNotice('Your edited deck is ready.'); await refresh(); })}><ArrowDownToLine size={15}/>{busy ? 'Working…' : 'Export deck'}<span className="button-count">{approved.length}</span></button>{!approved.length && <span className="export-hint">Approve a change to enable export</span>}</div></header>
       {error && <div role="alert" className="alert error"><CircleAlert size={17}/><span>{error}</span><IconButton title="Dismiss error" onClick={() => setError('')}><X size={15}/></IconButton></div>}
       {notice && <div role="status" className="toast"><Check size={16}/>{notice}</div>}
       {exported && <div className="export-banner"><CheckCheck size={18}/><span>Edited deck ready</span><a href={exported.download_url} download>Download PowerPoint <ArrowDownToLine size={14}/></a><a href={exported.changes_url} download>Change log</a><IconButton title="Dismiss download" onClick={() => setExported(null)}><X size={14}/></IconButton></div>}
@@ -248,6 +304,7 @@ function App() {
 
       {page === 'teacher' && <TeacherReview proposals={proposals} gaps={gapsById} busy={busy} onDecide={(p, d) => act(() => decide(p, d))} onOpen={p => { pendingSelect.current = p.id; if (p.topic_id === topicId) setSelectedId(p.id); setTopicId(p.topic_id); setPage('review'); }}/>}
       {page === 'presentation' && <Presentation proposals={proposals} gaps={gapsById}/>}
+      {page === 'demo' && <LiveDemo workspace={workspace} proposals={proposals} gaps={gapsById}/>}
 
       {page === 'evaluation' && <main className="wide-main"><div className="page-heading"><div><div className="eyebrow">MEASURE THE DIFFERENCE</div><h1>Evidence, before confidence.</h1><p>Track what passed the checks, then measure what actually helped.</p></div><button className="button secondary" onClick={() => act(async () => saveJson('editor-review.json', await api('/evaluation/template')))}><ArrowDownToLine size={15}/>Review form</button></div>
         {metrics ? <><div className="stats-grid"><Metric label="Recorded pass rate" value={percent(metrics.automatic.recorded_pass_rate)} detail={`${fraction(metrics.automatic.recorded_pass_rate)} saved proposals`}/><Metric label="Proposals revised" value={percent(metrics.automatic.revised_proposal_rate)} detail={fraction(metrics.automatic.revised_proposal_rate)}/><Metric label="Human usability" value={percent(metrics.human?.usable_rate_among_reviewed)} detail={metrics.human ? `${fraction(metrics.human.usable_rate_among_reviewed)} fully reviewed` : 'Independent review required'}/><Metric label="Coverage improvement" value={metrics.human?.coverage.improvement_percentage_points == null ? 'Not measured' : `${metrics.human.coverage.improvement_percentage_points.toFixed(1)} pp`} detail={metrics.human ? `${fraction(metrics.human.coverage.paired_review_completion)} questions reviewed` : 'Paired before/after review required'}/></div>

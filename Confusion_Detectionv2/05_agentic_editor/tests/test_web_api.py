@@ -201,3 +201,10 @@ def test_all_gaps_lists_each_gap_with_its_topic_and_questions(client):
     gaps = client.get("/api/gaps").json()
     assert gaps and all({"gap_id", "topic_id", "topic_title", "questions", "title"} <= set(g) for g in gaps)
     assert len({g["gap_id"] for g in gaps}) == len(gaps)
+
+
+def test_workspace_reports_the_gap_run_summary_when_there_is_one(client):
+    data = client.get("/api/workspace").json()
+    assert "run_summary" in data  # None for Unit 2 (agent reports); the grouped reporter's numbers otherwise
+    page = client.get("/")
+    assert page.status_code != 200 or page.headers.get("cache-control") == "no-cache"

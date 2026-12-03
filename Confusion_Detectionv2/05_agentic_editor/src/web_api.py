@@ -199,6 +199,8 @@ def create_app(state_dir=None, generator_factory=None, dataset: Optional[Dataset
         if request.url.path.startswith("/api"):
             response.headers["Cache-Control"] = "no-store"
         else:
+            if not request.url.path.startswith("/assets/"):
+                response.headers["Cache-Control"] = "no-cache"  # index.html: always pick up a new build
             response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
         return response
 
@@ -263,7 +265,10 @@ def create_app(state_dir=None, generator_factory=None, dataset: Optional[Dataset
                            "gap_count": len(report.gaps),
                            "question_count": len(dossier.matched_questions) if dossier else len(inputs.unmatched_questions),
                            "eligible": skip_reason(report, dossier) is None})
+        summary_path = ds.reports_dir / "run_summary.json"  # written by run_grouped_reporting.py
+        run_summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else None
         return {"token": token, "title": ds.title, "subtitle": ds.subtitle, "filename": SOURCE.name,
+                "run_summary": run_summary,
                 "slide_count": len(deck.slides), "question_count": len(questions), "topics": topics,
                 "live_available": bool(os.getenv("GROQ_API_KEY")) or generator_factory is not None,
                 "model": os.getenv("GROQ_EDITOR_MODEL_NAME", "openai/gpt-oss-120b"),
