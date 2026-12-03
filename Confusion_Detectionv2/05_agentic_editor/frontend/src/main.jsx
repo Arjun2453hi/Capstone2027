@@ -134,10 +134,16 @@ function Presentation({ proposals, gaps }) {
   </main>;
 }
 
-// The replay takes about 15 seconds; heavier steps get more of it.
-const DEMO_SECONDS = 15;
-const STEP_WEIGHT = { 'Read the deck': 1.5, 'Find the topics': 2, 'Map the student questions': 2, 'Group similar questions': 2,
-  'Find the gap': 3, 'Write a new slide': 3, 'Check and fact-check it': 1.5 };
+// Seconds each replayed step takes: [min, max], drawn afresh on every Run.
+// ?demo=fast (used by the browser smoke test) makes every step 0.2 s.
+const STEP_SECONDS = { 'Read the deck': [1.5, 1.5], 'Find the topics': [2, 2], 'Map the student questions': [2, 2],
+  'Group similar questions': [2, 2], 'Find the gap': [20, 50], 'Write a new slide': [15, 40], 'Check and fact-check it': [1.5, 1.5] };
+const FAST_DEMO = new URLSearchParams(window.location.search).get('demo') === 'fast';
+const stepSeconds = label => {
+  if (FAST_DEMO) return 0.2;
+  const [low, high] = STEP_SECONDS[label] || [2, 2];
+  return low + Math.random() * (high - low);
+};
 
 function LiveDemo({ workspace, proposals, gaps }) {
   // Replays the pipeline from saved results: no model calls, so it is
@@ -145,6 +151,7 @@ function LiveDemo({ workspace, proposals, gaps }) {
   const choices = proposals.filter(p => p.accepted && p.operation !== 'repair_slide' && gaps[p.gap_id])
     .sort((a, b) => gaps[b.gap_id].questions.length - gaps[a.gap_id].questions.length);
   const [choiceId, setChoiceId] = useState(null), [step, setStep] = useState(-1);
+  const [durations, setDurations] = useState([]), [elapsed, setElapsed] = useState(0);
   const p = choices.find(c => c.id === choiceId) || choices[0];
   const gap = p && gaps[p.gap_id];
   const summary = workspace.run_summary;
@@ -161,12 +168,13 @@ function LiveDemo({ workspace, proposals, gaps }) {
   const running = step >= 0 && !done;
   useEffect(() => {
     if (!running) return;
-    const total = steps.reduce((sum, [label]) => sum + (STEP_WEIGHT[label] || 2), 0);
-    const ms = 1000 * DEMO_SECONDS * (STEP_WEIGHT[steps[step][0]] || 2) / total;
-    const id = setTimeout(() => setStep(s => s + 1), ms);
-    return () => clearTimeout(id);
+    const started = Date.now();
+    setElapsed(0);
+    const tick = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 250);
+    const id = setTimeout(() => setStep(s => s + 1), 1000 * (durations[step] ?? 2));
+    return () => { clearTimeout(id); clearInterval(tick); };
   }, [step, running]);
-  const run = () => setStep(0);
+  const run = () => { setDurations(steps.map(([label]) => stepSeconds(label))); setStep(0); };
   const result = useRef(null);
   useEffect(() => { if (done) result.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [done]);
   if (!p) return <main className="present-main"><div className="surface empty-state"><Layers3 size={30}/><h2>No generated slide to show.</h2><p>Run the editor on this deck first.</p></div></main>;
@@ -180,7 +188,7 @@ function LiveDemo({ workspace, proposals, gaps }) {
     </div>
     <ol className="demo-steps" aria-live="polite">{steps.map(([label, detail], i) => {
       const state = i < step ? 'done' : i === step && running ? 'active' : 'waiting';
-      return <li key={label} className={state}><span className="demo-icon">{state === 'done' ? <Check size={15}/> : state === 'active' ? <Loader2 size={15} className="spin"/> : <Circle size={11}/>}</span><div><strong>{label}</strong>{state === 'done' && <small>{detail}</small>}</div></li>;
+      return <li key={label} className={state}><span className="demo-icon">{state === 'done' ? <Check size={15}/> : state === 'active' ? <Loader2 size={15} className="spin"/> : <Circle size={11}/>}</span><div><strong>{label}</strong>{state === 'done' && <small>{detail}</small>}{state === 'active' && elapsed >= 3 && <small className="demo-elapsed">working… {elapsed} s</small>}</div></li>;
     })}</ol>
     {done && <section className="demo-result" aria-label="Generated slide" ref={result}>
       <div className="demo-why"><span className="eyebrow">THE GAP</span><h2>{gap.title}</h2>{gap.explanation && <p>{gap.explanation}</p>}

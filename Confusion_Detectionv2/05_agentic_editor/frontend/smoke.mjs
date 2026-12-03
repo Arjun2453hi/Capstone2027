@@ -12,7 +12,7 @@ page.on('pageerror', error => errors.push(error.message));
 const screenshots = new URL('../../.cache/editor-ui/', import.meta.url);
 await fs.mkdir(screenshots, { recursive: true });
 try {
-  await page.goto(url);
+  await page.goto(`${url}/?demo=fast`);  // the replay's real pacing takes a minute or more
   const workspace = await page.evaluate(async () => (await fetch('/api/workspace')).json());
 
   // Live demo (default page): Run replays the pipeline, then shows the generated slide.
