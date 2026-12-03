@@ -134,6 +134,101 @@ function Presentation({ proposals, gaps }) {
   </main>;
 }
 
+const fmtNum = v => v == null ? '—' : typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(v < 1 ? 3 : 1) : Number(v).toLocaleString();
+const fmtPct = v => v == null ? '—' : `${Math.round(v * 100)}%`;
+function Change({ label, before, after, lowerIsBetter = true, pct = false, note }) {
+  const delta = before ? (after - before) / before : null;
+  const good = delta == null || delta === 0 ? '' : (delta < 0) === lowerIsBetter ? 'good' : 'bad';
+  return <div className="ba-tile"><span>{label}</span><strong>{pct ? fmtPct(before) : fmtNum(before)} <ArrowRight size={16}/> {pct ? fmtPct(after) : fmtNum(after)}</strong>
+    {delta != null && <small className={good}>{delta > 0 ? '+' : ''}{Math.round(delta * 100)}%{note ? ` · ${note}` : ''}</small>}</div>;
+}
+function PairBar({ label, sub, before, after, total }) {
+  const w = v => `${total ? Math.max(0, Math.min(100, 100 * v / total)) : 0}%`;
+  return <div className="ba-pair"><div className="ba-pair-label"><strong>{label}</strong>{sub && <small>{sub}</small>}</div>
+    <div className="ba-bars"><div><span className="ba-bar before" style={{ width: w(before) }}/><em>{before} before</em></div><div><span className="ba-bar after" style={{ width: w(after) }}/><em>{after} after</em></div></div></div>;
+}
+
+function BeforeAfter() {
+  const [data, setData] = useState(null), [error, setError] = useState('');
+  useEffect(() => { api('/evaluation/before-after').then(setData).catch(e => setError(e.message)); }, []);
+  if (error) return <div role="alert" className="alert error"><CircleAlert size={17}/><span>{error}</span></div>;
+  if (!data) return <div className="surface empty-state"><Loader2 className="spin"/>Comparing the decks…</div>;
+  if (!data.available) return null;
+  const g = data.gap_reduction, qa = data.questions_answered, r = data.retrieval, c = data.content, t = data.traceability;
+  const groups = [['cited_by_inserted_slide', 'Cited by an inserted slide', 'the questions a new slide claims to answer'],
+    ['matched_best_by_inserted_slide', 'Best matched by an inserted slide', 'not cited, but a new slide is now their closest match'],
+    ['untouched_by_new_slides', 'Untouched by the new slides', 'control group: should barely move']];
+  const outcomes = [['closed', 'Gap closed', 'good'], ['still_open', 'Still in a gap', ''], ['newly_flagged', 'Newly flagged', 'bad'], ['never', 'Never in a gap', 'quiet']];
+  return <section className="ba" aria-label="Before and after editing">
+    <div className="section-intro"><div className="eyebrow">BEFORE AND AFTER EDITING <span className="eyebrow-rule"/></div><h2>Did the new slides close the gaps?</h2>
+      <p>The original deck against the same deck with the editor's {c.slides_added} slides inserted. Both were run through parsing, topics, question mapping and gap reporting with the same {data.questions} student questions.</p></div>
+
+    <div className="ba-tiles">
+      <Change label="Gaps found" before={g.before.gaps} after={g.after.gaps}/>
+      <Change label="Main gaps" before={g.before.main_gaps} after={g.after.main_gaps}/>
+      <Change label="Questions in gaps" before={g.before.questions_in_gaps} after={g.after.questions_in_gaps}/>
+      <Change label="Total gap severity" before={g.before.total_severity} after={g.after.total_severity}/>
+      <Change label="Largest gap (questions)" before={g.before.largest_gap} after={g.after.largest_gap}/>
+    </div>
+
+    <div className="ba-grid">
+      <div className="surface ba-card"><div className="section-heading"><div><h2>Questions answered</h2><p>{qa.overall.closed} of {g.before.questions_in_gaps} questions that were in a gap no longer are ({fmtPct(qa.closure_rate)}).</p></div></div>
+        <div className="ba-outcomes">{outcomes.map(([k, l, tone]) => <div key={k} className={tone}><strong>{qa.overall[k] ?? 0}</strong><span>{l}</span></div>)}</div>
+        <p className="section-note ba-note">{qa.newly_flagged_cited_by_inserted === 0 ? 'None of the newly flagged questions is one an inserted slide claims to answer.' : `${qa.newly_flagged_cited_by_inserted} newly flagged questions are cited by an inserted slide.`}</p>
+        <div className="ba-pairs">{groups.map(([k, l, sub]) => { const row = qa.by_group[k]; return <PairBar key={k} label={`${l} (${row.questions})`} sub={`${sub} · in a gap ${fmtPct(row.rate_before)} → ${fmtPct(row.rate_after)}`} before={row.in_gaps_before} after={row.in_gaps_after} total={row.questions}/>; })}</div>
+      </div>
+
+      <div className="surface ba-card"><div className="section-heading"><div><h2>Retrieval evidence</h2><p>Measured by embedding similarity alone, with no language model.</p></div></div>
+        <div className="ba-tiles compact">
+          <Change label="Mean best slide match" before={r.mean_best_score_before} after={r.mean_best_score_after} lowerIsBetter={false}/>
+          <div className="ba-tile"><span>Questions matched better</span><strong>{r.questions_better_matched} <small>of {r.questions}</small></strong></div>
+          <div className="ba-tile"><span>Best match is a new slide</span><strong>{r.questions_best_matched_by_inserted_slide} <small>questions</small></strong></div>
+          <div className="ba-tile"><span>Gain for cited questions</span><strong>+{fmtNum(r.cited_questions_mean_gain)}</strong></div>
+        </div>
+        <div className="section-heading ba-sub"><div><h2>Traceability</h2></div></div>
+        <p className="ba-trace"><CheckCheck size={18}/> {t.slides_whose_questions_were_all_in_a_gap} of {t.slides} inserted slides answer only questions that were in a gap, and {t.slides_tied_to_a_gap} of {t.slides} are tied to a named gap.</p>
+      </div>
+    </div>
+
+    {data.seeded && <div className="surface ba-card"><div className="section-heading"><div><h2>Seeded gaps</h2><p>Questions of each known gap still in a gap after editing.{data.seeded.approximate_key ? ' Families are approximated by keywords.' : ''}</p></div></div>
+      <div className="ba-pairs two-col">{data.seeded.families.map(f => <PairBar key={f.id} label={f.name} sub={`${f.family} questions · seed question ${f.seed_question_in_gap_before ? 'in a gap' : 'not in a gap'} → ${f.seed_question_in_gap_after ? 'still in a gap' : 'answered'}`} before={f.in_gaps_before} after={f.in_gaps_after} total={f.family}/>)}
+        <PairBar label="Background questions" sub="not part of any seeded gap" before={data.seeded.background.in_gaps_before} after={data.seeded.background.in_gaps_after} total={data.seeded.background.questions}/></div>
+      {data.seeded.scores.after && <div className="ba-tiles compact">
+        <Change label="Seeded gaps still found" before={data.seeded.scores.before.gap_recall_majority} after={data.seeded.scores.after.gap_recall_majority} pct/>
+        <Change label="Seeded questions in gaps" before={data.seeded.scores.before.question_recall} after={data.seeded.scores.after.question_recall} pct/>
+        <Change label="Background in gaps" before={data.seeded.scores.before.background_false_positive_rate} after={data.seeded.scores.after.background_false_positive_rate} pct/>
+      </div>}
+    </div>}
+
+    <div className="ba-grid">
+      <div className="surface ba-card"><div className="section-heading"><div><h2>Content changes</h2><p>What the editor added to the deck.</p></div></div>
+        <div className="ba-tiles compact">
+          <Change label="Slides" before={c.slides_before} after={c.slides_after} lowerIsBetter={false}/>
+          <div className="ba-tile"><span>Words added</span><strong>{fmtNum(c.words_added)}</strong><small>{c.mean_words_per_new_slide} per slide · {c.mean_bullets_per_new_slide} bullets</small></div>
+          <div className="ba-tile"><span>New wording</span><strong>{fmtPct(c.mean_new_wording_share)}</strong><small>of each slide's words are not on the slide it follows</small></div>
+          <div className="ba-tile"><span>Questions cited</span><strong>{c.questions_cited}</strong><small>{c.mean_questions_cited_per_slide} per slide</small></div>
+          <div className="ba-tile"><span>Passed the checks</span><strong>{c.editor_passed_checks} <small>of {c.editor_proposed}</small></strong><small>{c.editor_passed_after_correction} after a correction by the model</small></div>
+          <div className="ba-tile"><span>Blocked</span><strong>{c.editor_proposed - c.editor_passed_checks}</strong><small>{Object.entries(c.editor_blocked_reasons).map(([k, v]) => `${v} ${k}`).join(' · ') || 'none'}</small></div>
+        </div>
+      </div>
+      <div className="surface ba-card"><div className="section-heading"><div><h2>Gap types</h2><p>Every gap found, by kind.</p></div></div>
+        <div className="ba-pairs">{['complete_omission', 'shallow_coverage', 'fragmented_context'].map(k => <PairBar key={k} label={labels[k]} before={data.gap_types.before[k] || 0} after={data.gap_types.after[k] || 0} total={Math.max(data.gap_types.before[k] || 0, data.gap_types.after[k] || 0, 1)}/>)}</div>
+      </div>
+    </div>
+
+    <div className="surface ba-card"><div className="section-heading"><div><h2>By topic</h2><p>Questions in gaps before and after, by each question's topic in the original deck.</p></div></div>
+      <div className="ba-table" role="table">
+        <div role="row" className="head"><span>Topic</span><span>Slides added</span><span>Questions</span><span>In gaps before → after</span></div>
+        {data.by_topic.map(row => <div role="row" key={row.topic_id}><span>{row.topic_id + 1}. {row.title}</span><span>{row.slides_added || '—'}</span><span>{row.questions}</span>
+          <span className="ba-mini"><i style={{ width: `${100 * row.in_gaps_before / Math.max(row.questions, 1)}%` }} className="before"/><i style={{ width: `${100 * row.in_gaps_after / Math.max(row.questions, 1)}%` }} className="after"/><b>{row.in_gaps_before} → {row.in_gaps_after}</b></span></div>)}
+      </div>
+    </div>
+
+    <div className="surface"><div className="section-heading"><h2>How to read this</h2></div><ul className="limitations">{data.caveats.map((l, i) => <li key={i}>{l}</li>)}</ul></div>
+    <div className="section-intro"><div className="eyebrow">EDITOR SUGGESTIONS <span className="eyebrow-rule"/></div><h2>Checks and human review</h2></div>
+  </section>;
+}
+
 // Seconds each replayed step takes: [min, max], drawn afresh on every Run.
 // ?demo=fast (used by the browser smoke test) makes every step 0.2 s.
 const STEP_SECONDS = { 'Read the deck': [1.5, 1.5], 'Find the topics': [2, 2], 'Map the student questions': [2, 2],
@@ -320,6 +415,7 @@ function App() {
       {page === 'demo' && <LiveDemo workspace={workspace} proposals={proposals} gaps={gapsById}/>}
 
       {page === 'evaluation' && <main className="wide-main"><div className="page-heading"><div><div className="eyebrow">MEASURE THE DIFFERENCE</div><h1>Evidence, before confidence.</h1><p>Track what passed the checks, then measure what actually helped.</p></div><button className="button secondary" onClick={() => act(async () => saveJson('editor-review.json', await api('/evaluation/template')))}><ArrowDownToLine size={15}/>Review form</button></div>
+        <BeforeAfter/>
         {metrics ? <><div className="stats-grid"><Metric label="Recorded pass rate" value={percent(metrics.automatic.recorded_pass_rate)} detail={`${fraction(metrics.automatic.recorded_pass_rate)} saved proposals`}/><Metric label="Proposals revised" value={percent(metrics.automatic.revised_proposal_rate)} detail={fraction(metrics.automatic.revised_proposal_rate)}/><Metric label="Human usability" value={percent(metrics.human?.usable_rate_among_reviewed)} detail={metrics.human ? `${fraction(metrics.human.usable_rate_among_reviewed)} fully reviewed` : 'Independent review required'}/><Metric label="Coverage improvement" value={metrics.human?.coverage.improvement_percentage_points == null ? 'Not measured' : `${metrics.human.coverage.improvement_percentage_points.toFixed(1)} pp`} detail={metrics.human ? `${fraction(metrics.human.coverage.paired_review_completion)} questions reviewed` : 'Paired before/after review required'}/></div>
         <section className="surface review-instructions"><div className="section-heading"><div><h2>Make the human review count.</h2><p>Use the actual original and edited decks. Assess all proposals, including blocked ones.</p></div><ShieldCheck size={25}/></div><div className="rubric-grid">{[['01', 'Technically correct', 'Verify the explanation against trusted references.'], ['02', 'Fulfills its purpose', 'Resolves the confusion or preserves meaning in a repair.'], ['03', 'Easy to read', 'Check both the wording and rendered slide layout.'], ['04', 'A useful change', 'Adds missing explanation or repairs a broken layout.']].map(([n, title, text]) => <div key={n}><span>{n}</span><h3>{title}</h3><p>{text}</p></div>)}</div><div className="review-upload"><span><strong>{metrics.human?.reviewer ? `Reviewed by ${metrics.human.reviewer}` : 'Your independent scores belong here.'}</strong><small>Download the form, fill true/false labels, then upload it. Unreviewed fields stay null.</small></span><input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e => { const file = e.target.files?.[0]; if (file) act(async () => { if (file.size > 1_000_000) throw new Error('Review form exceeds 1 MB'); const form = JSON.parse(await file.text()); setMetrics(await api('/evaluation', { method: 'POST', body: JSON.stringify(form) })); setNotice('Human review loaded. Scores updated.'); }); e.target.value = ''; }}/><button className="button primary" onClick={() => fileInput.current.click()}>Upload completed review <ArrowRight size={15}/></button></div></section>
         {metrics.human && <section className="surface"><div className="section-heading"><h2>Review completeness & outcomes</h2></div><div className="score-table">{[['Edit review completion', metrics.human.edit_review_completion], ['Confirmed usable across all proposals', metrics.human.confirmed_usable_yield_all_proposals], ['Usable among reviewed accepted edits', metrics.human.usable_rate_among_reviewed_accepted], ['Original deck question coverage', metrics.human.coverage.before], ['Edited deck question coverage', metrics.human.coverage.after], ['Paired question review completion', metrics.human.coverage.paired_review_completion]].map(([name, m]) => <div key={name}><span>{name}</span><small>{fraction(m)}</small><strong>{percent(m)}</strong></div>)}</div></section>}

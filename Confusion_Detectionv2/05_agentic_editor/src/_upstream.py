@@ -28,3 +28,4 @@ TopicDossier = _export.TopicDossier
 load_gap_verification_input_json = _export.load_gap_verification_input_json
 QuestionMatch = _mapping_schema.QuestionMatch
 GapReport = _report_schema.GapReport
+scoring = importlib.import_module("04_gap_reporting_agent.src.scoring")

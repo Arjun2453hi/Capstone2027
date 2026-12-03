@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from common.llm_monitoring import sanitize_text
-from . import _upstream, applier, checker, evaluation, layout_check, preview, repair, revise, storage
+from . import _upstream, applier, checker, deck_evaluation, evaluation, layout_check, preview, repair, revise, storage
 from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
 from .planner import EditPlanner, GroqEditGenerator, find_gap, skip_reason, with_gap_questions, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
@@ -54,6 +54,8 @@ class Dataset:
     questions: Path
     reviewed: Path  # pre-checked suggestions; optional
     state_dir: Path  # default workspace state, one per dataset
+    folder: Optional[Path] = None  # the dataset folder (None for the Unit 2 layout)
+    edited_folder: Optional[Path] = None  # the same deck with the editor's slides inserted, rerun through stages 1-4
 
 
 def default_dataset() -> Dataset:
@@ -96,6 +98,8 @@ def load_dataset(folder) -> Dataset:
         reviewed=next((p for p in (folder / "reviewed_suggestions.json", folder / "editor" / "edit_plan.json") if p.exists()),
                       folder / "reviewed_suggestions.json"),
         state_dir=PROJECT / ".cache" / f"editor-workspace-{folder.name}",
+        folder=folder,
+        edited_folder=(folder / meta["edited_dataset"]).resolve() if meta.get("edited_dataset") else None,
     )
 
 
@@ -457,6 +461,21 @@ def create_app(state_dir=None, generator_factory=None, dataset: Optional[Dataset
     @app.get("/api/evaluation")
     def metrics():
         return evaluation.evaluate(current_snapshot())
+
+    before_after_cache = {}
+
+    @app.get("/api/evaluation/before-after")
+    def before_after():
+        """The deck before vs after inserting the editor's slides (both run
+        through stages 1-4). Seeded-gap scores only when the git-ignored
+        answer key is on this machine."""
+        if not (ds.folder and ds.edited_folder and (ds.edited_folder / "reports").exists()):
+            return {"available": False, "reason": "No edited version of this deck has been run through gap reporting."}
+        if "result" not in before_after_cache:
+            key = ds.folder / "evaluation" / "answer_key.json"
+            before_after_cache["result"] = {"available": True, **deck_evaluation.before_after(
+                str(ds.folder), str(ds.edited_folder), str(key) if key.exists() else None)}
+        return before_after_cache["result"]
 
     @app.get("/api/evaluation/template")
     def template():

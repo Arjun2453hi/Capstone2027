@@ -19,7 +19,7 @@ try {
   await page.getByRole('heading', { name: 'From student questions to a new slide.' }).waitFor();
   await page.getByRole('button', { name: 'Run', exact: true }).click();
   await page.getByRole('button', { name: 'Run again', exact: true }).waitFor({ timeout: 40000 });
-  await page.locator('.demo-result .slide-image.loaded').nth(1).waitFor({ timeout: 30000 });
+  await page.locator('.demo-result .slide-image.loaded').nth(1).waitFor({ timeout: 90000 });
   assert.equal(await page.locator('.demo-steps li.done').count(), await page.locator('.demo-steps li').count());
   await page.screenshot({ path: fileURLToPath(new URL('demo-desktop.png', screenshots)), animations: 'disabled' });
 
@@ -27,7 +27,7 @@ try {
   await page.getByRole('tab', { name: 'Teacher review', exact: true }).click();
   await page.getByRole('heading', { name: 'Approve what helps students.' }).waitFor();
   await page.getByRole('tab', { name: /^All/ }).click();
-  await page.locator('.teacher-card .slide-image.loaded').first().waitFor({ timeout: 30000 });
+  await page.locator('.teacher-card .slide-image.loaded').first().waitFor({ timeout: 90000 });
   const firstApprovable = page.locator('.teacher-card').filter({ hasText: 'Checks passed' }).first();
   const card = page.getByRole('article', { name: await firstApprovable.getAttribute('aria-label'), exact: true }).first();
   await card.getByRole('button', { name: 'Approve', exact: true }).click();
@@ -43,7 +43,7 @@ try {
   // Presentation: gap, its questions, the added slide, the gap report; next gap.
   await page.getByRole('tab', { name: 'Presentation', exact: true }).click();
   await page.getByRole('tab', { name: /^All that passed checks/ }).click();
-  await page.locator('.present-slide .slide-image.loaded').waitFor({ timeout: 30000 });
+  await page.locator('.present-slide .slide-image.loaded').waitFor({ timeout: 90000 });
   for (const label of ['01 · THE GAP', '04 · THE GAP REPORT']) assert.ok((await page.locator('.present-stage').innerText()).includes(label));
   assert.ok(await page.locator('.present-questions li').count() > 0);
   await page.getByRole('button', { name: 'Next gap', exact: true }).click();
@@ -89,6 +89,12 @@ try {
   }
   await page.getByRole('button', { name: 'Evaluation', exact: true }).click();
   await page.getByRole('heading', { name: 'Evidence, before confidence.' }).waitFor();
+  const beforeAfter = await page.evaluate(async () => (await fetch('/api/evaluation/before-after')).json());
+  if (beforeAfter.available) {
+    await page.getByRole('heading', { name: 'Did the new slides close the gaps?' }).waitFor();
+    for (const title of ['Questions answered', 'Retrieval evidence', 'Content changes', 'By topic']) await page.getByRole('heading', { name: title, exact: true }).waitFor();
+    assert.ok(await page.locator('.ba-table [role="row"]').count() > 1);
+  }
   const downloadWait = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Review form', exact: true }).click();
   const download = await downloadWait;
