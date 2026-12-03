@@ -92,8 +92,9 @@ try {
   const beforeAfter = await page.evaluate(async () => (await fetch('/api/evaluation/before-after')).json());
   if (beforeAfter.available) {
     await page.getByRole('heading', { name: 'Did the new slides close the gaps?' }).waitFor();
-    for (const title of ['Questions answered', 'Retrieval evidence', 'Content changes', 'By topic']) await page.getByRole('heading', { name: title, exact: true }).waitFor();
+    for (const title of ['Questions answered', 'Content changes', 'By topic']) await page.getByRole('heading', { name: title, exact: true }).waitFor();
     assert.ok(await page.locator('.ba-table [role="row"]').count() > 1);
+    for (const gone of ['Retrieval evidence', 'Gap types']) assert.equal(await page.getByRole('heading', { name: gone, exact: true }).count(), 0);
   }
   const downloadWait = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Review form', exact: true }).click();
@@ -112,10 +113,7 @@ try {
   assert.ok((await page.locator('.policy-grid').innerText()).includes('Groq'));
   await page.getByRole('button', { name: 'Evaluation', exact: true }).click();
   await page.getByRole('heading', { name: 'Review completeness & outcomes' }).waitFor();
-  await page.getByRole('button', { name: 'Layout repairs', exact: true }).click();
-  await page.getByRole('button', { name: 'Scan layouts', exact: true }).click();
-  await page.locator('.layout-card').first().waitFor({ timeout: 30000 });
-  assert.ok(await page.locator('.layout-card').count() > 0);
+  assert.equal(await page.getByRole('button', { name: 'Layout repairs', exact: true }).count(), 0);  // removed from the rail
   await page.getByRole('button', { name: 'Topics workspace', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('heading', { name: 'Make room for understanding.' }).waitFor();
@@ -124,5 +122,5 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Mobile page must not overflow horizontally');
   await page.screenshot({ path: fileURLToPath(new URL('review-mobile.png', screenshots)), fullPage: true, animations: 'disabled' });
   assert.deepEqual(errors, []);
-  console.log(`Browser smoke passed (${workspace.subtitle || workspace.title}): live demo run, teacher review approve/disapprove/reset, presentation, real previews, approval/reset, tabs, review download/upload, activity, layout scan, desktop/mobile layouts, no page errors.`);
+  console.log(`Browser smoke passed (${workspace.subtitle || workspace.title}): live demo run, teacher review approve/disapprove/reset, presentation, real previews, approval/reset, tabs, review download/upload, activity, desktop/mobile layouts, no page errors.`);
 } finally { await browser.close(); }

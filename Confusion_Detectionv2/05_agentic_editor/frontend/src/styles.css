@@ -184,3 +184,4 @@
 .ba-mini b{font-weight:500;font-size:11px;color:#34483d}
 @media(max-width:1100px){.ba-grid{grid-template-columns:1fr}.ba-pairs.two-col{grid-template-columns:1fr}}
 @media(max-width:640px){.ba-outcomes{grid-template-columns:1fr 1fr}.ba-table>div{grid-template-columns:minmax(0,1fr) 60px;}.ba-table>div>span:nth-child(3){display:none}.ba-table>div>span:nth-child(4){grid-column:1/-1}}
+.ba-stack{display:grid;gap:18px}

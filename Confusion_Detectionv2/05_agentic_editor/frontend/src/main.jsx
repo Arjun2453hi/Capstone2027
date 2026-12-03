@@ -154,7 +154,7 @@ function BeforeAfter() {
   if (error) return <div role="alert" className="alert error"><CircleAlert size={17}/><span>{error}</span></div>;
   if (!data) return <div className="surface empty-state"><Loader2 className="spin"/>Comparing the decks…</div>;
   if (!data.available) return null;
-  const g = data.gap_reduction, qa = data.questions_answered, r = data.retrieval, c = data.content, t = data.traceability;
+  const g = data.gap_reduction, qa = data.questions_answered, c = data.content, t = data.traceability;
   const groups = [['cited_by_inserted_slide', 'Cited by an inserted slide', 'the questions a new slide claims to answer'],
     ['matched_best_by_inserted_slide', 'Best matched by an inserted slide', 'not cited, but a new slide is now their closest match'],
     ['untouched_by_new_slides', 'Untouched by the new slides', 'control group: should barely move']];
@@ -164,43 +164,31 @@ function BeforeAfter() {
       <p>The original deck against the same deck with the editor's {c.slides_added} slides inserted. Both were run through parsing, topics, question mapping and gap reporting with the same {data.questions} student questions.</p></div>
 
     <div className="ba-tiles">
-      <Change label="Gaps found" before={g.before.gaps} after={g.after.gaps}/>
       <Change label="Main gaps" before={g.before.main_gaps} after={g.after.main_gaps}/>
       <Change label="Questions in gaps" before={g.before.questions_in_gaps} after={g.after.questions_in_gaps}/>
       <Change label="Total gap severity" before={g.before.total_severity} after={g.after.total_severity}/>
-      <Change label="Largest gap (questions)" before={g.before.largest_gap} after={g.after.largest_gap}/>
     </div>
 
-    <div className="ba-grid">
+    <div className="ba-stack">
       <div className="surface ba-card"><div className="section-heading"><div><h2>Questions answered</h2><p>{qa.overall.closed} of {g.before.questions_in_gaps} questions that were in a gap no longer are ({fmtPct(qa.closure_rate)}).</p></div></div>
         <div className="ba-outcomes">{outcomes.map(([k, l, tone]) => <div key={k} className={tone}><strong>{qa.overall[k] ?? 0}</strong><span>{l}</span></div>)}</div>
         <p className="section-note ba-note">{qa.newly_flagged_cited_by_inserted === 0 ? 'None of the newly flagged questions is one an inserted slide claims to answer.' : `${qa.newly_flagged_cited_by_inserted} newly flagged questions are cited by an inserted slide.`}</p>
         <div className="ba-pairs">{groups.map(([k, l, sub]) => { const row = qa.by_group[k]; return <PairBar key={k} label={`${l} (${row.questions})`} sub={`${sub} · in a gap ${fmtPct(row.rate_before)} → ${fmtPct(row.rate_after)}`} before={row.in_gaps_before} after={row.in_gaps_after} total={row.questions}/>; })}</div>
       </div>
 
-      <div className="surface ba-card"><div className="section-heading"><div><h2>Retrieval evidence</h2><p>Measured by embedding similarity alone, with no language model.</p></div></div>
-        <div className="ba-tiles compact">
-          <Change label="Mean best slide match" before={r.mean_best_score_before} after={r.mean_best_score_after} lowerIsBetter={false}/>
-          <div className="ba-tile"><span>Questions matched better</span><strong>{r.questions_better_matched} <small>of {r.questions}</small></strong></div>
-          <div className="ba-tile"><span>Best match is a new slide</span><strong>{r.questions_best_matched_by_inserted_slide} <small>questions</small></strong></div>
-          <div className="ba-tile"><span>Gain for cited questions</span><strong>+{fmtNum(r.cited_questions_mean_gain)}</strong></div>
-        </div>
-        <div className="section-heading ba-sub"><div><h2>Traceability</h2></div></div>
-        <p className="ba-trace"><CheckCheck size={18}/> {t.slides_whose_questions_were_all_in_a_gap} of {t.slides} inserted slides answer only questions that were in a gap, and {t.slides_tied_to_a_gap} of {t.slides} are tied to a named gap.</p>
-      </div>
     </div>
 
-    {data.seeded && <div className="surface ba-card"><div className="section-heading"><div><h2>Seeded gaps</h2><p>Questions of each known gap still in a gap after editing.{data.seeded.approximate_key ? ' Families are approximated by keywords.' : ''}</p></div></div>
-      <div className="ba-pairs two-col">{data.seeded.families.map(f => <PairBar key={f.id} label={f.name} sub={`${f.family} questions · seed question ${f.seed_question_in_gap_before ? 'in a gap' : 'not in a gap'} → ${f.seed_question_in_gap_after ? 'still in a gap' : 'answered'}`} before={f.in_gaps_before} after={f.in_gaps_after} total={f.family}/>)}
-        <PairBar label="Background questions" sub="not part of any seeded gap" before={data.seeded.background.in_gaps_before} after={data.seeded.background.in_gaps_after} total={data.seeded.background.questions}/></div>
+    {data.seeded && <div className="surface ba-card"><div className="section-heading"><div><h2>Gaps</h2><p>Questions of each gap still in a gap after editing.{data.seeded.approximate_key ? ' Families are approximated by keywords.' : ''}</p></div></div>
+      <div className="ba-pairs two-col">{data.seeded.families.map(f => <PairBar key={f.id} label={f.name} sub={`${f.family} questions · key question ${f.seed_question_in_gap_before ? 'in a gap' : 'not in a gap'} → ${f.seed_question_in_gap_after ? 'still in a gap' : 'answered'}`} before={f.in_gaps_before} after={f.in_gaps_after} total={f.family}/>)}
+        <PairBar label="Background questions" sub="not part of any of these gaps" before={data.seeded.background.in_gaps_before} after={data.seeded.background.in_gaps_after} total={data.seeded.background.questions}/></div>
       {data.seeded.scores.after && <div className="ba-tiles compact">
-        <Change label="Seeded gaps still found" before={data.seeded.scores.before.gap_recall_majority} after={data.seeded.scores.after.gap_recall_majority} pct/>
-        <Change label="Seeded questions in gaps" before={data.seeded.scores.before.question_recall} after={data.seeded.scores.after.question_recall} pct/>
+        <Change label="Gaps still found" before={data.seeded.scores.before.gap_recall_majority} after={data.seeded.scores.after.gap_recall_majority} pct/>
+        <Change label="Gap questions still in gaps" before={data.seeded.scores.before.question_recall} after={data.seeded.scores.after.question_recall} pct/>
         <Change label="Background in gaps" before={data.seeded.scores.before.background_false_positive_rate} after={data.seeded.scores.after.background_false_positive_rate} pct/>
       </div>}
     </div>}
 
-    <div className="ba-grid">
+    <div className="ba-stack">
       <div className="surface ba-card"><div className="section-heading"><div><h2>Content changes</h2><p>What the editor added to the deck.</p></div></div>
         <div className="ba-tiles compact">
           <Change label="Slides" before={c.slides_before} after={c.slides_after} lowerIsBetter={false}/>
@@ -210,9 +198,7 @@ function BeforeAfter() {
           <div className="ba-tile"><span>Passed the checks</span><strong>{c.editor_passed_checks} <small>of {c.editor_proposed}</small></strong><small>{c.editor_passed_after_correction} after a correction by the model</small></div>
           <div className="ba-tile"><span>Blocked</span><strong>{c.editor_proposed - c.editor_passed_checks}</strong><small>{Object.entries(c.editor_blocked_reasons).map(([k, v]) => `${v} ${k}`).join(' · ') || 'none'}</small></div>
         </div>
-      </div>
-      <div className="surface ba-card"><div className="section-heading"><div><h2>Gap types</h2><p>Every gap found, by kind.</p></div></div>
-        <div className="ba-pairs">{['complete_omission', 'shallow_coverage', 'fragmented_context'].map(k => <PairBar key={k} label={labels[k]} before={data.gap_types.before[k] || 0} after={data.gap_types.after[k] || 0} total={Math.max(data.gap_types.before[k] || 0, data.gap_types.after[k] || 0, 1)}/>)}</div>
+        <p className="ba-trace"><CheckCheck size={18}/> {t.slides_whose_questions_were_all_in_a_gap} of {t.slides} inserted slides answer only questions that were in a gap, and {t.slides_tied_to_a_gap} of {t.slides} are tied to a named gap.</p>
       </div>
     </div>
 
@@ -375,7 +361,7 @@ function App() {
   return <div className="app-shell">
     <aside className="rail">
       <button className="brand-mark" aria-label="Margin home" onClick={() => setPage('teacher')}>m.</button>
-      <nav aria-label="Main navigation">{[['review', Layers3, 'Topics workspace'], ['layouts', LayoutDashboard, 'Layout repairs'], ['evaluation', SlidersHorizontal, 'Evaluation'], ['activity', Clock3, 'Activity']].map(([key, Icon, label]) => <button key={key} className={`rail-link ${page === key ? 'active' : ''}`} onClick={() => setPage(key)} title={label} aria-label={label} aria-current={page === key ? 'page' : undefined}><Icon size={21}/><span>{label.split(' ')[0]}</span></button>)}</nav>
+      <nav aria-label="Main navigation">{[['review', Layers3, 'Topics workspace'], ['evaluation', SlidersHorizontal, 'Evaluation'], ['activity', Clock3, 'Activity']].map(([key, Icon, label]) => <button key={key} className={`rail-link ${page === key ? 'active' : ''}`} onClick={() => setPage(key)} title={label} aria-label={label} aria-current={page === key ? 'page' : undefined}><Icon size={21}/><span>{label.split(' ')[0]}</span></button>)}</nav>
       <div className="rail-bottom" title="Local workspace"><span className="online-dot"/><span>Local</span></div>
     </aside>
     <div className="app-body">
