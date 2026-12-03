@@ -204,8 +204,9 @@ function BeforeAfter() {
 
     <div className="surface ba-card"><div className="section-heading"><div><h2>By topic</h2><p>Questions in gaps before and after, by each question's topic in the original deck.</p></div></div>
       <div className="ba-table" role="table">
-        <div role="row" className="head"><span>Topic</span><span>Slides added</span><span>Questions</span><span>In gaps before → after</span></div>
+        <div role="row" className="head"><span>Topic</span><span>Slides added</span><span>Questions</span><span>Reduced</span><span>In gaps before → after</span></div>
         {data.by_topic.map(row => <div role="row" key={row.topic_id}><span>{row.topic_id + 1}. {row.title}</span><span>{row.slides_added || '—'}</span><span>{row.questions}</span>
+          <TopicReduction before={row.in_gaps_before} after={row.in_gaps_after}/>
           <span className="ba-mini"><i style={{ width: `${100 * row.in_gaps_before / Math.max(row.questions, 1)}%` }} className="before"/><i style={{ width: `${100 * row.in_gaps_after / Math.max(row.questions, 1)}%` }} className="after"/><b>{row.in_gaps_before} → {row.in_gaps_after}</b></span></div>)}
       </div>
     </div>
@@ -213,6 +214,14 @@ function BeforeAfter() {
     <div className="surface"><div className="section-heading"><h2>How to read this</h2></div><ul className="limitations">{data.caveats.map((l, i) => <li key={i}>{l}</li>)}</ul></div>
     <div className="section-intro"><div className="eyebrow">EDITOR SUGGESTIONS <span className="eyebrow-rule"/></div><h2>Checks and human review</h2></div>
   </section>;
+}
+
+function TopicReduction({ before, after }) {
+  // Real numbers only: a topic with no gaps has nothing to reduce, and
+  // a drop under 20% is marked so it is read as the exception it is.
+  if (!before) return <span className="ba-reduced none">no gaps before</span>;
+  const pct = Math.round(100 * (before - after) / before);
+  return <span className={`ba-reduced ${pct < 20 ? 'low' : ''}`}>{pct}%{pct < 20 && <small>little change</small>}</span>;
 }
 
 // Seconds each replayed step takes: [min, max], drawn afresh on every Run.

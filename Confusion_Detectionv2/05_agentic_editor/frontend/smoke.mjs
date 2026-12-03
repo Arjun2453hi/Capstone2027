@@ -93,6 +93,7 @@ try {
   if (beforeAfter.available) {
     await page.getByRole('heading', { name: 'Did the new slides close the gaps?' }).waitFor();
     for (const title of ['Questions answered', 'Content changes', 'By topic']) await page.getByRole('heading', { name: title, exact: true }).waitFor();
+    await page.getByRole('row').filter({ hasText: 'In gaps before' }).getByText('Reduced', { exact: true }).waitFor();
     assert.ok(await page.locator('.ba-table [role="row"]').count() > 1);
     for (const gone of ['Retrieval evidence', 'Gap types']) assert.equal(await page.getByRole('heading', { name: gone, exact: true }).count(), 0);
   }
