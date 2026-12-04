@@ -1,0 +1,438 @@
+{
+ "summary": {
+  "slides": "eval/reports/editor-benchmark-groq/new-v2/slides.json",
+  "judge_model": "openai/gpt-oss-120b",
+  "gaps": 25,
+  "delivered": 16,
+  "judge_failed": 0,
+  "mean_output": 77.2,
+  "mean_gold": 58.2,
+  "needs_correction": 2,
+  "contradictions": 2
+ },
+ "gaps": [
+  {
+   "gap_id": "t00-g1",
+   "title": "Why block storage suits databases",
+   "delivered": true,
+   "C": 5.0,
+   "K": 5.0,
+   "L": 4.5,
+   "U": 5.0,
+   "output": 99.0,
+   "gold": 100.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "errors": [],
+   "summary": "The candidate fully covers the golden points with accurate, clear statements.",
+   "baseline_report_output": 90.0,
+   "baseline_report_gold": 62.5
+  },
+  {
+   "gap_id": "t01-g1",
+   "title": "RAID levels: striping, mirroring and parity",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 80.0,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "missing",
+    "missing"
+   ],
+   "errors": [
+    "Parity calculates a checksum block from data blocks – parity is specifically an XOR of data blocks, not a generic checksum, so the description is technically inaccurate."
+   ],
+   "summary": "The slide correctly covers RAID 0 and 1 and the basic parity idea, but omits RAID 4’s bottleneck, RAID 10 capacity, and the illustrative example, and slightly misstates parity as a checksum.",
+   "baseline_report_output": 73.0,
+   "baseline_report_gold": 90.0
+  },
+  {
+   "gap_id": "t02-g1",
+   "title": "Why cloud storage is built on key/value object stores",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 85.5,
+   "gold": 62.5,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "partial",
+    "supported",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide accurately explains key/value object storage and elasticity, partially covers flat namespace, but omits cost‑of‑ownership and trade‑off details.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 75.0
+  },
+  {
+   "gap_id": "t03-g1",
+   "title": "Thin provisioning: over-subscription and running out of space",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.0,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 80.5,
+   "gold": 60.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "partial",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide correctly explains thin provisioning and over‑subscription but omits discard handling and thick‑provisioning details.",
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t03-g2",
+   "title": "Location transparency and mapping to physical storage",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 85.5,
+   "gold": 66.7,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "Good coverage of Lustre location transparency but omits Swift partition mapping.",
+   "baseline_report_output": 71.5,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t04-g2",
+   "title": "What object storage must handle, and why commodity hardware works",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 85.5,
+   "gold": 75.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "partial",
+    "supported"
+   ],
+   "errors": [
+    "The claim that “Stateless REST APIs let any node accept requests and forward them, avoiding complex coordination” is misleading; while the API is stateless, nodes still need coordination for metadata consistency and placement decisions."
+   ],
+   "summary": "The slide captures most core ideas but omits access control/indexing and understates software‑managed redundancy, leading to partial completeness.",
+   "baseline_report_output": 78.0,
+   "baseline_report_gold": 75.0
+  },
+  {
+   "gap_id": "t04-g5",
+   "title": "How S3 keeps object versions",
+   "delivered": true,
+   "C": 5.0,
+   "K": 4.0,
+   "L": 5.0,
+   "U": 4.5,
+   "output": 91.5,
+   "gold": 75.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide accurately explains version creation, retrieval, and delete markers but omits the billing aspect of stored versions.",
+   "baseline_report_output": 85.0,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t04-g1",
+   "title": "Swift partitions: how many, and where they go",
+   "delivered": false
+  },
+  {
+   "gap_id": "t01-g2",
+   "title": "The Swift ring: contents, building and failures",
+   "delivered": true,
+   "C": 3.0,
+   "K": 2.0,
+   "L": 4.0,
+   "U": 2.5,
+   "output": 53.5,
+   "gold": 37.5,
+   "contradictions": 1,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "missing",
+    "contradicted"
+   ],
+   "errors": [
+    "If a disk fails, the node reports the failure; the replication processes detect missing replicas and rebuild the data from other copies, while the ring file itself is unchanged. This contradicts the correct behavior: the ring must be updated (device weight set to 0 or device removed) and rebalanced, with handoff devices handling writes."
+   ],
+   "summary": "The slide captures construction basics but misrepresents failure handling and omits the full‑ring distribution to all nodes.",
+   "baseline_report_output": 37.5,
+   "baseline_report_gold": 37.5
+  },
+  {
+   "gap_id": "t07-g3",
+   "title": "Finding data with Swift's rings",
+   "delivered": false
+  },
+  {
+   "gap_id": "t06-g2",
+   "title": "Swift's ring and consistent hashing",
+   "delivered": false
+  },
+  {
+   "gap_id": "t09-g1",
+   "title": "Swift replicas and rebalancing",
+   "delivered": false
+  },
+  {
+   "gap_id": "t06-g1",
+   "title": "Drawbacks of range and hash partitioning",
+   "delivered": false
+  },
+  {
+   "gap_id": "t07-g1",
+   "title": "Consistent hashing: placement, virtual nodes and replicas",
+   "delivered": true,
+   "C": 5.0,
+   "K": 4.0,
+   "L": 4.5,
+   "U": 4.5,
+   "output": 90.5,
+   "gold": 80.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "missing",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "errors": [],
+   "summary": "The candidate accurately covers placement, virtual nodes, and replication but omits the illustrative example from the golden reference.",
+   "baseline_report_output": 76.5,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t07-g2",
+   "title": "Consistent hashing: how many keys move, and fast lookup",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g1",
+   "title": "Why statement-based replication goes wrong",
+   "delivered": true,
+   "C": 5.0,
+   "K": 4.0,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 89.0,
+   "gold": 80.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "missing",
+    "supported"
+   ],
+   "errors": [],
+   "summary": "The candidate covers most key reasons statement‑based replication fails, but omits triggers and related side‑effects.",
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t11-g2",
+   "title": "WAL shipping, logical logs and change data capture",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 80.0,
+   "gold": 40.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "partial",
+    "partial",
+    "partial",
+    "missing"
+   ],
+   "errors": [
+    "\"Followers receive the WAL segment, write it to their own WAL, then replay the records\" – most physical replication applies the received WAL directly without re‑logging it to a new WAL, so phrasing suggests an unnecessary extra write step.",
+    "The slide omits that WAL shipping is tied to the storage engine/version and that logical replication’s format‑agnostic nature enables zero‑downtime upgrades across versions."
+   ],
+   "summary": "The slide captures the core contrast between WAL shipping and logical CDC but lacks several key details and includes a slightly misleading description of follower WAL handling.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 40.0
+  },
+  {
+   "gap_id": "t11-g3",
+   "title": "Choosing a new leader and avoiding split brain",
+   "delivered": true,
+   "C": 3.0,
+   "K": 2.0,
+   "L": 4.0,
+   "U": 2.5,
+   "output": 53.5,
+   "gold": 30.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "missing",
+    "supported",
+    "partial",
+    "missing",
+    "missing"
+   ],
+   "errors": [
+    "\"A behind follower must catch up through log replication before it can be elected.\" is inaccurate; Raft does not require a lagging follower to catch up before election—it may become candidate but will lose to up‑to‑date nodes.",
+    "\"Followers compare their log positions; the one with the most recent entries is selected.\" misstates the process; candidates' logs are compared during election, not followers."
+   ],
+   "summary": "The slide captures the up‑to‑date leader selection but omits log replication after failover, split‑brain definition, and fencing mechanisms, and contains a few technical inaccuracies.",
+   "baseline_report_output": 77.5,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t11-g4",
+   "title": "Failover: timeouts and risks",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g7",
+   "title": "Unreplicated writes and the returning old leader",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g6",
+   "title": "Monotonic reads and consistent prefix reads",
+   "delivered": false
+  },
+  {
+   "gap_id": "t13-g4",
+   "title": "Choosing the newest value from quorum reads",
+   "delivered": true,
+   "C": 5.0,
+   "K": 2.5,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 77.0,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "missing",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide correctly describes versioned reads but omits conflict resolution and read‑repair details.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 62.5
+  },
+  {
+   "gap_id": "t13-g1",
+   "title": "Version vectors for multiple replicas",
+   "delivered": true,
+   "C": 2.5,
+   "K": 2.0,
+   "L": 3.5,
+   "U": 2.5,
+   "output": 48.5,
+   "gold": 50.0,
+   "contradictions": 1,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "contradicted",
+    "supported",
+    "missing"
+   ],
+   "errors": [
+    "Vector V1 dominates V2 if every component of V1 is ≥ the matching component of V2 … – this reverses the correct happens‑before condition; the correct rule is V1 ≤ V2 (all components less‑or‑equal) for V1 to precede V2.",
+    "Mention of a deterministic tie‑breaker such as timestamps is not part of the basic version‑vector conflict‑resolution model and may mislead students."
+   ],
+   "summary": "The slide captures several key ideas but reverses the core happens‑before definition and omits the client‑side merge/write‑back step, limiting its correctness and completeness.",
+   "baseline_report_output": 83.0,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t13-g3",
+   "title": "Quorums: n, w, r and the w + r > n rule",
+   "delivered": true,
+   "C": 5.0,
+   "K": 2.5,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 77.0,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "missing",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide correctly explains basic quorum definitions and the w+r>n rule, but omits failure tolerance, typical odd n choices, read‑heavy trade‑offs, and the fact that quorums are not strong consistency.",
+   "baseline_report_output": 46.0,
+   "baseline_report_gold": 30.0
+  },
+  {
+   "gap_id": "t16-g2",
+   "title": "Network failures and lost messages in phase 2",
+   "delivered": true,
+   "C": 3.0,
+   "K": 2.5,
+   "L": 4.0,
+   "U": 3.0,
+   "output": 58.5,
+   "gold": 25.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "partial",
+    "missing",
+    "missing"
+   ],
+   "errors": [
+    "\"remains in the pre‑committed state and blocks\" is inaccurate; after sending Ready T a participant stays in the ready state holding locks, not a pre‑committed state",
+    "The slide does not mention that the coordinator must keep resending commit/abort until every site acknowledges, nor that lost Done messages are handled by retransmission",
+    "The slide omits the fact that applying the same decision twice is safe (idempotent)"
+   ],
+   "summary": "The slide captures some failure‑handling ideas but misstates participant state and omits key retry and idempotence details.",
+   "baseline_report_output": 33.5,
+   "baseline_report_gold": 12.5
+  }
+ ]
+}

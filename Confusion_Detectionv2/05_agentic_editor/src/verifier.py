@@ -96,6 +96,9 @@ def build_user_prompt(edit: SlideEdit, dossier, deck) -> str:
     return "\n".join(lines)
 
 
+COVERAGE = "fact-check, coverage: "
+
+
 def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
     """The fact-check's problems as readable strings; None if the output
     could not be read at all (which the caller treats as a failure)."""
@@ -126,7 +129,7 @@ def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
                 problems.append(f"{UNANSWERED}{question} -- {issue}" if question else f"fact-check, questions: {issue}")
                 continue
             if where == "coverage":
-                problems.append(f"fact-check, coverage: {issue}")
+                problems.append(f"{COVERAGE}{issue}")
                 continue
             label = "title" if where in (None, "title", 0, "0") else f"bullet {where}"
             problems.append(f"fact-check, {label}: {issue}")
@@ -142,10 +145,22 @@ class EditVerifier:
         self.generator = generator
 
     def verify(self, edit: SlideEdit, dossier, deck) -> List[str]:
-        problems = parse_problems(self.generator.generate(SYSTEM_PROMPT, build_user_prompt(edit, dossier, deck)))
-        if problems is None:
-            return ["fact-check could not be completed; review this slide by hand"]
-        return problems
+        prompt = build_user_prompt(edit, dossier, deck)
+        problems = None
+        for _ in range(2):  # an unreadable reply is retried once: it blocked 3 of 25 benchmark gaps
+            problems = parse_problems(self.generator.generate(SYSTEM_PROMPT, prompt))
+            if problems is not None:
+                return problems
+        return ["fact-check could not be completed; review this slide by hand"]
+
+
+def attach_findings(verifier, checked: CheckedEdit, dossier, deck) -> None:
+    """Adds a fact-check's findings to one checked edit. A missing essential
+    point is advisory (a note): the slide is incomplete, not wrong, and
+    blocking it lost correct slides in the golden-set benchmark. Wrong
+    statements, unanswered questions and failed checks still block."""
+    for finding in verifier.verify(checked.edit, dossier, deck):
+        (checked.notes if finding.startswith(COVERAGE) else checked.problems).append(finding)
 
 
 def drop_unanswered_questions(checked: CheckedEdit) -> None:
@@ -177,6 +192,6 @@ def verify_checked(checked: List[CheckedEdit], verifier: EditVerifier, dossiers_
     the checker already enforces word by word."""
     for c in checked:
         if c.accepted and c.edit.operation != REPAIR_SLIDE:
-            c.problems.extend(verifier.verify(c.edit, dossiers_by_id[c.edit.topic_id], deck))
+            attach_findings(verifier, c, dossiers_by_id[c.edit.topic_id], deck)
             drop_unanswered_questions(c)
     return checked

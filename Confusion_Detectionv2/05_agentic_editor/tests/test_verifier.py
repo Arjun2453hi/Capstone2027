@@ -95,3 +95,20 @@ def test_fenced_json_from_a_different_checker_model_is_read():
 
     fenced = 'Here is my review:\n```json\n{"problems": []}\n```'
     assert parse_problems(json_only(fenced)) == []
+
+
+def test_missing_essential_points_are_notes_and_an_unreadable_check_is_retried():
+    from ..src.schema import CheckedEdit
+    from ..src.verifier import EditVerifier, attach_findings
+    from .fixtures.sample_inputs import make_deck, make_dossier, make_edit
+
+    replies = iter(["not json at all",
+                    '{"problems": [{"where": "coverage", "issue": "misses the 1/N rule"}]}'])
+
+    class Gen:
+        def generate(self, system, user):
+            return next(replies)
+
+    checked = CheckedEdit(edit=make_edit())
+    attach_findings(EditVerifier(Gen()), checked, make_dossier(), make_deck(["A\nx", "B\ny", "C\nz"]))
+    assert checked.accepted and checked.notes == ["fact-check, coverage: misses the 1/N rule"]

@@ -21,7 +21,7 @@ from .checker import check_edits, split_overlong
 from .grounding import slide_context
 from .planner import EditGenerator, parse_edits, snap_to_known_questions
 from .schema import APPEND_BULLETS, CheckedEdit, SlideEdit
-from .verifier import NEIGHBOUR_SLIDES, EditVerifier, drop_unanswered_questions
+from .verifier import NEIGHBOUR_SLIDES, EditVerifier, attach_findings, drop_unanswered_questions
 
 MAX_REVISIONS = 2
 
@@ -140,7 +140,7 @@ def suggest_for_topic(
         if verifier is not None:
             for c in checked:
                 if c.accepted:
-                    c.problems.extend(verifier.verify(c.edit, dossier, deck))
+                    attach_findings(verifier, c, dossier, deck)
                     drop_unanswered_questions(c)
         return checked
 
@@ -164,7 +164,7 @@ def suggest_for_topic(
             others = [c.edit for j, c in enumerate(results) if j != i and c.accepted]
             again = check_edits(earlier + others + [revised], dossiers_by_id, deck, room)[-1]
             if verifier is not None and again.accepted:
-                again.problems.extend(verifier.verify(again.edit, dossier, deck))
+                attach_findings(verifier, again, dossier, deck)
                 drop_unanswered_questions(again)
             again.revisions = round_number
             results[i] = again
