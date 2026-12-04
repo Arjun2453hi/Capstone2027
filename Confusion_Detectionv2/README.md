@@ -130,6 +130,16 @@ switches key when one hits its rate limit. Keys from the same Groq
 account share one quota, so only keys from different accounts (for
 example, teammates') help.
 
+**OpenRouter instead of Groq.** Put `OPENROUTER_API_KEY` (from
+https://openrouter.ai/keys) in `.env` and every stage uses OpenRouter; leave
+it empty to keep Groq, or force either with `LLM_PROVIDER=groq|openrouter`.
+The default models have the same names on both. Requests go to Groq's
+hosting on OpenRouter first (`OPENROUTER_PROVIDER_ORDER`): other hosts
+returned garbled tool calls for the stage 4 agent. Optional:
+`OPENROUTER_VERIFIER_MODEL_NAME` (or `EDITOR_VERIFIER_MODEL_NAME`) runs the
+editor's fact-check on a different, stronger model than the writer, which
+catches more wrong slides. See `.env.example`.
+
 `.env` and `.env.groq-rotation` are git-ignored. **Never commit a key.**
 
 ---
@@ -224,7 +234,7 @@ waits, and possibly running out of the daily quota.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q -m "not slow"   # ~160 fast tests, no network, a few seconds
+.venv/bin/python -m pytest -q -m "not slow"   # ~330 fast tests, no network, about 25 seconds
 .venv/bin/python -m pytest -q -m slow         # 6 tests that call the real Groq API (~10 minutes)
 ```
 
@@ -245,9 +255,23 @@ waits, and possibly running out of the daily quota.
 
 ---
 
+## Measuring quality
+
+- **Gap detection:** in the editor, give each student question a *Teacher
+  label* (is it covered by the original deck?). The Evaluation page
+  downloads them as a CSV in the format of `eval/datasets/gold/`, which
+  `eval/score.py --labels <csv>` scores the pipeline against.
+- **Stable verdicts:** `run_pipeline.py run <deck> --agent-runs 3`
+  investigates each topic three times and keeps the majority verdict; one
+  run changed about half the verdicts between runs.
+- **Slide quality:** `eval/editor_benchmark.py` generates slides for 25
+  Unit 3 gaps and scores them against the team's golden slides with the
+  gap-evaluation report's formulas. Results and logs: `eval/reports/`.
+
 ## What is not done yet
 
-- Gap finding has not been evaluated against the withheld answer key.
+- Gap finding has not been evaluated against the withheld answer key, or
+  against teacher labels: the labelling forms are still empty.
 - The editor adds slides, adds bullets to existing slides, and rebuilds
   broken slides. It does not rewrite an existing slide's own text.
 - The fact-check and the layout repairs are LLM output: the checks
