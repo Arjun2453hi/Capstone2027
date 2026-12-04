@@ -1,0 +1,54 @@
+== generate
+/Users/aneesh/Capstone2027/Confusion_Detectionv2/eval/editor_benchmark.py:69: RuntimeWarning: divide by zero encountered in matmul
+  best = np.argsort(-(q_vecs @ t))[:N_QUESTIONS]
+/Users/aneesh/Capstone2027/Confusion_Detectionv2/eval/editor_benchmark.py:69: RuntimeWarning: overflow encountered in matmul
+  best = np.argsort(-(q_vecs @ t))[:N_QUESTIONS]
+/Users/aneesh/Capstone2027/Confusion_Detectionv2/eval/editor_benchmark.py:69: RuntimeWarning: invalid value encountered in matmul
+  best = np.argsort(-(q_vecs @ t))[:N_QUESTIONS]
+writer: openai/gpt-oss-120b | fact-check: qwen/qwen3.8-27b | 25 gaps
+[done] t01-g1: 1 of 1 accepted
+[done] t00-g1: 1 of 1 accepted
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+[done] t03-g1: 1 of 1 accepted
+[done] t02-g1: 1 of 1 accepted
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+[done] t03-g2: 1 of 1 accepted
+[done] t04-g2: 0 of 1 accepted
+[done] t04-g5: 1 of 1 accepted
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+[done] t04-g1: 0 of 1 accepted
+[done] t01-g2: 0 of 1 accepted
+[done] t06-g2: 0 of 1 accepted
+[done] t09-g1: 0 of 1 accepted
+[done] t06-g1: 1 of 1 accepted
+[done] t07-g1: 1 of 1 accepted
+[done] t07-g2: 1 of 1 accepted
+[done] t07-g3: 1 of 1 accepted
+[done] t11-g1: 1 of 1 accepted
+[done] t11-g3: 0 of 1 accepted
+[done] t11-g4: 1 of 1 accepted
+[done] t11-g2: 1 of 1 accepted
+[done] t11-g7: 1 of 1 accepted
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+[done] t13-g4: 1 of 1 accepted
+[done] t11-g6: 0 of 1 accepted
+[done] t13-g3: 1 of 1 accepted
+[done] t13-g1: 1 of 1 accepted
+[done] t16-g2: 1 of 1 accepted
+Wrote eval/reports/editor-benchmark-groq/new/slides.json: 18 of 25 gaps got a slide
+== new judge
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+[groq] rate limit: PRIMARY -> KEY_1; retrying the same request
+{
+ "slides": "eval/reports/editor-benchmark-groq/new/slides.json",
+ "judge_model": "openai/gpt-oss-120b",
+ "gaps": 25,
+ "delivered": 18,
+ "judge_failed": 0,
+ "mean_output": 75.9,
+ "mean_gold": 57.8,
+ "needs_correction": 2,
+ "contradictions": 1
+}
+== ALL DONE

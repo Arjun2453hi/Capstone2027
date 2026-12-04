@@ -1,0 +1,364 @@
+{
+ "description": "25 Cloud Computing Unit 3 gaps with golden reference slides (cc-unit3.gap-slides-25.pdf, supplied by the team, 3 Dec 2026). Evaluation only: the golden bullets are never shown to the pipeline. baseline_* are the scores the 3 Dec gap-evaluation report gave the earlier pipeline's slides (added_slides.pdf = the 25 added slides of datasets/cc-unit3-edited on the demo branch).",
+ "deck": "cc-unit3 (original 163 slides)",
+ "gaps": [
+  {
+   "gap_id": "t00-g1",
+   "title": "Why block storage suits databases",
+   "insert_after_original_slide": 5,
+   "baseline_pdf_page": 1,
+   "baseline_report_output": 90.0,
+   "baseline_report_gold": 62.5,
+   "golden_points": [
+    "Each fixed-size block has its own address, so any block can be read or written directly without touching the rest of the data.",
+    "Databases update small pieces of data in place at random positions, which matches block-level access.",
+    "Even block sizes make allocation simple and let the database align its pages with the blocks for low latency.",
+    "A block volume is attached as a raw disk, so the database controls its own data layout."
+   ]
+  },
+  {
+   "gap_id": "t01-g1",
+   "title": "RAID levels: striping, mirroring and parity",
+   "insert_after_original_slide": 10,
+   "baseline_pdf_page": 2,
+   "baseline_report_output": 73.0,
+   "baseline_report_gold": 90.0,
+   "golden_points": [
+    "RAID 0 stripes data across all disks: fastest and full capacity, but one failed disk loses all the data.",
+    "RAID 1 mirrors every block on two disks: it survives a disk failure, but usable capacity is half.",
+    "RAID 4 and RAID 5 add a parity block (the XOR of the data blocks), so a lost disk can be rebuilt; capacity is (n - 1) disks.",
+    "RAID 4 keeps all parity on one disk, which becomes a write bottleneck; RAID 5 spreads parity over every disk.",
+    "Example (illustrative), four 1 TB disks: RAID 0 = 4 TB, RAID 5 = 3 TB, RAID 10 (striped mirrors) = 2 TB. RAID is not a backup."
+   ]
+  },
+  {
+   "gap_id": "t02-g1",
+   "title": "Why cloud storage is built on key/value object stores",
+   "insert_after_original_slide": 21,
+   "baseline_pdf_page": 4,
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 75.0,
+   "golden_points": [
+    "Behind a rich interface, cloud services store data as objects under keys: a simple put/get model that spreads across many servers.",
+    "Object storage has a flat namespace with metadata on each object, so it scales out without the limits of a file hierarchy.",
+    "Elasticity: capacity is pooled across many nodes, so each user's storage grows or shrinks on demand and is billed by use.",
+    "Lower total cost of ownership: no up-front hardware, shared infrastructure, and the provider handles replication and maintenance. Trade-offs: latency, transfer costs, less control."
+   ]
+  },
+  {
+   "gap_id": "t03-g1",
+   "title": "Thin provisioning: over-subscription and running out of space",
+   "insert_after_original_slide": 28,
+   "baseline_pdf_page": 5,
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 50.0,
+   "golden_points": [
+    "Hosts see their allocated capacity; the pool uses physical blocks only when data is first written (used capacity).",
+    "Over-subscription means promising more than exists, e.g. 3 TB of volumes on a 1.5 TB pool (illustrative).",
+    "If the pool fills, writes that need new blocks fail even though hosts still see free space, and applications can crash.",
+    "Administrators monitor pool usage with alert thresholds and add capacity early; LVM can extend a thin pool automatically.",
+    "Deleted space returns to the pool only after discard (TRIM/UNMAP). Thick provisioning cannot run out but wastes space."
+   ]
+  },
+  {
+   "gap_id": "t03-g2",
+   "title": "Location transparency and mapping to physical storage",
+   "insert_after_original_slide": 34,
+   "baseline_pdf_page": 6,
+   "baseline_report_output": 71.5,
+   "baseline_report_gold": 50.0,
+   "golden_points": [
+    "Location transparency: users open a file by its logical name without knowing which server or disk holds it.",
+    "The file system's metadata maps each logical name or block to its physical location, so data can move without the name changing.",
+    "'Partition space mapped to physical locations' (Swift) means the logical hash space is split into partitions, and a table maps each partition to physical disks."
+   ]
+  },
+  {
+   "gap_id": "t04-g2",
+   "title": "What object storage must handle, and why commodity hardware works",
+   "insert_after_original_slide": 50,
+   "baseline_pdf_page": 7,
+   "baseline_report_output": 78.0,
+   "baseline_report_gold": 75.0,
+   "golden_points": [
+    "Core tasks: durability (replication or erasure coding), scaling out, metadata management and indexing, access control, and the REST API.",
+    "Data and metadata are spread across many nodes, each running an ordinary local file system.",
+    "Redundancy is handled in software, so a failed cheap disk or server is replaced and its data copied again without loss.",
+    "That is why inexpensive commodity hardware is enough."
+   ]
+  },
+  {
+   "gap_id": "t04-g5",
+   "title": "How S3 keeps object versions",
+   "insert_after_original_slide": 56,
+   "baseline_pdf_page": 8,
+   "baseline_report_output": 85.0,
+   "baseline_report_gold": 50.0,
+   "golden_points": [
+    "With versioning on, each PUT to a key creates a new version with its own version ID; old versions are kept, not overwritten.",
+    "A plain GET returns the latest version; any older version can be read by its version ID.",
+    "A DELETE adds a delete marker instead of removing data, so earlier versions can be restored.",
+    "Every kept version is stored and billed in full."
+   ]
+  },
+  {
+   "gap_id": "t04-g1",
+   "title": "Swift partitions: how many, and where they go",
+   "insert_after_original_slide": 58,
+   "baseline_pdf_page": 9,
+   "baseline_report_output": 48.5,
+   "baseline_report_gold": 60.0,
+   "golden_points": [
+    "The number of partitions is fixed when the ring is built: 2 to the power of the partition power.",
+    "An object's partition comes from the top bits of the MD5 hash of /account/container/object.",
+    "The ring assigns each partition's replicas to devices (disks) in different zones.",
+    "When a node is added, the ring builder moves only some partitions to the new devices, by weight; the rest stay put.",
+    "A Swift partition is a logical slice of the hash space, not a Linux disk partition."
+   ]
+  },
+  {
+   "gap_id": "t01-g2",
+   "title": "The Swift ring: contents, building and failures",
+   "insert_after_original_slide": 58,
+   "baseline_pdf_page": 3,
+   "baseline_report_output": 37.5,
+   "baseline_report_gold": 37.5,
+   "golden_points": [
+    "The ring stores the device list (node, IP, disk, zone, weight) and a table of which devices hold each partition's replicas.",
+    "An administrator builds it offline with swift-ring-builder and copies it to every node.",
+    "Every proxy and storage node keeps the whole ring, so any node can find data without asking a central server.",
+    "A failed disk is removed or given weight 0 and the ring is rebalanced; its partitions are copied to other devices, and handoff devices take writes meanwhile."
+   ]
+  },
+  {
+   "gap_id": "t07-g3",
+   "title": "Finding data with Swift's rings",
+   "insert_after_original_slide": 58,
+   "baseline_pdf_page": 14,
+   "baseline_report_output": 28.5,
+   "baseline_report_gold": 12.5,
+   "golden_points": [
+    "Swift keeps separate rings for accounts, containers and objects.",
+    "Lookup: hash the path (/account, /account/container or the full object path), get the partition, then read that partition's devices from the matching ring.",
+    "Account and container databases are located exactly like objects, using their own rings.",
+    "The 'encyclopedia' analogy: the ring is the index that says which volume (device) holds an entry."
+   ]
+  },
+  {
+   "gap_id": "t06-g2",
+   "title": "Swift's ring and consistent hashing",
+   "insert_after_original_slide": 58,
+   "baseline_pdf_page": 10,
+   "baseline_report_output": 38.5,
+   "baseline_report_gold": 37.5,
+   "golden_points": [
+    "Swift hashes the object path with MD5 and uses the top bits to choose a partition.",
+    "As with consistent hashing, names are decoupled from devices, and adding a device moves only a fraction of the data.",
+    "Unlike a hash circle, Swift uses a fixed number of partitions assigned to devices, like the 'fixed number of partitions' rebalancing approach.",
+    "Device weights let bigger disks hold more partitions."
+   ]
+  },
+  {
+   "gap_id": "t09-g1",
+   "title": "Swift replicas and rebalancing",
+   "insert_after_original_slide": 58,
+   "baseline_pdf_page": 15,
+   "baseline_report_output": 43.5,
+   "baseline_report_gold": 50.0,
+   "golden_points": [
+    "Each partition has three replicas by default, placed as far apart as possible: different regions, zones, servers and disks.",
+    "Replicator processes compare replicas and copy missing data so that three copies are kept.",
+    "After capacity is added, the operator rebalances: the ring builder moves some partitions to the new devices by weight.",
+    "Replicators copy those partitions; min_part_hours stops the same partition from moving again too soon."
+   ]
+  },
+  {
+   "gap_id": "t06-g1",
+   "title": "Drawbacks of range and hash partitioning",
+   "insert_after_original_slide": 72,
+   "baseline_pdf_page": 11,
+   "baseline_report_output": 90.0,
+   "baseline_report_gold": 62.5,
+   "golden_points": [
+    "Range partitioning by timestamp sends all new writes to the partition for the current time range: one hot spot while others sit idle.",
+    "A fix is to put another value first in the key (e.g. a sensor ID), so writes spread across partitions.",
+    "Hash partitioning scatters neighbouring keys across partitions, so a range query must ask every partition.",
+    "Composite keys (hash the first part, keep the rest sorted) allow range queries within one partition."
+   ]
+  },
+  {
+   "gap_id": "t07-g1",
+   "title": "Consistent hashing: placement, virtual nodes and replicas",
+   "insert_after_original_slide": 76,
+   "baseline_pdf_page": 12,
+   "baseline_report_output": 76.5,
+   "baseline_report_gold": 60.0,
+   "golden_points": [
+    "Servers and keys are hashed onto the same ring; a key belongs to the first server clockwise from its position.",
+    "Example (illustrative): servers at 90, 200 and 300 degrees; a key at 150 goes to server 200, and a key at 320 wraps to server 90.",
+    "Placement depends only on ring positions, not on the number of servers, so a change moves only the neighbouring keys.",
+    "Virtual nodes give each server many positions, which evens out uneven spacing; bigger servers get more virtual nodes.",
+    "Replicas are stored on the next n - 1 distinct servers clockwise, as in Dynamo and Cassandra."
+   ]
+  },
+  {
+   "gap_id": "t07-g2",
+   "title": "Consistent hashing: how many keys move, and fast lookup",
+   "insert_after_original_slide": 76,
+   "baseline_pdf_page": 13,
+   "baseline_report_output": 66.5,
+   "baseline_report_gold": 33.3,
+   "golden_points": [
+    "Lookup: hash the key, then find the first server position clockwise, using a binary search over the sorted positions.",
+    "Adding one server to N servers moves about 1 / (N + 1) of the keys; hash mod N moves about N / (N + 1).",
+    "Example: going from 4 to 5 servers moves about 20% of keys with consistent hashing, versus about 80% with hash mod N."
+   ]
+  },
+  {
+   "gap_id": "t11-g1",
+   "title": "Why statement-based replication goes wrong",
+   "insert_after_original_slide": 103,
+   "baseline_pdf_page": 16,
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 60.0,
+   "golden_points": [
+    "The leader sends each SQL statement and every follower runs it again.",
+    "Nondeterministic statements, e.g. UUID(), SYSDATE() or UPDATE ... LIMIT without ORDER BY, can produce different rows on each replica.",
+    "Statements that depend on existing data or on auto-increment must run in exactly the same order everywhere.",
+    "Triggers, stored procedures and functions with side effects can diverge unless they are fully deterministic.",
+    "WAL shipping and row-based logs avoid this by sending results, not statements; statement logs are kept mainly because they are compact."
+   ]
+  },
+  {
+   "gap_id": "t11-g2",
+   "title": "WAL shipping, logical logs and change data capture",
+   "insert_after_original_slide": 103,
+   "baseline_pdf_page": 17,
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 40.0,
+   "golden_points": [
+    "WAL shipping sends the exact bytes of the leader's write-ahead log, so replicas match, but it is tied to the storage engine and version.",
+    "A logical (row-based) log records row changes: new values for inserts, key and new values for updates, key for deletes.",
+    "It is deterministic and independent of the storage format, so replicas can run different versions, which allows zero-downtime upgrades.",
+    "Other systems can read it easily: change data capture streams these row changes to warehouses, search indexes and caches.",
+    "Most databases now use row-based or mixed logging; MySQL defaults to row-based."
+   ]
+  },
+  {
+   "gap_id": "t11-g3",
+   "title": "Choosing a new leader and avoiding split brain",
+   "insert_after_original_slide": 105,
+   "baseline_pdf_page": 18,
+   "baseline_report_output": 77.5,
+   "baseline_report_gold": 60.0,
+   "golden_points": [
+    "Followers apply the leader's log; after failover, the other followers start applying the new leader's log instead.",
+    "The best candidate is the follower with the most up-to-date log, which minimises lost writes; a lagging follower is a poor choice.",
+    "The replicas elect it by majority, or a controller node chooses it; consensus algorithms such as Raft ensure one leader per term.",
+    "Split brain is when two nodes both believe they are the leader and accept conflicting writes.",
+    "It is prevented by fencing (shutting down the old leader) and term numbers, so requests from a stale leader are rejected."
+   ]
+  },
+  {
+   "gap_id": "t11-g4",
+   "title": "Failover: timeouts and risks",
+   "insert_after_original_slide": 105,
+   "baseline_pdf_page": 19,
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 70.0,
+   "golden_points": [
+    "There is no reliable way to detect failure: the leader is declared dead if it misses heartbeats for a timeout (e.g. 30 s, illustrative).",
+    "Too short a timeout causes needless failovers during load spikes; too long a timeout delays recovery.",
+    "With asynchronous replication, writes not yet copied to the new leader are usually discarded, so failover can lose data.",
+    "Writes fail until clients reach the new leader; reads from followers can continue but may be stale.",
+    "Because of these risks, some teams prefer to trigger failover manually."
+   ]
+  },
+  {
+   "gap_id": "t11-g7",
+   "title": "Unreplicated writes and the returning old leader",
+   "insert_after_original_slide": 105,
+   "baseline_pdf_page": 20,
+   "baseline_report_output": 72.0,
+   "baseline_report_gold": 50.0,
+   "golden_points": [
+    "With asynchronous replication, the new leader may not have the old leader's last writes.",
+    "These writes are usually discarded, even though clients were told they succeeded.",
+    "Discarding them is dangerous if other systems already used them, for example reused auto-increment keys.",
+    "When the old leader comes back, it must step down, follow the new leader and discard its conflicting writes."
+   ]
+  },
+  {
+   "gap_id": "t11-g6",
+   "title": "Monotonic reads and consistent prefix reads",
+   "insert_after_original_slide": 109,
+   "baseline_pdf_page": 21,
+   "baseline_report_output": 81.5,
+   "baseline_report_gold": 50.0,
+   "golden_points": [
+    "Monotonic reads: once a user has seen newer data, they never later see older data.",
+    "This is achieved by sending each user's reads to the same replica, for example chosen by hashing the user ID.",
+    "Consistent prefix reads: if writes happen in a certain order, readers see them in that order (never an answer before its question).",
+    "The problem arises when partitions replicate at different speeds; writing related data to the same partition avoids it."
+   ]
+  },
+  {
+   "gap_id": "t13-g4",
+   "title": "Choosing the newest value from quorum reads",
+   "insert_after_original_slide": 130,
+   "baseline_pdf_page": 22,
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 62.5,
+   "golden_points": [
+    "Each replica returns its value together with a version number.",
+    "The client keeps the value with the highest version number.",
+    "If two versions cannot be ordered (concurrent writes), the client keeps both as siblings or applies a rule such as last write wins.",
+    "The chosen value can be written back to stale replicas (read repair)."
+   ]
+  },
+  {
+   "gap_id": "t13-g1",
+   "title": "Version vectors for multiple replicas",
+   "insert_after_original_slide": 136,
+   "baseline_pdf_page": 23,
+   "baseline_report_output": 83.0,
+   "baseline_report_gold": 60.0,
+   "golden_points": [
+    "When several replicas accept writes, one version number per key is not enough: each replica would count on its own.",
+    "A version vector keeps one counter per replica for each key, e.g. {A: 2, B: 1}; a replica increments its own entry on every write it accepts.",
+    "V1 happened before V2 if every entry of V1 is less than or equal to V2; V2 can then safely overwrite V1.",
+    "If neither vector is smaller, e.g. {A: 2, B: 0} and {A: 1, B: 1}, the writes are concurrent and both values are kept as siblings.",
+    "The client reads the siblings with their merged vector, merges them, and writes back with that vector so the old siblings are replaced."
+   ]
+  },
+  {
+   "gap_id": "t13-g3",
+   "title": "Quorums: n, w, r and the w + r > n rule",
+   "insert_after_original_slide": 137,
+   "baseline_pdf_page": 24,
+   "baseline_report_output": 46.0,
+   "baseline_report_gold": 30.0,
+   "golden_points": [
+    "n is the number of replicas per key; a write succeeds after w acknowledgements; a read waits for r responses.",
+    "If w + r > n, every read set overlaps every write set in at least one replica with the latest write; w = r = (n + 1) / 2 satisfies this.",
+    "Example: n = 3, w = r = 2, so any two replicas read include one that took the write. With w = r = 1, a read can miss it.",
+    "Writes tolerate n - w failed replicas and reads n - r; n is usually odd (3 or 5). Read-heavy systems use a smaller r and a larger w.",
+    "Quorums are not strong consistency: concurrent writes, partially applied writes and sloppy quorums can still return stale values."
+   ]
+  },
+  {
+   "gap_id": "t16-g2",
+   "title": "Network failures and lost messages in phase 2",
+   "insert_after_original_slide": 162,
+   "baseline_pdf_page": 25,
+   "baseline_report_output": 33.5,
+   "baseline_report_gold": 12.5,
+   "golden_points": [
+    "If the network fails after a site sends Ready T, the site stays in the ready state, holding locks, until it learns the decision.",
+    "The coordinator keeps resending commit T or abort T until every site acknowledges it.",
+    "If a Done (acknowledgement) message is lost, the coordinator resends the decision; a site that already applied it simply acknowledges again.",
+    "Applying the same decision twice has no extra effect, so repeated messages are safe."
+   ]
+  }
+ ]
+}

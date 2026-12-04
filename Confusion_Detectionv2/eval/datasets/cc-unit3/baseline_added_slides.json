@@ -1,0 +1,415 @@
+{
+ "source": "demo branch datasets/cc-unit3-edited: slides of the edited deck not in the original (= added_slides.pdf)",
+ "slides": [
+  {
+   "pdf_page": 1,
+   "after_original_slide": 5,
+   "title": "Block Storage Design for Databases",
+   "bullets": [
+    "Block storage splits data into fixed-size blocks, enabling predictable read/write offsets.",
+    "Databases perform many random I/O operations; fixed blocks align with page sizes, reducing seek",
+    "overhead.",
+    "Even block sizes simplify caching and prefetching, improving throughput for transaction workloads.",
+    "Choosing block size close to the DB’s page size minimizes internal fragmentation and maximizes space",
+    "efficiency."
+   ],
+   "raw_text": "Block Storage Design for Databases\nBlock storage splits data into fixed-size blocks, enabling predictable read/write offsets.\nDatabases perform many random I/O operations; fixed blocks align with page sizes, reducing seek\noverhead.\nEven block sizes simplify caching and prefetching, improving throughput for transaction workloads.\nChoosing block size close to the DB’s page size minimizes internal fragmentation and maximizes space\nefficiency."
+  },
+  {
+   "pdf_page": 2,
+   "after_original_slide": 11,
+   "title": "RAID Levels Overview",
+   "bullets": [
+    "RAID 0 stripes data across all disks, giving maximum speed but no redundancy; usable capacity equals",
+    "sum of all disks.",
+    "RAID 1 mirrors each disk onto a partner, providing redundancy; usable capacity is half the total disk",
+    "space.",
+    "RAID 4 uses block-level striping with a dedicated parity disk; reads are fast, writes suffer from parity-",
+    "disk bottleneck.",
+    "RAID 5 distributes parity across all disks, balancing read speed and fault tolerance; can survive one disk",
+    "failure.",
+    "RAID 6 adds a second parity block, allowing two simultaneous disk failures at the cost of extra",
+    "overhead.",
+    "RAID 10 combines mirroring and striping (RAID 1+0) for high performance and fault tolerance; suitable",
+    "for databases requiring fast writes and redundancy."
+   ],
+   "raw_text": "RAID Levels Overview\nRAID 0 stripes data across all disks, giving maximum speed but no redundancy; usable capacity equals\nsum of all disks.\nRAID 1 mirrors each disk onto a partner, providing redundancy; usable capacity is half the total disk\nspace.\nRAID 4 uses block-level striping with a dedicated parity disk; reads are fast, writes suffer from parity-\ndisk bottleneck.\nRAID 5 distributes parity across all disks, balancing read speed and fault tolerance; can survive one disk\nfailure.\nRAID 6 adds a second parity block, allowing two simultaneous disk failures at the cost of extra\noverhead.\nRAID 10 combines mirroring and striping (RAID 1+0) for high performance and fault tolerance; suitable\nfor databases requiring fast writes and redundancy."
+  },
+  {
+   "pdf_page": 3,
+   "after_original_slide": 12,
+   "title": "Ring Architecture Overview",
+   "bullets": [
+    "The ring is an ordered list of partition ownership and node identifiers that defines data placement.",
+    "It stores metadata such as node IDs, partition maps, and version numbers for consistency.",
+    "Nodes collaboratively construct the ring using gossip protocols, sharing their view of partition",
+    "ownership.",
+    "Ring information is disseminated via peer-to-peer gossip, and each node caches the latest view for",
+    "routing.",
+    "When a node fails, the ring detects the loss and triggers partition rebalancing, updating the view; disk",
+    "failures are handled via replication rather than immediate rebalancing."
+   ],
+   "raw_text": "Ring Architecture Overview\nThe ring is an ordered list of partition ownership and node identifiers that defines data placement.\nIt stores metadata such as node IDs, partition maps, and version numbers for consistency.\nNodes collaboratively construct the ring using gossip protocols, sharing their view of partition\nownership.\nRing information is disseminated via peer-to-peer gossip, and each node caches the latest view for\nrouting.\nWhen a node fails, the ring detects the loss and triggers partition rebalancing, updating the view; disk\nfailures are handled via replication rather than immediate rebalancing."
+  },
+  {
+   "pdf_page": 4,
+   "after_original_slide": 23,
+   "title": "Key/Value Object Store Model, Elasticity, and Cost Benefits",
+   "bullets": [
+    "Object storage uses a simple key/value abstraction where each object has a unique identifier and",
+    "attached metadata, hiding complex internal structures.",
+    "The system automatically distributes objects across many nodes and adds or removes nodes as",
+    "demand changes, providing seamless elasticity.",
+    "A flat namespace, built-in metadata, and replication give high durability and simplify management,",
+    "making object storage preferred for large unstructured data.",
+    "Pay-as-you-go capacity and on-demand scaling eliminate over-provisioning, reducing total cost of",
+    "ownership versus traditional block or file storage."
+   ],
+   "raw_text": "Key/Value Object Store Model, Elasticity, and Cost Benefits\nObject storage uses a simple key/value abstraction where each object has a unique identifier and\nattached metadata, hiding complex internal structures.\nThe system automatically distributes objects across many nodes and adds or removes nodes as\ndemand changes, providing seamless elasticity.\nA flat namespace, built-in metadata, and replication give high durability and simplify management,\nmaking object storage preferred for large unstructured data.\nPay-as-you-go capacity and on-demand scaling eliminate over-provisioning, reducing total cost of\nownership versus traditional block or file storage."
+  },
+  {
+   "pdf_page": 5,
+   "after_original_slide": 28,
+   "title": "Thin Provisioning: Risks, Monitoring, and Operations",
+   "bullets": [
+    "Thin provisioning can lead to over-subscription where promised capacity exceeds physical storage,",
+    "risking out-of-space errors.",
+    "Monitor thin pools using metrics: total size, allocated, used, and free-space percentages.",
+    "Set alerts based on policy-defined thresholds for free space or allocated capacity to warn of potential",
+    "exhaustion.",
+    "When physical storage runs out, writes fail and applications see I/O errors unless auto-expansion is",
+    "configured.",
+    "Deleted files return blocks to the thin pool, allowing reclaimed space to be reused by other volumes.",
+    "Example (illustrative): a 10 TB thin pool on a 6 TB array may initially consume only 4 TB, showing how",
+    "thin provisioning can save capacity."
+   ],
+   "raw_text": "Thin Provisioning: Risks, Monitoring, and Operations\nThin provisioning can lead to over-subscription where promised capacity exceeds physical storage,\nrisking out-of-space errors.\nMonitor thin pools using metrics: total size, allocated, used, and free-space percentages.\nSet alerts based on policy-defined thresholds for free space or allocated capacity to warn of potential\nexhaustion.\nWhen physical storage runs out, writes fail and applications see I/O errors unless auto-expansion is\nconfigured.\nDeleted files return blocks to the thin pool, allowing reclaimed space to be reused by other volumes.\nExample (illustrative): a 10 TB thin pool on a 6 TB array may initially consume only 4 TB, showing how\nthin provisioning can save capacity."
+  },
+  {
+   "pdf_page": 6,
+   "after_original_slide": 38,
+   "title": "Location Transparency and Physical Mapping",
+   "bullets": [
+    "Location transparency hides the physical location of data, letting applications access files using a single",
+    "namespace without knowing which node stores them.",
+    "The file system presents logical partitions as abstract storage units that can span multiple physical disks",
+    "or nodes.",
+    "A mapping layer translates logical partition offsets to specific physical disks or object storage targets",
+    "during read/write operations.",
+    "Metadata servers or distributed algorithms track which physical locations hold each data block and",
+    "update mappings as data moves.",
+    "For example, a 100 GB logical partition may be stored as ten 10 GB chunks on ten different nodes, yet",
+    "appears as one contiguous volume to the client."
+   ],
+   "raw_text": "Location Transparency and Physical Mapping\nLocation transparency hides the physical location of data, letting applications access files using a single\nnamespace without knowing which node stores them.\nThe file system presents logical partitions as abstract storage units that can span multiple physical disks\nor nodes.\nA mapping layer translates logical partition offsets to specific physical disks or object storage targets\nduring read/write operations.\nMetadata servers or distributed algorithms track which physical locations hold each data block and\nupdate mappings as data moves.\nFor example, a 100 GB logical partition may be stored as ten 10 GB chunks on ten different nodes, yet\nappears as one contiguous volume to the client."
+  },
+  {
+   "pdf_page": 7,
+   "after_original_slide": 48,
+   "title": "Core Functions and Hardware Benefits of Object Storage",
+   "bullets": [
+    "Object storage must ensure durability, scalability, efficient indexing, and robust metadata management",
+    "for large numbers of objects.",
+    "A flat namespace and immutable objects allow simple placement and replication without complex file",
+    "system hierarchies.",
+    "Replication or erasure coding spreads copies across multiple commodity disks, providing fault tolerance",
+    "while using inexpensive hardware."
+   ],
+   "raw_text": "Core Functions and Hardware Benefits of Object Storage\nObject storage must ensure durability, scalability, efficient indexing, and robust metadata management\nfor large numbers of objects.\nA flat namespace and immutable objects allow simple placement and replication without complex file\nsystem hierarchies.\nReplication or erasure coding spreads copies across multiple commodity disks, providing fault tolerance\nwhile using inexpensive hardware."
+  },
+  {
+   "pdf_page": 8,
+   "after_original_slide": 56,
+   "title": "S3 Versioning Mechanics",
+   "bullets": [
+    "When versioning is enabled, each PUT creates a new version with a unique version-ID assigned by S3.",
+    "When no version-ID is supplied, S3 returns the latest (current) version of the object.",
+    "Older versions are retained indefinitely (or until lifecycle rules delete them) and can be retrieved by",
+    "specifying their version-ID.",
+    "S3 uses the version-ID you provide to retrieve that specific copy; without a version-ID it serves the",
+    "current version."
+   ],
+   "raw_text": "S3 Versioning Mechanics\nWhen versioning is enabled, each PUT creates a new version with a unique version-ID assigned by S3.\nWhen no version-ID is supplied, S3 returns the latest (current) version of the object.\nOlder versions are retained indefinitely (or until lifecycle rules delete them) and can be retrieved by\nspecifying their version-ID.\nS3 uses the version-ID you provide to retrieve that specific copy; without a version-ID it serves the\ncurrent version."
+  },
+  {
+   "pdf_page": 9,
+   "after_original_slide": 58,
+   "title": "Swift Ring Architecture and Partitioning",
+   "bullets": [
+    "Swift uses a configurable number of partitions (default 2^24) to evenly split the address space.",
+    "Objects are hashed with the MD5 algorithm; the hash value modulo the partition count determines the",
+    "target partition.",
+    "The ring maps each partition to a primary and two replica devices based on device weight and region,",
+    "ensuring replicas reside on different nodes.",
+    "When a new node joins, the ring rebalances by moving a small range of partitions (the “moving bins”)",
+    "to the new device, minimizing data movement.",
+    "Swift partitions are logical data buckets, not OS disk partitions; they are mapped onto physical disks by",
+    "the ring."
+   ],
+   "raw_text": "Swift Ring Architecture and Partitioning\nSwift uses a configurable number of partitions (default 2^24) to evenly split the address space.\nObjects are hashed with the MD5 algorithm; the hash value modulo the partition count determines the\ntarget partition.\nThe ring maps each partition to a primary and two replica devices based on device weight and region,\nensuring replicas reside on different nodes.\nWhen a new node joins, the ring rebalances by moving a small range of partitions (the “moving bins”)\nto the new device, minimizing data movement.\nSwift partitions are logical data buckets, not OS disk partitions; they are mapped onto physical disks by\nthe ring."
+  },
+  {
+   "pdf_page": 10,
+   "after_original_slide": 64,
+   "title": "Swift Ring Placement and Consistent Hashing",
+   "bullets": [
+    "Swift assigns each storage device a position on a logical ring using a hash of its identifier.",
+    "An object’s name is hashed to a token; the object is stored on the first device clockwise whose token is",
+    "equal or greater.",
+    "This placement mirrors consistent hashing, where nodes own intervals on the ring and responsibility",
+    "shifts minimally when nodes join or leave.",
+    "The ring enables uniform distribution of objects and easy rebalancing without moving all data."
+   ],
+   "raw_text": "Swift Ring Placement and Consistent Hashing\nSwift assigns each storage device a position on a logical ring using a hash of its identifier.\nAn object’s name is hashed to a token; the object is stored on the first device clockwise whose token is\nequal or greater.\nThis placement mirrors consistent hashing, where nodes own intervals on the ring and responsibility\nshifts minimally when nodes join or leave.\nThe ring enables uniform distribution of objects and easy rebalancing without moving all data."
+  },
+  {
+   "pdf_page": 11,
+   "after_original_slide": 71,
+   "title": "Key-Range Skew and Hot Spot Mitigation",
+   "bullets": [
+    "Skewed key distributions place many records in the same range, filling one partition while others stay",
+    "underutilized.",
+    "Time-based keys (e.g., timestamps) often cluster, creating a hot spot that receives disproportionate",
+    "read/write traffic.",
+    "Hot spots degrade performance because the owning node becomes a bottleneck for all operations on",
+    "that range.",
+    "Mitigation strategies include adding padding ranges, using composite keys, or combining range",
+    "partitioning with hash partitioning.",
+    "Hash partitioning distributes keys uniformly but loses natural ordering, making range queries require",
+    "scanning multiple partitions."
+   ],
+   "raw_text": "Key-Range Skew and Hot Spot Mitigation\nSkewed key distributions place many records in the same range, filling one partition while others stay\nunderutilized.\nTime-based keys (e.g., timestamps) often cluster, creating a hot spot that receives disproportionate\nread/write traffic.\nHot spots degrade performance because the owning node becomes a bottleneck for all operations on\nthat range.\nMitigation strategies include adding padding ranges, using composite keys, or combining range\npartitioning with hash partitioning.\nHash partitioning distributes keys uniformly but loses natural ordering, making range queries require\nscanning multiple partitions."
+  },
+  {
+   "pdf_page": 12,
+   "after_original_slide": 76,
+   "title": "Consistent Hashing: Full Algorithm and Details",
+   "bullets": [
+    "Hash each server name to a point on the ring and place many virtual nodes per server for uniform",
+    "distribution.",
+    "Hash each key and move clockwise to the first virtual node; that node’s physical server owns the key.",
+    "Assign more virtual nodes to higher-capacity servers (capacity weighting) to balance load",
+    "proportionally.",
+    "When a server joins or leaves, only keys on its adjacent arcs move, roughly 1/N of all keys.",
+    "Replicate each key to the next R-1 clockwise nodes for fault tolerance.",
+    "Real systems (e.g., DynamoDB, Cassandra) use this scheme with configurable replication factors and",
+    "proxy routers."
+   ],
+   "raw_text": "Consistent Hashing: Full Algorithm and Details\nHash each server name to a point on the ring and place many virtual nodes per server for uniform\ndistribution.\nHash each key and move clockwise to the first virtual node; that node’s physical server owns the key.\nAssign more virtual nodes to higher-capacity servers (capacity weighting) to balance load\nproportionally.\nWhen a server joins or leaves, only keys on its adjacent arcs move, roughly 1/N of all keys.\nReplicate each key to the next R-1 clockwise nodes for fault tolerance.\nReal systems (e.g., DynamoDB, Cassandra) use this scheme with configurable replication factors and\nproxy routers."
+  },
+  {
+   "pdf_page": 13,
+   "after_original_slide": 76,
+   "title": "Consistent Hashing Lookup and Key Movement",
+   "bullets": [
+    "Compute the hash of the key and map it onto the ring’s circular space.",
+    "Walk clockwise on the ring until reaching the first node; that node owns the key.",
+    "Adding or removing a single server relocates roughly one-over-N of the keys, where N is the current",
+    "number of servers."
+   ],
+   "raw_text": "Consistent Hashing Lookup and Key Movement\nCompute the hash of the key and map it onto the ring’s circular space.\nWalk clockwise on the ring until reaching the first node; that node owns the key.\nAdding or removing a single server relocates roughly one-over-N of the keys, where N is the current\nnumber of servers."
+  },
+  {
+   "pdf_page": 14,
+   "after_original_slide": 76,
+   "title": "Swift Ring Architecture and Lookup",
+   "bullets": [
+    "Swift stores three independent hash rings: one for accounts, one for containers, and one for objects.",
+    "Each ring maps hashed identifiers to physical storage nodes using the same clockwise lookup rule.",
+    "To locate an object, first hash the account ID on the account ring, then the container ID on the",
+    "container ring, and finally the object ID on the object ring."
+   ],
+   "raw_text": "Swift Ring Architecture and Lookup\nSwift stores three independent hash rings: one for accounts, one for containers, and one for objects.\nEach ring maps hashed identifiers to physical storage nodes using the same clockwise lookup rule.\nTo locate an object, first hash the account ID on the account ring, then the container ID on the\ncontainer ring, and finally the object ID on the object ring."
+  },
+  {
+   "pdf_page": 15,
+   "after_original_slide": 85,
+   "title": "Swift Replication and Rebalancing",
+   "bullets": [
+    "Swift stores each object on three distinct nodes using a ring-based consistent-hash algorithm.",
+    "The three nodes are the first three clockwise locations on the ring after the object's hash, each holding",
+    "an equal replica.",
+    "When a new node joins, the ring is rebuilt; partitions now assigned to the new node are claimed and it",
+    "copies missing replicas from existing nodes.",
+    "The node receiving new partitions copies the data from existing replicas before announcing ownership,",
+    "ensuring continuity.",
+    "If a node leaves or fails, its replicas are rebuilt on the next clockwise nodes, preserving three-replica",
+    "redundancy."
+   ],
+   "raw_text": "Swift Replication and Rebalancing\nSwift stores each object on three distinct nodes using a ring-based consistent-hash algorithm.\nThe three nodes are the first three clockwise locations on the ring after the object's hash, each holding\nan equal replica.\nWhen a new node joins, the ring is rebuilt; partitions now assigned to the new node are claimed and it\ncopies missing replicas from existing nodes.\nThe node receiving new partitions copies the data from existing replicas before announcing ownership,\nensuring continuity.\nIf a node leaves or fails, its replicas are rebuilt on the next clockwise nodes, preserving three-replica\nredundancy."
+  },
+  {
+   "pdf_page": 16,
+   "after_original_slide": 104,
+   "title": "Statement-Based Replication Pitfalls",
+   "bullets": [
+    "Statement-based replication sends raw SQL to followers, so any non-deterministic function can",
+    "produce different results on each node.",
+    "Statement order is preserved, but non-deterministic statements can still cause inconsistencies if they",
+    "depend on execution context.",
+    "Auto-increment columns generate different values on each replica, causing primary-key conflicts unless",
+    "the same increment offset is configured.",
+    "Triggers or stored procedures execute on followers independently, potentially creating side-effects",
+    "that diverge from the leader’s state.",
+    "Row-level (logical) or WAL shipping logs exact row changes, avoiding these issues by replicating",
+    "deterministic data rather than raw statements."
+   ],
+   "raw_text": "Statement-Based Replication Pitfalls\nStatement-based replication sends raw SQL to followers, so any non-deterministic function can\nproduce different results on each node.\nStatement order is preserved, but non-deterministic statements can still cause inconsistencies if they\ndepend on execution context.\nAuto-increment columns generate different values on each replica, causing primary-key conflicts unless\nthe same increment offset is configured.\nTriggers or stored procedures execute on followers independently, potentially creating side-effects\nthat diverge from the leader’s state.\nRow-level (logical) or WAL shipping logs exact row changes, avoiding these issues by replicating\ndeterministic data rather than raw statements."
+  },
+  {
+   "pdf_page": 17,
+   "after_original_slide": 104,
+   "title": "Logical Replication and Change Data Capture Overview",
+   "bullets": [
+    "Logical replication captures row-level changes as a stream of insert, update, and delete events.",
+    "Unlike statement-based replication, it records the actual data modified, avoiding nondeterministic",
+    "functions and auto-increment mismatches.",
+    "Logical logs are often in a structured format (e.g., JSON, CSV, or proprietary binary) that can be parsed",
+    "by external applications.",
+    "Since only row changes are stored, replicas can run newer DB versions, allowing rolling upgrades",
+    "without downtime.",
+    "Logical replication is commonly used for change data capture, feeding data warehouses, and building",
+    "event-driven services; many databases favor it today."
+   ],
+   "raw_text": "Logical Replication and Change Data Capture Overview\nLogical replication captures row-level changes as a stream of insert, update, and delete events.\nUnlike statement-based replication, it records the actual data modified, avoiding nondeterministic\nfunctions and auto-increment mismatches.\nLogical logs are often in a structured format (e.g., JSON, CSV, or proprietary binary) that can be parsed\nby external applications.\nSince only row changes are stored, replicas can run newer DB versions, allowing rolling upgrades\nwithout downtime.\nLogical replication is commonly used for change data capture, feeding data warehouses, and building\nevent-driven services; many databases favor it today."
+  },
+  {
+   "pdf_page": 18,
+   "after_original_slide": 106,
+   "title": "Leader Election, Consensus, and Split-Brain Prevention",
+   "bullets": [
+    "The leader processes all writes and writes them to the replication log; followers copy the log, apply it,",
+    "and can serve read-only queries.",
+    "If the leader fails, followers run an election that picks the node with the most up-to-date log and",
+    "healthy status as the new leader.",
+    "During asynchronous replication, followers may answer reads before catching up, so a query can return",
+    "stale data compared to the leader.",
+    "When a follower is far behind, the election prefers a more current follower to minimise catch-up time",
+    "and stale reads.",
+    "Split-brain happens when two nodes think they are leader; a majority-quorum consensus algorithm",
+    "requires agreement from most nodes before confirming a leader, preventing duplicate leaders."
+   ],
+   "raw_text": "Leader Election, Consensus, and Split-Brain Prevention\nThe leader processes all writes and writes them to the replication log; followers copy the log, apply it,\nand can serve read-only queries.\nIf the leader fails, followers run an election that picks the node with the most up-to-date log and\nhealthy status as the new leader.\nDuring asynchronous replication, followers may answer reads before catching up, so a query can return\nstale data compared to the leader.\nWhen a follower is far behind, the election prefers a more current follower to minimise catch-up time\nand stale reads.\nSplit-brain happens when two nodes think they are leader; a majority-quorum consensus algorithm\nrequires agreement from most nodes before confirming a leader, preventing duplicate leaders."
+  },
+  {
+   "pdf_page": 19,
+   "after_original_slide": 106,
+   "title": "Failover Process: Risks, Timing, and Timeout Considerations",
+   "bullets": [
+    "Failover is risky because a new leader may miss in-flight writes that were not yet replicated, potentially",
+    "causing inconsistency.",
+    "Typical automated failover completes quickly, with duration depending on detection, election, and",
+    "catch-up phases.",
+    "Data loss can occur if the failed leader had unreplicated transactions that were not persisted on any",
+    "follower.",
+    "During the transition, reads may be temporarily unavailable or redirected to followers until the new",
+    "leader is ready.",
+    "Choosing the timeout balances fast detection against false positives; a timeout that is too short can",
+    "trigger unnecessary failovers, while one that is too long delays recovery.",
+    "The system uses a heartbeat or replication-lag timeout (e.g., missing heartbeats for a configured",
+    "period) to decide the leader is dead."
+   ],
+   "raw_text": "Failover Process: Risks, Timing, and Timeout Considerations\nFailover is risky because a new leader may miss in-flight writes that were not yet replicated, potentially\ncausing inconsistency.\nTypical automated failover completes quickly, with duration depending on detection, election, and\ncatch-up phases.\nData loss can occur if the failed leader had unreplicated transactions that were not persisted on any\nfollower.\nDuring the transition, reads may be temporarily unavailable or redirected to followers until the new\nleader is ready.\nChoosing the timeout balances fast detection against false positives; a timeout that is too short can\ntrigger unnecessary failovers, while one that is too long delays recovery.\nThe system uses a heartbeat or replication-lag timeout (e.g., missing heartbeats for a configured\nperiod) to decide the leader is dead."
+  },
+  {
+   "pdf_page": 20,
+   "after_original_slide": 107,
+   "title": "Write Handling During Leader Failover and Rejoining Leader",
+   "bullets": [
+    "The leader writes each client request to its log and may acknowledge the write before followers have",
+    "applied it, as in asynchronous replication.",
+    "If the old leader crashes before its writes are replicated, those unreplicated writes are lost because",
+    "they were not persisted on followers.",
+    "When the old leader rejoins, it recognizes it is no longer the leader, switches to follower role, and",
+    "begins catching up from the new leader’s log.",
+    "During catch-up, the former leader receives any missing committed entries from the new leader before",
+    "it can serve reads."
+   ],
+   "raw_text": "Write Handling During Leader Failover and Rejoining Leader\nThe leader writes each client request to its log and may acknowledge the write before followers have\napplied it, as in asynchronous replication.\nIf the old leader crashes before its writes are replicated, those unreplicated writes are lost because\nthey were not persisted on followers.\nWhen the old leader rejoins, it recognizes it is no longer the leader, switches to follower role, and\nbegins catching up from the new leader’s log.\nDuring catch-up, the former leader receives any missing committed entries from the new leader before\nit can serve reads."
+  },
+  {
+   "pdf_page": 21,
+   "after_original_slide": 109,
+   "title": "Consistent Prefix and Monotonic Reads",
+   "bullets": [
+    "Consistent-prefix reads guarantee that if a client sees a later write, it will also see all earlier writes in",
+    "the same order.",
+    "This model does not require reads to be up-to-date with the leader, only that the observed write",
+    "sequence is monotonic.",
+    "Monotonic reads ensure a user never observes an older version of data after having read a newer",
+    "version during the same session."
+   ],
+   "raw_text": "Consistent Prefix and Monotonic Reads\nConsistent-prefix reads guarantee that if a client sees a later write, it will also see all earlier writes in\nthe same order.\nThis model does not require reads to be up-to-date with the leader, only that the observed write\nsequence is monotonic.\nMonotonic reads ensure a user never observes an older version of data after having read a newer\nversion during the same session."
+  },
+  {
+   "pdf_page": 22,
+   "after_original_slide": 130,
+   "title": "Selecting the Newest Value from Quorum Reads",
+   "bullets": [
+    "The client gathers each replica's value together with its version number or timestamp from the quorum",
+    "responses.",
+    "It compares the version numbers from the quorum responses and selects the value with the highest",
+    "version number.",
+    "If version numbers tie, the client uses timestamps or a deterministic tie-breaker to decide.",
+    "The selected value is returned to the application and may be written back to stale replicas via read-",
+    "repair."
+   ],
+   "raw_text": "Selecting the Newest Value from Quorum Reads\nThe client gathers each replica's value together with its version number or timestamp from the quorum\nresponses.\nIt compares the version numbers from the quorum responses and selects the value with the highest\nversion number.\nIf version numbers tie, the client uses timestamps or a deterministic tie-breaker to decide.\nThe selected value is returned to the application and may be written back to stale replicas via read-\nrepair."
+  },
+  {
+   "pdf_page": 23,
+   "after_original_slide": 137,
+   "title": "Version Vectors (Vector Clocks) – Definition and Usage",
+   "bullets": [
+    "A version vector is a map from replica IDs to counters tracking how many writes each replica has",
+    "performed on a key.",
+    "Example with three replicas A, B, C: after A writes twice and B once, the vector is {A:2, B:1, C:0}.",
+    "Each write increments the counter of the replica that performed the write before storing the new",
+    "vector with the value.",
+    "Vectors are stored together with the key’s value on every replica, so each node can compare vectors",
+    "during reads.",
+    "A vector V1 dominates V2 when every counter in V1 is ≥ the corresponding counter in V2 and at least",
+    "one is greater; then V1 is newer.",
+    "If two vectors are incomparable, the writes are concurrent, indicating a conflict that must be merged",
+    "(e.g., keep both siblings)."
+   ],
+   "raw_text": "Version Vectors (Vector Clocks) – Definition and Usage\nA version vector is a map from replica IDs to counters tracking how many writes each replica has\nperformed on a key.\nExample with three replicas A, B, C: after A writes twice and B once, the vector is {A:2, B:1, C:0}.\nEach write increments the counter of the replica that performed the write before storing the new\nvector with the value.\nVectors are stored together with the key’s value on every replica, so each node can compare vectors\nduring reads.\nA vector V1 dominates V2 when every counter in V1 is ≥ the corresponding counter in V2 and at least\none is greater; then V1 is newer.\nIf two vectors are incomparable, the writes are concurrent, indicating a conflict that must be merged\n(e.g., keep both siblings)."
+  },
+  {
+   "pdf_page": 24,
+   "after_original_slide": 137,
+   "title": "Quorum Basics and Parameter Selection",
+   "bullets": [
+    "n is the total number of replicas that store each data item.",
+    "w is the number of replicas that must acknowledge a write; r is the number that must respond to a",
+    "read.",
+    "The overlap rule w + r > n guarantees every read quorum shares at least one replica with each write",
+    "quorum, ensuring up-to-date reads.",
+    "Setting w = r = ⌈(n + 1)/2⌉ gives the smallest quorums that satisfy the rule, balancing read and write",
+    "latency.",
+    "Increasing w improves read consistency but slows writes; increasing r speeds reads but may increase",
+    "write latency, so choose based on read-write workload.",
+    "Quorum consistency differs from strong consistency because it allows temporary divergence as long as",
+    "the overlap rule holds, while strong consistency requires all replicas to be current."
+   ],
+   "raw_text": "Quorum Basics and Parameter Selection\nn is the total number of replicas that store each data item.\nw is the number of replicas that must acknowledge a write; r is the number that must respond to a\nread.\nThe overlap rule w + r > n guarantees every read quorum shares at least one replica with each write\nquorum, ensuring up-to-date reads.\nSetting w = r = ⌈(n + 1)/2⌉ gives the smallest quorums that satisfy the rule, balancing read and write\nlatency.\nIncreasing w improves read consistency but slows writes; increasing r speeds reads but may increase\nwrite latency, so choose based on read-write workload.\nQuorum consistency differs from strong consistency because it allows temporary divergence as long as\nthe overlap rule holds, while strong consistency requires all replicas to be current."
+  },
+  {
+   "pdf_page": 25,
+   "after_original_slide": 161,
+   "title": "Phase 2 Failure Handling",
+   "bullets": [
+    "If a site does not receive the coordinator’s commit/abort message within a timeout, it assumes a",
+    "failure and enters an uncertain state.",
+    "The coordinator, after its own timeout, logs an abort decision and broadcasts an abort to all",
+    "participants.",
+    "Participants that receive the abort finalize the transaction, release locks, and write an abort record to",
+    "their logs.",
+    "Sites that remain uncertain periodically query the coordinator or other sites to learn the final outcome.",
+    "Once the final decision is known, each site completes recovery by applying commit or abort and",
+    "cleaning up logs."
+   ],
+   "raw_text": "Phase 2 Failure Handling\nIf a site does not receive the coordinator’s commit/abort message within a timeout, it assumes a\nfailure and enters an uncertain state.\nThe coordinator, after its own timeout, logs an abort decision and broadcasts an abort to all\nparticipants.\nParticipants that receive the abort finalize the transaction, release locks, and write an abort record to\ntheir logs.\nSites that remain uncertain periodically query the coordinator or other sites to learn the final outcome.\nOnce the final decision is known, each site completes recovery by applying commit or abort and\ncleaning up logs."
+  }
+ ]
+}
