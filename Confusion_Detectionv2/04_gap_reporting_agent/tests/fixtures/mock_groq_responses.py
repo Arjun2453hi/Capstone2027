@@ -34,11 +34,13 @@ class ScriptedChatModel:
     def __init__(self, responses: List):
         self._responses = list(responses)
         self.call_count = 0
+        self.received = []  # the messages each invoke was given, for asserting what the model was told
 
     def bind_tools(self, tools):
         return self  # ignore real tool binding -- tests fully control the response sequence
 
     def invoke(self, messages):
+        self.received.append(list(messages))
         response = self._responses[self.call_count]
         self.call_count += 1
         if isinstance(response, Exception):

@@ -93,6 +93,18 @@ class InvestigationContext:
         return None if np.isnan(value) else float(value)
 
 
+# Declared field by field (not a bare dict) because strict tool-schema
+# validation -- Groq's, when reached through OpenRouter -- rejects any property
+# the schema doesn't name: with List[dict], nearly every write_report call
+# failed with "additionalProperties 'verdict' not allowed".
+class QuestionVerdictArg(BaseModel):
+    """One student question's verdict."""
+
+    n: Optional[int] = Field(default=None, description="The question's number in the question list.")
+    question: Optional[str] = Field(default=None, description="The question's exact text, only if not citing it by n.")
+    verdict: str = Field(description="complete_omission | shallow_coverage | fragmented_context | covered | off_topic")
+
+
 class GapReportArgs(BaseModel):
     """Deliberately does NOT include slide_ids_examined -- a model
     self-reporting what it "examined" could claim slides it never
@@ -107,7 +119,7 @@ class GapReportArgs(BaseModel):
     gap_type: str
     confidence: float
     report_text: str
-    question_verdicts: Optional[List[dict]] = Field(
+    question_verdicts: Optional[List[QuestionVerdictArg]] = Field(
         default=None,
         description=(
             "One entry per student question, cited by its number in the question list: "

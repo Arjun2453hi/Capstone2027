@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import json
 import time
+
+import numpy as np
 from typing import List, Optional
 from uuid import uuid4
 
@@ -73,6 +75,35 @@ OMISSION_GUARD_NUDGE = (
     "in the deck, or just outside this topic's slide range. Investigate further with one of "
     "those tools, then call write_report again."
 )
+
+
+UNREAD_EVIDENCE_TOP_K = 3
+
+
+def _unread_evidence(ctx, report, read_slide_ids) -> dict:
+    """For each question the report calls a complete omission: deck slides
+    that match it at least as well as this run's adaptive found_threshold
+    (the same bar search_expanding_context uses for "found") but that the
+    investigation never read. Plain retrieval, no LLM. Measured on the real
+    deck: a part covering slides 90-98 called "how many sensitive but
+    unprivileged instructions did x86 have" an omission; slide 104 says 17."""
+    if ctx is None or getattr(ctx, "deck_embeddings", None) is None or not len(ctx.deck_embeddings):
+        return {}
+    read = set(read_slide_ids)
+    slides = [s for s in ctx.deck.slides if s.raw_text.strip()]
+    found = {}
+    for v in report.question_verdicts or []:
+        if v.verdict != "complete_omission":
+            continue
+        q = ctx.embed(v.question)
+        norm = float(np.linalg.norm(q)) or 1.0
+        scored = sorted(((float(ctx.deck_embeddings[s.slide_id] @ q) / norm, s) for s in slides),
+                        key=lambda pair: pair[0], reverse=True)[:UNREAD_EVIDENCE_TOP_K]
+        unread = [{"slide_id": s.slide_id, "title": s.title, "score": round(score, 3)}
+                  for score, s in scored if score >= ctx.found_threshold and s.slide_id not in read]
+        if unread:
+            found[v.question] = unread
+    return found
 
 
 def _claims_unverified_omission(gap_type: str, report_text: str) -> bool:
@@ -130,8 +161,12 @@ def _is_tool_call_parse_error(exc: Exception) -> bool:
     text = str(exc)
     # "output_parse_failed": Groq could not parse the model's output at all
     # (seen with an empty failed_generation). Same remedy: ask again.
+    # "Tool call validation failed": the model called a tool other than the
+    # forced one, or with malformed arguments -- also how Groq phrases it when
+    # OpenRouter forwards Groq's error ("Upstream error from Groq: ...").
     return status == 400 and any(marker in text for marker in (
-        "tool_use_failed", "Failed to parse tool call", "output_parse_failed", "could not be parsed"))
+        "tool_use_failed", "Failed to parse tool call", "output_parse_failed", "could not be parsed",
+        "Tool call validation failed"))
 
 
 TOOL_CALL_PARSE_ERROR_NUDGE = (
@@ -357,6 +392,8 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
     assigned_slide_ids: List[int] = list(dossier.slide_ids) if dossier is not None else []
     discovered_slide_ids: List[int] = []
     search_tool_calls_made = 0
+    read_slide_ids: List[int] = []  # slides read in full with get_slides (any part of the deck)
+    evidence_checked = False
 
     messages: List = [
         SystemMessage(content=SYSTEM_PROMPT.format(MAX_STEPS=MAX_ITERATIONS)),
@@ -415,7 +452,7 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
                 continue
             try:
                 report = _build_report(topic_id, args, assigned_slide_ids, discovered_slide_ids, ctx=ctx)
-            except ValueError as e:  # includes pydantic ValidationError
+            except (ValueError, KeyError, TypeError) as e:  # ValueError includes pydantic ValidationError; KeyError: a missing argument
                 # e.g. an invalid gap_type -- GapReportArgs types it as
                 # a plain str (the tool schema can't express the
                 # Literal constraint as a hard reject), so this is
@@ -431,6 +468,22 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
                     )
                 )
                 continue
+            if not evidence_checked:
+                evidence_checked = True  # once per investigation: the model may still disagree after reading
+                # Only slides whose text the model saw count as read: its own range and get_slides.
+                # Search results give ids, titles and scores, not the slide text.
+                unread = _unread_evidence(ctx, report, assigned_slide_ids + read_slide_ids)
+                if unread:
+                    print(f"[warn] {topic_label}: omission claimed for {len(unread)} question(s) with unread matching slides -- asking to read them first")
+                    messages.append(ToolMessage(
+                        content=json.dumps({
+                            "error": "unverified_omission",
+                            "reason": ("These questions were marked complete_omission, but the deck has closely matching "
+                                       "slides you have not read. Read them with get_slides, then call write_report again "
+                                       "with your verdicts updated to what those slides actually say."),
+                            "unread_matching_slides": unread}),
+                        tool_call_id=write_report_call["id"]))
+                    continue
             return {"report": report, "outcome": "completed", "n_tool_calls": step}
 
         if not tool_calls:
@@ -442,10 +495,24 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
 
         for call in tool_calls:
             tool_fn = tool_lookup.get(call["name"])
-            result = {"error": f"unknown tool {call['name']}"} if tool_fn is None else tool_fn.invoke(call["args"])
+            if tool_fn is None:
+                result = {"error": f"unknown tool {call['name']}"}
+            else:
+                try:
+                    result = tool_fn.invoke(call["args"])
+                except (ValueError, KeyError, TypeError) as e:  # ValueError includes pydantic ValidationError
+                    # Malformed arguments, e.g. garbled names like "query_text!!" that some
+                    # providers return for gpt-oss: tell the model and let it call again,
+                    # instead of abandoning the whole topic.
+                    print(f"[warn] {topic_label}: {call['name']} called with invalid arguments -- returned the error to the model")
+                    result = {"error": "invalid_arguments",
+                              "reason": f"{type(e).__name__}: {str(e)[:300]}",
+                              "hint": "Call the tool again using exactly the argument names in its schema."}
             if call["name"] in SEARCH_TOOL_NAMES:
                 search_tool_calls_made += 1
             discovered_slide_ids.extend(_extract_discovered_slide_ids(call["name"], result))
+            if call["name"] == "get_slides" and isinstance(result, list):
+                read_slide_ids.extend(r["slide_id"] for r in result if isinstance(r, dict) and isinstance(r.get("slide_id"), int))
             messages.append(ToolMessage(content=json.dumps(result, default=str), tool_call_id=call["id"]))
 
     # Hit MAX_ITERATIONS without the model calling write_report on its own.
@@ -495,7 +562,7 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
             try:
                 report = _build_report(topic_id, args, assigned_slide_ids, discovered_slide_ids, ctx=ctx, require_verdicts=False)
                 return {"report": report, "outcome": "cap_hit", "n_tool_calls": MAX_ITERATIONS + 1}
-            except ValueError:  # includes pydantic ValidationError
+            except (ValueError, KeyError, TypeError):  # ValueError includes pydantic ValidationError
                 # No further loop iteration to retry into here either --
                 # fall through to the generic cut-short report below.
                 print(f"[warn] {topic_label}: forced-conclusion write_report arguments failed validation -- discarded")

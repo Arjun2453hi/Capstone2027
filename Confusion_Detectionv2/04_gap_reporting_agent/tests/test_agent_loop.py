@@ -394,3 +394,106 @@ def test_truncated_forced_conclusion_gets_one_shorter_retry():
 
     assert result["outcome"] == "cap_hit"
     assert result["report"].report_text == "short" and result["report"].confidence == 0.4  # capped, not lost
+
+
+# --- Malformed tool calls seen through OpenRouter (Dec 2026 full run) --------
+# Some providers return gpt-oss tool calls with garbled argument names
+# ('query_text!!', 'topic!<|constrain|>json...') instead of an HTTP 400. Each
+# of these used to abandon the whole topic with no report.
+
+def _report_call(call_id, **args):
+    return ai_tool_call("write_report", {"topic_id": 0, "gap_type": "covered", "confidence": 0.8,
+                                         "report_text": "fine", **args}, call_id)
+
+
+def test_tool_called_with_garbled_argument_names_gets_the_error_back_not_a_crash():
+    ctx = make_fake_context()
+    model = ScriptedChatModel([
+        ai_tool_call("search_similar_slides", {"query_text!!": "unshare", "top_k!": 5}, "c1"),
+        ai_tool_call("get_topic_slides", {"topic!<|constrain|>json": 0}, "c2"),
+        _report_call("c3"),
+    ])
+
+    result = run_topic_investigation(model, ctx, topic_id=0, kickoff_message="investigate")
+
+    assert result["outcome"] == "completed" and result["report"].report_text == "fine"
+    assert model.call_count == 3
+
+
+def test_write_report_missing_gap_type_is_rejected_and_retried():
+    ctx = make_fake_context()
+    model = ScriptedChatModel([
+        ai_tool_call("write_report", {"topic_id": 0, "confidence": 0.8, "report_text": "no type"}, "c1"),
+        _report_call("c2"),
+    ])
+
+    result = run_topic_investigation(model, ctx, topic_id=0, kickoff_message="investigate")
+
+    assert result["outcome"] == "completed" and result["report"].gap_type == "covered"
+
+
+class _FakeForwardedGroqToolError(Exception):
+    status_code = 400
+
+    def __str__(self):
+        return ("Error code: 400 - {'error': {'message': \"Upstream error from Groq: Tool call validation failed: "
+                "tool call validation failed: attempted to call tool 'get_topic_slides' which does not match request.tool_choice\"}}")
+
+
+def test_tool_validation_error_forwarded_by_openrouter_is_retried():
+    ctx = make_fake_context()
+    model = ScriptedChatModel([_FakeForwardedGroqToolError(), _report_call("c1")])
+
+    result = run_topic_investigation(model, ctx, topic_id=0, kickoff_message="investigate")
+
+    assert result["outcome"] == "completed" and model.call_count == 2
+
+
+# --- Omission claims checked against unread matching slides -----------------
+
+def _evidence_ctx():
+    from .fixtures.mock_groq_responses import QuestionMatch, make_fake_deck
+
+    deck = make_fake_deck(10)
+    q = "How many sensitive instructions?"
+    # Slide 8 answers q; the topic only owns slides 0-2.
+    vectors = {s.raw_text: [1.0, 0.0, 0.0] if s.slide_id == 8 else [0.0, 1.0, 0.0] for s in deck.slides}
+    vectors[q] = [1.0, 0.0, 0.0]
+    dossier = make_dossier(0, [0, 1, 2], "own slides",
+                           matched_questions=[QuestionMatch(question=q, score=0.8, method="semantic", best_slide_id=1)])
+    return make_fake_context(deck=deck, dossiers=[dossier], vectors_by_text=vectors, found_threshold=0.6)
+
+
+def _omission_report(call_id, verdict="complete_omission"):
+    return ai_tool_call("write_report", {"topic_id": 0, "gap_type": verdict, "confidence": 0.8, "report_text": "x",
+                                         "question_verdicts": [{"n": 1, "verdict": verdict}]}, call_id)
+
+
+def test_omission_with_an_unread_matching_slide_is_sent_back_to_read_it():
+    ctx = _evidence_ctx()
+    model = ScriptedChatModel([
+        ai_tool_call("search_similar_slides", {"query_text": "sensitive instructions"}, "c0"),  # lists slide 8, doesn't read it
+        _omission_report("c1"),
+        ai_tool_call("get_slides", {"slide_ids": [8]}, "c2"),
+        _omission_report("c3", verdict="covered"),
+    ])
+
+    result = run_topic_investigation(model, ctx, topic_id=0, kickoff_message="investigate")
+
+    assert result["outcome"] == "completed" and result["report"].gap_type == "covered"
+    challenge = model.received[2][-1]
+    assert "unverified_omission" in challenge.content and '"slide_id": 8' in challenge.content
+
+
+def test_omission_is_accepted_once_the_matching_slide_was_read():
+    ctx = _evidence_ctx()
+    model = ScriptedChatModel([
+        ai_tool_call("search_similar_slides", {"query_text": "sensitive instructions"}, "c0"),
+        ai_tool_call("get_slides", {"slide_ids": [8]}, "c1"),
+        _omission_report("c2"),  # read it and still disagrees: the model's call
+    ])
+
+    result = run_topic_investigation(model, ctx, topic_id=0, kickoff_message="investigate")
+
+    assert result["outcome"] == "completed" and result["report"].gap_type == "complete_omission"
+    assert model.call_count == 3
