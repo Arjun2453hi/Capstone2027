@@ -78,6 +78,7 @@ OMISSION_GUARD_NUDGE = (
 
 
 UNREAD_EVIDENCE_TOP_K = 3
+UNVERIFIED_OMISSION_CONFIDENCE = 0.3
 
 
 def _unread_evidence(ctx, report, read_slide_ids) -> dict:
@@ -561,6 +562,17 @@ def run_topic_investigation(chat_model, ctx: InvestigationContext, topic_id: int
         if not (_claims_unverified_omission(args.get("gap_type", ""), args.get("report_text", "")) and search_tool_calls_made == 0):
             try:
                 report = _build_report(topic_id, args, assigned_slide_ids, discovered_slide_ids, ctx=ctx, require_verdicts=False)
+                # No step left to send it back, so an omission the deck may answer on slides the
+                # model never read is kept but marked unverified, below the editor's 0.6 bar.
+                unread = _unread_evidence(ctx, report, assigned_slide_ids + read_slide_ids)
+                if unread:
+                    listed = "; ".join(f"'{q[:80]}': slides {', '.join(str(s['slide_id'] + 1) for s in hits)}"
+                                       for q, hits in unread.items())
+                    print(f"[warn] {topic_label}: forced conclusion claims omissions with unread matching slides -- marked unverified")
+                    report = report.model_copy(update={
+                        "confidence": min(report.confidence, UNVERIFIED_OMISSION_CONFIDENCE),
+                        "report_text": report.report_text.rstrip() + "\n\nUnverified: these questions were called "
+                                       f"omissions, but closely matching slides were not read before the step limit -- {listed}."})
                 return {"report": report, "outcome": "cap_hit", "n_tool_calls": MAX_ITERATIONS + 1}
             except (ValueError, KeyError, TypeError):  # ValueError includes pydantic ValidationError
                 # No further loop iteration to retry into here either --

@@ -497,3 +497,19 @@ def test_omission_is_accepted_once_the_matching_slide_was_read():
 
     assert result["outcome"] == "completed" and result["report"].gap_type == "complete_omission"
     assert model.call_count == 3
+
+
+def test_forced_conclusion_omission_with_unread_matching_slide_is_marked_unverified(monkeypatch):
+    monkeypatch.setattr(agent_module, "MAX_ITERATIONS", 2)
+    ctx = _evidence_ctx()
+    model = ScriptedChatModel([
+        ai_tool_call("search_similar_slides", {"query_text": "sensitive instructions"}, "c0"),
+        ai_tool_call("get_topic_slides", {"topic_id": 0}, "c1"),
+        _omission_report("c2"),  # the forced conclusion
+    ])
+
+    result = run_topic_investigation(model, ctx, topic_id=0, kickoff_message="investigate")
+
+    assert result["outcome"] == "cap_hit"
+    assert result["report"].confidence <= agent_module.UNVERIFIED_OMISSION_CONFIDENCE
+    assert "Unverified" in result["report"].report_text and "slides 9" in result["report"].report_text

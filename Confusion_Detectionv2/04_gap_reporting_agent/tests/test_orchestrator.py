@@ -149,3 +149,29 @@ def test_large_topic_runs_one_investigation_per_part_and_writes_one_report(tmp_p
     assert results[0]["report"].confidence == pytest.approx(0.8)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["topic_00_report.json"]
     assert ctx.dossiers_by_id[0] is dossier  # the shared context is not left narrowed to a part
+
+
+# --- Majority vote over several investigations of one topic -----------------
+
+def _run(gap_type, confidence, outcome="completed"):
+    report = GapReport(topic_id=0, gap_type=gap_type, confidence=confidence, report_text=f"{gap_type} text",
+                       question_verdicts=[])
+    return {"report": report, "outcome": outcome, "n_tool_calls": 3}
+
+
+def test_the_majority_verdict_wins_and_confidence_reflects_agreement():
+    from ..src.orchestrator import vote
+
+    result = vote([_run("shallow_coverage", 0.8), _run("covered", 0.9), _run("shallow_coverage", 0.6)], runs=3)
+    assert result["report"].gap_type == "shallow_coverage"
+    assert result["report"].confidence == round(0.7 * 2 / 3, 3)
+    assert result["report"].report_text.startswith("2 of 3 independent investigations concluded shallow_coverage")
+    assert result["n_tool_calls"] == 9
+
+
+def test_failed_runs_have_no_vote_and_one_run_is_unchanged():
+    from ..src.orchestrator import vote
+
+    assert vote([_run("covered", 0.9)], runs=1)["report"].report_text == "covered text"
+    result = vote([_run("shallow_coverage", 0.0, "cap_hit"), _run("covered", 0.9), _run("shallow_coverage", 0.0)], runs=3)
+    assert result["report"].gap_type == "covered" and result["report"].confidence == 0.3

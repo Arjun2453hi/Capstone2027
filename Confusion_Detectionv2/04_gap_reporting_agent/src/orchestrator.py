@@ -245,6 +245,60 @@ def _investigate_topic(chat_model, ctx: InvestigationContext, dossier) -> dict:
     return part_results[0][1] if len(parts) == 1 else merge_part_results(dossier, part_results)
 
 
+def agent_runs() -> int:
+    """How many independent investigations each topic gets (GAP_AGENT_RUNS,
+    default 1). One run of the same model on the same deck changed about half
+    the topic verdicts between runs; with 3, the verdict most runs agree on
+    is kept and its confidence scaled by the agreement."""
+    import os
+
+    try:
+        return max(1, int(os.getenv("GAP_AGENT_RUNS", "1")))
+    except ValueError:
+        return 1
+
+
+def vote(results: List[dict], runs: int) -> dict:
+    """The majority verdict of several investigations of one topic.
+    Deterministic, no LLM: the most common gap_type among runs that
+    concluded (confidence > 0; ties go to the higher mean confidence),
+    reported by its most confident run, with confidence = mean confidence of
+    the agreeing runs x the share of runs that agreed."""
+    from collections import Counter
+
+    concluded = [r for r in results if r["report"].confidence > 0]
+    if len(results) == 1 or not concluded:
+        return results[0]
+    counts = Counter(r["report"].gap_type for r in concluded)
+
+    def strength(gap_type):
+        agreeing = [r["report"].confidence for r in concluded if r["report"].gap_type == gap_type]
+        return (counts[gap_type], sum(agreeing) / len(agreeing))
+
+    winner = max(counts, key=strength)
+    agreeing = [r for r in concluded if r["report"].gap_type == winner]
+    best = max(agreeing, key=lambda r: r["report"].confidence)
+    mean_confidence = sum(r["report"].confidence for r in agreeing) / len(agreeing)
+    report = best["report"].model_copy(update={
+        "confidence": round(mean_confidence * len(agreeing) / runs, 3),
+        "report_text": f"{len(agreeing)} of {runs} independent investigations concluded {winner}"
+                       f" (all verdicts: {dict(counts)}).\n\n" + best["report"].report_text,
+    })
+    return {"report": report, "outcome": best["outcome"], "n_tool_calls": sum(r["n_tool_calls"] for r in results)}
+
+
+def _investigate_with_votes(chat_model, ctx: InvestigationContext, dossier, runs: int) -> dict:
+    results = []
+    for _ in range(runs):
+        if results:
+            time.sleep(INTER_TOPIC_DELAY_SECONDS)
+        result = _investigate_topic(chat_model, ctx, dossier)
+        if result["outcome"] == "rate_limit_failed":
+            return result
+        results.append(result)
+    return vote(results, runs)
+
+
 def run_all_topics(chat_model, ctx: InvestigationContext, dossiers, unmatched_questions, output_dir: Path) -> List[dict]:
     output_dir.mkdir(parents=True, exist_ok=True)
     results = []
@@ -258,7 +312,7 @@ def run_all_topics(chat_model, ctx: InvestigationContext, dossiers, unmatched_qu
         if results:
             time.sleep(INTER_TOPIC_DELAY_SECONDS)
         try:
-            result = _investigate_topic(chat_model, ctx, dossier)
+            result = _investigate_with_votes(chat_model, ctx, dossier, agent_runs())
         except Exception as exc:  # one topic's provider error must not end the whole run
             from common.llm_monitoring import sanitize_text
 

@@ -11,6 +11,7 @@ path to this file from elsewhere.
 from __future__ import annotations
 
 import argparse
+import os
 import importlib
 import json
 import sys
@@ -153,7 +154,13 @@ def main():
         default=None,
         help="Only run these exact topic_id(s), e.g. --topic-ids 0 2 3 4. Include -1 to also run the unmatched-questions topic. Takes precedence over --limit.",
     )
+    parser.add_argument(
+        "--runs", type=int, default=None,
+        help="Independent investigations per topic; the majority verdict is kept (default: $GAP_AGENT_RUNS or 1).",
+    )
     args = parser.parse_args()
+    if args.runs:
+        os.environ["GAP_AGENT_RUNS"] = str(args.runs)
 
     run(args.deck, args.gap_input, args.output_dir, args.index_out, limit=args.limit, topic_ids=args.topic_ids)
 

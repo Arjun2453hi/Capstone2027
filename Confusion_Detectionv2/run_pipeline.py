@@ -58,6 +58,8 @@ def main(argv=None) -> int:
     r.add_argument("--synthetic-questions", action="store_true", help="generate questions if the deck has none")
     r.add_argument("--no-llm-fallback", action="store_true", help="stage 3 without its LLM tie-breaker")
     r.add_argument("--topic-ids", type=int, nargs="+", help="stage 4 for these topics only (-1 = unmatched)")
+    r.add_argument("--agent-runs", type=int, default=None,
+                   help="stage 4: independent investigations per topic, majority verdict kept (default 1)")
 
     args = ap.parse_args(argv)
     try:
@@ -81,6 +83,8 @@ def main(argv=None) -> int:
                       f"mapped={'y' if s['mapped'] else 'n'} reports={s['reports']}  {ws.title}")
         elif args.cmd == "run":
             ws = dw.load(args.deck_id)
+            if args.agent_runs:
+                os.environ["GAP_AGENT_RUNS"] = str(args.agent_runs)  # read by stage 4's subprocess
             done = runner.run(ws, start=args.start, stop=args.stop, force=args.force,
                               synthetic_questions=args.synthetic_questions, llm_fallback=not args.no_llm_fallback,
                               topic_ids=args.topic_ids)

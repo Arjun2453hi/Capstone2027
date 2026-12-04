@@ -74,6 +74,8 @@ def _investigate_real_topic(ctx, gap_input, chat_model, topic_id: int):
         topic_id=dossier.topic_id,
         start=dossier.slide_ids[0] if dossier.slide_ids else "?",
         end=dossier.slide_ids[-1] if dossier.slide_ids else "?",
+        start_number=dossier.slide_ids[0] + 1 if dossier.slide_ids else "?",
+        end_number=dossier.slide_ids[-1] + 1 if dossier.slide_ids else "?",
         n=len(questions),
         question_list="\n".join(f"- {q['question']}" for q in questions) or "(none)",
     )
