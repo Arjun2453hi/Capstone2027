@@ -30,7 +30,7 @@ from common import deck_workspace
 from common.llm_client import has_credentials
 from common.llm_provider import provider_label
 from common.llm_monitoring import sanitize_text
-from . import _upstream, applier, checker, display, evaluation, layout_check, pdf_applier, preview, repair, revise, storage, question_assessment
+from . import _upstream, applier, checker, display, evaluation, layout_check, pdf_applier, preview, repair, revise, storage, question_assessment, teacher_labels
 from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
 from .planner import EditPlanner, GroqEditGenerator, editor_model_name, skip_reason, verifier_generator, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
@@ -53,6 +53,14 @@ class StartRun(StrictBody):
     kind: Literal["gap", "repair", "assessment"] = "gap"
     target_id: int = Field(ge=0, le=10000)
     question: str | None = Field(default=None, min_length=1, max_length=10000)
+
+
+class TeacherLabel(StrictBody):
+    question: str = Field(min_length=1, max_length=10000)
+    gap_type: Literal["missing", "thin", "scattered", "covered", "off_topic"] | None = None
+    slide_numbers: str = Field(default="", max_length=200)
+    annotator: str = Field(default="", max_length=100)
+    notes: str = Field(default="", max_length=2000)
 
 
 class ApplyRequest(StrictBody):
@@ -301,6 +309,28 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
     @app.get("/api/proposals")
     def proposals():
         return store.proposals()
+
+    labels = teacher_labels.TeacherLabels(store.directory / "teacher_labels.json")
+
+    @app.get("/api/labels")
+    def get_labels():
+        return labels.all()
+
+    @app.post("/api/labels")
+    def set_label(body: TeacherLabel):
+        known = {q for q in questions}
+        if body.question.strip() not in known:
+            raise HTTPException(422, "Not one of this deck's student questions")
+        row = labels.set(body.question, body.gap_type, body.slide_numbers, body.annotator, body.notes)
+        store.event("workspace", "teacher_label", question=body.question[:200], gap_type=body.gap_type)
+        return {"question": body.question, "label": row}
+
+    @app.get("/api/labels.csv")
+    def labels_csv():
+        from fastapi.responses import Response
+
+        return Response(labels.to_csv(), media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="{ws.deck_id}.teacher.labels.csv"'})
 
     @app.post("/api/proposals/{key}/decision")
     def decision(key: str, body: Decision):

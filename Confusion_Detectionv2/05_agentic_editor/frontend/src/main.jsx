@@ -104,8 +104,30 @@ function RunDetails({ runId, onClose }) {
   </section>;
 }
 
+const TEACHER_LABELS = [['', 'Not labelled'], ['covered', 'Covered by the deck'], ['thin', 'Thin: mentioned, not explained'], ['scattered', 'Scattered across slides'], ['missing', 'Missing from the deck'], ['off_topic', 'Off topic']];
+
+// The teacher's own verdict on the ORIGINAL deck: ground truth for scoring gap detection (eval/score.py), never shown to the pipeline.
+function TeacherLabel({ question, label, onChange }) {
+  return <label className="teacher-label" title="Your own judgment of the original deck. Saved for evaluating gap detection; the pipeline never sees it.">
+    <span>Teacher label</span>
+    <select value={label?.gap_type || ''} onChange={e => onChange(question, e.target.value || null)}>
+      {TEACHER_LABELS.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+    </select>
+  </label>;
+}
+
 function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, running, onGenerate, onDecide, onSelect, onAssess, assessing }) {
   const [filter, setFilter] = useState('all');
+  const [labels, setLabels] = useState({});
+  const [labelError, setLabelError] = useState('');
+  useEffect(() => { api('/labels').then(setLabels).catch(() => setLabels({})); }, [topic?.report?.topic_id]);
+  async function saveLabel(question, gapType) {
+    setLabelError('');
+    try {
+      const result = await api('/labels', { method: 'POST', body: JSON.stringify({ question, gap_type: gapType }) });
+      setLabels(old => { const next = { ...old }; if (result.label) next[question] = result.label; else delete next[question]; return next; });
+    } catch (e) { setLabelError(e.message); }
+  }
   const questions = [...new Set([...(topic.questions || []), ...(topic.report.question_verdicts || []).map(v => v.question), ...candidates.flatMap(p => p.addresses_questions || [])])];
   const rows = questions.map(question => {
     const assessment = topic.report.question_verdicts?.find(v => v.question === question);
@@ -127,9 +149,10 @@ function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, run
   }
   return <section className="question-change-map" aria-label="Question to slide changes">
     <div className="card question-map-heading"><div className="card-head"><div><h2>All topic questions</h2><p>Every question stays visible. Check whether it needs work, then review the explanation and new slide below.</p></div><Badge>{needing.length} need changes</Badge></div><div className="question-filters" role="group" aria-label="Question filter"><button className="button secondary" disabled={busy || running || assessing || !liveAvailable || !topic.slides.length || !questions.length} onClick={onAssess}>{assessing ? <Loader2 className="spin" size={14}/> : <ShieldCheck size={14}/>}Assess every question</button><button className={`button ${filter === 'changes' ? 'primary' : 'secondary'}`} aria-pressed={filter === 'changes'} onClick={() => setFilter('changes')}>Needs changes ({needing.length})</button><button className={`button ${filter === 'all' ? 'primary' : 'secondary'}`} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All questions ({rows.length})</button></div></div>
+    {labelError && <div className="card findings"><CircleAlert size={16}/><div>Label not saved: {labelError}</div></div>}
     {visible.map(({ question, verdict, assessment, edits, needsChange }) => {
       const preferred = [...edits].sort((a, b) => (a.decision === 'approved' ? 0 : a.decision === 'pending' ? 1 : 2) - (b.decision === 'approved' ? 0 : b.decision === 'pending' ? 1 : 2));
-      return <article className="card question-change-card" key={question} aria-label={question}><div className="question-card-heading"><h3>{question}</h3><Badge tone={needsChange ? 'warning' : verdict === 'covered' ? 'success' : 'neutral'}>{needsChange ? 'Change needed: Yes' : verdict === 'covered' ? 'Change needed: No' : verdict === 'off_topic' ? 'Change needed: No — outside scope' : 'Change needed: Not assessed'}</Badge></div>{verdict && <p className="question-verdict">{assessment?.reason || `Gap report: ${GAP[verdict]?.label || verdict}`}</p>}
+      return <article className="card question-change-card" key={question} aria-label={question}><TeacherLabel question={question} label={labels[question]} onChange={saveLabel}/><div className="question-card-heading"><h3>{question}</h3><Badge tone={needsChange ? 'warning' : verdict === 'covered' ? 'success' : 'neutral'}>{needsChange ? 'Change needed: Yes' : verdict === 'covered' ? 'Change needed: No' : verdict === 'off_topic' ? 'Change needed: No — outside scope' : 'Change needed: Not assessed'}</Badge></div>{verdict && <p className="question-verdict">{assessment?.reason || `Gap report: ${GAP[verdict]?.label || verdict}`}</p>}
         {preferred.length && needsChange ? <>{renderEdit(preferred[0])}{preferred.length > 1 && <details className="change-alternatives"><summary>Other proposed changes / versions ({preferred.length - 1})</summary>{preferred.slice(1).map(renderEdit)}</details>}</> : <div className="question-no-change"><p>{needsChange ? 'The gap report identifies a problem, but no slide change has been generated for this question yet.' : verdict === 'covered' ? 'The gap report says the existing slides cover this question. No change is required.' : verdict === 'off_topic' ? 'No slide change is proposed for this question.' : 'The saved report does not contain an individual verdict for this question.'}</p>{needsChange && <button className="button secondary" disabled={busy || running || !liveAvailable || !eligible} onClick={() => onGenerate(question)}>{running ? <Loader2 className="spin" size={14}/> : <Play size={14}/>}Generate change for this question</button>}</div>}
       </article>;
     })}
@@ -368,7 +391,7 @@ function App() {
       </div>)}
 
       {page === 'evaluation' && <main className="page">
-        <PageHeader title="Evaluation" description="Automatic results for the saved suggestions, and a form for independent human review. Makes no model calls."><button className="button secondary" onClick={() => act(async () => saveJson('editor-review.json', await api('/evaluation/template')))}><ArrowDownToLine size={15}/>Review form</button></PageHeader>
+        <PageHeader title="Evaluation" description="Automatic results for the saved suggestions, and a form for independent human review. Makes no model calls."><button className="button secondary" onClick={() => act(async () => saveJson('editor-review.json', await api('/evaluation/template')))}><ArrowDownToLine size={15}/>Review form</button><a className="button secondary" href="/api/labels.csv" download><ArrowDownToLine size={15}/>Teacher labels (CSV)</a></PageHeader>
         {metrics ? <>
           <div className="stats-grid"><Metric label="Passed all checks" value={percent(metrics.automatic.recorded_pass_rate)} detail={`${fraction(metrics.automatic.recorded_pass_rate)} saved suggestions`}/><Metric label="Revised after review" value={percent(metrics.automatic.revised_proposal_rate)} detail={fraction(metrics.automatic.revised_proposal_rate)}/><Metric label="Usable (human review)" value={percent(metrics.human?.usable_rate_among_reviewed)} detail={metrics.human ? `${fraction(metrics.human.usable_rate_among_reviewed)} fully reviewed` : 'Needs an independent review'}/><Metric label="Question coverage change" value={metrics.human?.coverage.improvement_percentage_points == null ? 'Not measured' : `${metrics.human.coverage.improvement_percentage_points.toFixed(1)} pp`} detail={metrics.human ? `${fraction(metrics.human.coverage.paired_review_completion)} questions reviewed` : 'Needs before/after review'}/></div>
           <section className="card"><div className="card-head"><div><h2>Human review</h2><p>Judge each suggestion on the actual original and edited decks, including blocked ones.</p></div></div>

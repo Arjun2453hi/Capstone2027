@@ -249,3 +249,37 @@ def test_draft_is_a_new_full_deck_without_approving_pending_proposals(client):
     assert client.post('/api/apply', json={'proposal_ids': [checked['id']]}).status_code == 409
     assert client.post(f"/api/proposals/{checked['id']}/decision", json={'decision': 'rejected'}).status_code == 200
     assert client.post('/api/draft', json={'proposal_ids': [checked['id']]}).status_code == 409
+
+
+def test_teacher_labels_are_saved_per_question_and_export_as_eval_csv(client, tmp_path):
+    import csv
+    import io
+
+    topic_id = client.get("/api/workspace").json()["topics"][0]["id"]
+    question = client.get(f"/api/topics/{topic_id}").json()["questions"][0]
+    assert client.get("/api/labels").json() == {}
+    assert client.post("/api/labels", json={"question": "Not a question of this deck", "gap_type": "missing"}).status_code == 422
+    assert client.post("/api/labels", json={"question": question, "gap_type": "wrong"}).status_code == 422
+    saved = client.post("/api/labels", json={"question": question, "gap_type": "thin", "annotator": "T"}).json()
+    assert saved["label"]["gap_type"] == "thin"
+    assert client.get("/api/labels").json()[question]["gap_type"] == "thin"
+
+    rows = list(csv.DictReader(io.StringIO(client.get("/api/labels.csv").text)))
+    from ..src.teacher_labels import CSV_COLUMNS, question_id
+    assert list(rows[0]) == CSV_COLUMNS  # same columns as eval/datasets/gold/*.labels.csv
+    assert rows[0]["question_id"] == question_id(question) and rows[0]["gap_type"] == "thin"
+
+    client.post("/api/labels", json={"question": question, "gap_type": None})  # clearing removes it
+    assert client.get("/api/labels").json() == {}
+
+
+def test_teacher_question_ids_match_the_evaluation_splits():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from eval.common import question_id as eval_question_id
+
+    from ..src.teacher_labels import question_id
+    for q in ["What is a hypervisor?", "  What's  the difference\nbetween A and B? "]:
+        assert question_id(q) == eval_question_id(q)
