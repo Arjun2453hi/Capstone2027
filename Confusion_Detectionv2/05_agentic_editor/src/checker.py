@@ -125,13 +125,19 @@ _QUALIFIERS = re.compile(r"\b(if|unless|when|whenever|while|provided|assuming|us
                          r"might|only|except|depends?|until|as long as|by default|in most)\b", re.IGNORECASE)
 
 
+ADVISORY = "advisory: "
+
+
 def _check_absolutes(labels: List[str], texts: List[str], problems: List[str]) -> None:
+    """Advisory only: blocking on the word alone rejected correct slides
+    whose revision kept it (2 of 25 in the golden-set benchmark); the
+    fact-check decides whether the claim is actually wrong."""
     for label, text in zip(labels, texts):
         if label == "title":
             continue
         found = _ABSOLUTES.search(text)
         if found and not _QUALIFIERS.search(text):
-            problems.append(f"{label} says {found.group(0)!r} with no condition: say when it holds, or soften it")
+            problems.append(f"{ADVISORY}{label} says {found.group(0)!r} with no condition: say when it holds, or soften it")
 
 
 def _check_content_for_students(edit: SlideEdit, dossier, deck, texts: List[str], labels: List[str], problems: List[str]) -> None:
@@ -240,7 +246,28 @@ def check_edit(edit: SlideEdit, dossier, deck, room=None) -> CheckedEdit:
         _check_repair(edit, problems)
     else:
         problems.append(f"unknown operation {edit.operation!r}")
-    return CheckedEdit(edit=edit, problems=problems)
+    notes = [p[len(ADVISORY):] for p in problems if p.startswith(ADVISORY)]
+    return CheckedEdit(edit=edit, problems=[p for p in problems if not p.startswith(ADVISORY)], notes=notes)
+
+
+def split_overlong(edit: SlideEdit) -> List[SlideEdit]:
+    """A new slide with too many bullets or too much text becomes two
+    slides after the same anchor ("Title", "Title (continued)") instead of
+    being rejected -- covering every essential point often takes 7 bullets,
+    and a rejection lost that gap's slide entirely."""
+    import copy
+
+    too_many = len(edit.bullets) > MAX_BULLETS
+    too_long = sum(len(b) for b in edit.bullets) > MAX_BODY_CHARS
+    if edit.operation != INSERT_SLIDE_AFTER or not (too_many or too_long) or len(edit.bullets) < 2 * MIN_BULLETS:
+        return [edit]
+    half = (len(edit.bullets) + 1) // 2
+    first, second = copy.deepcopy(edit), copy.deepcopy(edit)
+    first.bullets, second.bullets = edit.bullets[:half], edit.bullets[half:]
+    second.title = f"{edit.title} (continued)"[:MAX_TITLE_CHARS]
+    # The plan's points now span two slides; checking each half against all of them would flag the other half's.
+    first.essential_points = second.essential_points = []
+    return [first, second]
 
 
 def _content_words(edit: SlideEdit) -> set:

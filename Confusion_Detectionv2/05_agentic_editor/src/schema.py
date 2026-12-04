@@ -49,6 +49,9 @@ class CheckedEdit:
     edit: SlideEdit
     problems: List[str] = field(default_factory=list)
     revisions: int = 0  # times the model revised this edit after a review flagged it
+    # Advisory findings shown to the reviewer that do not block the edit
+    # (e.g. an unqualified "always"): the fact-check judges whether it is wrong.
+    notes: List[str] = field(default_factory=list)
 
     @property
     def accepted(self) -> bool:

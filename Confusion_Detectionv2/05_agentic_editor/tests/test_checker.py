@@ -71,12 +71,23 @@ def test_meta_patterns_see_through_typographic_spaces_and_hyphens():
     assert "bullet 3 is advice about the deck, not slide content" in check_edit(edit, DOSSIER, DECK).problems
 
 
-def test_an_unqualified_absolute_claim_is_sent_back():
+def test_an_unqualified_absolute_claim_is_a_note_not_a_rejection():
     bullets = ["Deleted files always return their blocks to the thin pool immediately.",
                "Creating /myapp under it gives a child group with its own limit files.",
                "Writing 50000 to cpu.max of /myapp caps the whole subtree at half a core."]
     checked = check_edit(make_edit(bullets=bullets), DOSSIER, DECK)
-    assert not checked.accepted and any("'always' with no condition" in p for p in checked.problems)
+    assert checked.accepted and any("'always' with no condition" in n for n in checked.notes)
+
+
+def test_an_overlong_new_slide_is_split_in_two_instead_of_rejected():
+    from ..src.checker import MAX_BULLETS, split_overlong
+
+    bullets = [f"Point number {i} explains one more part of the cgroup hierarchy." for i in range(MAX_BULLETS + 1)]
+    first, second = split_overlong(make_edit(bullets=bullets, essential_points=["x"]))
+    assert first.bullets + second.bullets == bullets
+    assert second.title.endswith("(continued)") and first.after_slide_id == second.after_slide_id
+    assert all(check_edit(e, DOSSIER, DECK).accepted for e in (first, second))
+    assert split_overlong(make_edit()) == [make_edit()]  # a slide that fits is left alone
 
 
 def test_an_absolute_with_its_condition_stated_is_fine():

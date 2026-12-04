@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from typing import Callable, List, Optional
 
-from .checker import check_edits
+from .checker import check_edits, split_overlong
 from .grounding import slide_context
 from .planner import EditGenerator, parse_edits, snap_to_known_questions
 from .schema import APPEND_BULLETS, CheckedEdit, SlideEdit
@@ -135,6 +135,7 @@ def suggest_for_topic(
     reviser = reviser or planner.generator
 
     def review(edits: List[SlideEdit]) -> List[CheckedEdit]:
+        edits = [part for e in edits for part in split_overlong(e)]
         checked = check_edits(earlier + edits, dossiers_by_id, deck, room)[len(earlier):]
         if verifier is not None:
             for c in checked:
@@ -157,7 +158,7 @@ def suggest_for_topic(
             break
         progress(f"Revision round {round_number}: fixing {len(flagged)} flagged slide(s)")
         for i in flagged:
-            revised = revise_edit(results[i].edit, results[i].problems, dossier, deck, report, reviser)
+            revised = revise_edit(results[i].edit, results[i].problems + results[i].notes, dossier, deck, report, reviser)
             if revised is None:
                 continue
             others = [c.edit for j, c in enumerate(results) if j != i and c.accepted]
