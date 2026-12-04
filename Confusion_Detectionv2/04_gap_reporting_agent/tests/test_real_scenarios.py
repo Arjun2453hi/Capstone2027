@@ -65,21 +65,14 @@ def real_setup():
 
 
 def _investigate_real_topic(ctx, gap_input, chat_model, topic_id: int):
-    from ..src.agent import run_topic_investigation
-    from ..src.prompts import TOPIC_KICKOFF_TEMPLATE
+    # Through the orchestrator, exactly as a real run: a large topic is split
+    # into parts first. Investigated whole, the largest topic (27 questions)
+    # outgrew Groq's free-tier per-request limit (request_too_large).
+    import importlib
 
+    orchestrator_module = importlib.import_module("04_gap_reporting_agent.src.orchestrator")
     dossier = next(d for d in gap_input.topics if d.topic_id == topic_id)
-    questions = [{"question": m.question, "score": m.score} for m in dossier.matched_questions]
-    kickoff = TOPIC_KICKOFF_TEMPLATE.format(
-        topic_id=dossier.topic_id,
-        start=dossier.slide_ids[0] if dossier.slide_ids else "?",
-        end=dossier.slide_ids[-1] if dossier.slide_ids else "?",
-        start_number=dossier.slide_ids[0] + 1 if dossier.slide_ids else "?",
-        end_number=dossier.slide_ids[-1] + 1 if dossier.slide_ids else "?",
-        n=len(questions),
-        question_list="\n".join(f"- {q['question']}" for q in questions) or "(none)",
-    )
-    return run_topic_investigation(chat_model, ctx, topic_id, kickoff)
+    return orchestrator_module._investigate_topic(chat_model, ctx, dossier)
 
 
 def test_real_agent_investigates_a_well_covered_topic_before_concluding(real_setup):
