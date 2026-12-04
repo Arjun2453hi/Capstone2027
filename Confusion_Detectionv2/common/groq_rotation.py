@@ -34,13 +34,18 @@ class GroqRequestTooLarge(ValueError):
 
 
 def load_credentials(path=None, fallback_key=None):
+    """Numbered keys for the current provider (llm_provider.py):
+    GROQ_API_KEY_1, _2, ... or OPENROUTER_API_KEY_1, _2, ..."""
+    from .llm_provider import key_variable
+
+    prefix = key_variable()
     path = Path(path) if path else PROJECT_ROOT / ".env.groq-rotation"
     file_values = dotenv_values(path, interpolate=False) if path.is_file() else {}
     numbers = sorted({int(match.group(1)) for name in set(file_values) | set(os.environ)
-                      if (match := re.fullmatch(r"GROQ_API_KEY_([1-9][0-9]*)", name))})
+                      if (match := re.fullmatch(prefix + r"_([1-9][0-9]*)", name))})
     keys, seen = [], set()
     for number in numbers:
-        name = f"GROQ_API_KEY_{number}"
+        name = f"{prefix}_{number}"
         # An explicitly empty process variable disables that numbered slot.
         value = os.environ.get(name, file_values.get(name))
         value = (value or "").strip()
@@ -150,8 +155,8 @@ class RotatingCompletions:
         self._secrets = tuple(key.value for key in credentials)
         self.monitor = monitor or LLMMonitor(secrets=self._secrets)
         if client_factory is None:
-            from groq import Groq
-            client_factory = lambda key: Groq(api_key=key.value)
+            from .llm_provider import sdk_client
+            client_factory = lambda key: sdk_client(key.value)  # Groq or OpenRouter
         self._clients = [client_factory(key) for key in credentials]
         self._current = 0
         self._cooldown_until = {}

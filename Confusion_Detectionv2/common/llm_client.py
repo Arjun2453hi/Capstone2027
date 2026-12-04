@@ -26,7 +26,9 @@ DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 
 def resolve_model_name(model_name: Optional[str] = None) -> str:
-    return model_name or os.getenv("GROQ_MODEL_NAME") or DEFAULT_MODEL
+    from .llm_provider import model_override
+
+    return model_name or model_override("pipeline") or os.getenv("GROQ_MODEL_NAME") or DEFAULT_MODEL
 
 
 class _RotatingClient:
@@ -34,20 +36,21 @@ class _RotatingClient:
     configured key (GROQ_API_KEY_1, _2, ...) when one hits its limit."""
 
     def __init__(self, credentials):
-        from groq import Groq
-
         from .groq_rotation import RotatingCompletions
+        from .llm_provider import sdk_client
 
         self.chat = type("Chat", (), {})()
         self.chat.completions = RotatingCompletions(credentials)
-        self.models = Groq(api_key=credentials[0].value).models
+        self.models = sdk_client(credentials[0].value).models
 
 
 def has_credentials() -> bool:
-    """True when any Groq key is configured (single or numbered)."""
+    """True when any key for the current provider (Groq or OpenRouter,
+    see llm_provider.py) is configured, single or numbered."""
     from .groq_rotation import load_credentials
+    from .llm_provider import key_variable
 
-    return bool(os.getenv("GROQ_API_KEY") or load_credentials())
+    return bool((os.getenv(key_variable()) or "").strip() or load_credentials())
 
 
 def build_groq_client(api_key: Optional[str] = None):
@@ -59,12 +62,12 @@ def build_groq_client(api_key: Optional[str] = None):
     from .groq_rotation import Credential, load_credentials
     from .llm_replay import current_mode, wrap_client
 
-    if api_key:
-        from groq import Groq
+    from .llm_provider import key_variable, sdk_client
 
-        return wrap_client(Groq(api_key=api_key))
+    if api_key:
+        return wrap_client(sdk_client(api_key))
     credentials = load_credentials()
-    single = os.getenv("GROQ_API_KEY")
+    single = (os.getenv(key_variable()) or "").strip()
     if single and single not in {c.value for c in credentials}:
         credentials = [Credential("PRIMARY", single)] + credentials
     if not credentials:
@@ -72,13 +75,11 @@ def build_groq_client(api_key: Optional[str] = None):
             # Replay needs no key: every response comes from recordings.
             return wrap_client(None)
         raise RuntimeError(
-            "No Groq key set. Put GROQ_API_KEY (or GROQ_API_KEY_1, _2, ...) in .env -- see .env.example."
+            f"No API key set. Put {key_variable()} (or {key_variable()}_1, _2, ...) in .env -- see .env.example."
         )
     if len(credentials) == 1:
-        from groq import Groq
-
         # LLM_REPLAY_MODE=off (default) returns the plain client unchanged.
-        return wrap_client(Groq(api_key=credentials[0].value))
+        return wrap_client(sdk_client(credentials[0].value))
     return wrap_client(_RotatingClient(credentials))
 
 
@@ -102,13 +103,17 @@ def validate_model(client, model_name: str) -> None:
     except Exception as e:
         from .llm_monitoring import sanitize_text
 
-        print(f"[warn] Could not verify Groq model availability ({sanitize_text(e)}); skipping startup model check.")
+        print(f"[warn] Could not verify model availability ({sanitize_text(e)}); skipping startup model check.")
         return
     if model_name not in available:
+        from .llm_provider import OPENROUTER, current_provider, provider_label
+
+        where = ("OPENROUTER_MODEL_NAME / OPENROUTER_EDITOR_MODEL_NAME in .env -- see https://openrouter.ai/models"
+                 if current_provider() == OPENROUTER else
+                 "GROQ_MODEL_NAME in .env -- see https://console.groq.com/docs/models")
         raise RuntimeError(
-            f"Configured Groq model '{model_name}' is not in Groq's current model "
-            f"lineup ({len(available)} models available). Update GROQ_MODEL_NAME in "
-            ".env -- see https://console.groq.com/docs/models for available models."
+            f"Configured model '{model_name}' is not in {provider_label()}'s current model "
+            f"lineup ({len(available)} models available). Update {where} for available models."
         )
 
 
@@ -158,9 +163,10 @@ def get_validated_chat_groq(
     loudly at startup here too, not as a LangChain-wrapped exception
     three tool calls into a real investigation."""
     from .groq_rotation import RotatingCompletions, load_credentials
+    from .llm_provider import key_variable, provider_label
     from .llm_replay import current_mode, wrap_completions
 
-    credentials = load_credentials(fallback_key=api_key or os.getenv("GROQ_API_KEY"))
+    credentials = load_credentials(fallback_key=api_key or (os.getenv(key_variable()) or "").strip() or None)
     if api_key:
         # Explicit dependency injection takes precedence over file credentials.
         from .groq_rotation import Credential
@@ -175,12 +181,13 @@ def get_validated_chat_groq(
             return ChatGroq(model=resolved_model, api_key="replay-mode", temperature=temperature,
                             max_tokens=max_tokens, client=wrap_completions(None))
         raise RuntimeError(
-            "No Groq key configured. Set GROQ_API_KEY or populate .env.groq-rotation."
+            f"No API key configured. Set {key_variable()} (or {key_variable()}_1, _2, ...) in .env."
         )
     resolved_key = credentials[0].value
     validate_model(build_groq_client(resolved_key), resolved_model)
 
     adapter = RotatingCompletions(credentials)
+    print(f"[llm] provider: {provider_label()}, model: {resolved_model}")
     print(f"[groq] {len(credentials)} configured key(s); quota independence unverified")
     print(f"[groq] monitoring: {adapter.monitor.path}")
     if current_mode() != "off":

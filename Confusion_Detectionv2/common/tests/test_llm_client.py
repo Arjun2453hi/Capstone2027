@@ -75,7 +75,7 @@ def test_get_validated_groq_client_raises_when_no_api_key_and_no_injected_client
 
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setattr(rotation, "load_credentials", lambda *a, **k: [])  # independent of this machine's keys
-    with pytest.raises(RuntimeError, match="No Groq key set"):
+    with pytest.raises(RuntimeError, match="No API key set. Put GROQ_API_KEY"):
         get_validated_groq_client()
 
 
