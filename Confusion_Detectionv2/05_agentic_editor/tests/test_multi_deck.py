@@ -122,3 +122,24 @@ def test_resolve_never_guesses_between_decks(tmp_path, monkeypatch):
         deck_workspace.register([_pdf(tmp_path)], deck_id="deck-a")
     manifest = json.loads((a.root / "deck.json").read_text())
     assert manifest["pdf"] and manifest["parse_source"] == manifest["pdf"]
+
+
+def test_added_pdf_pages_use_the_decks_own_header_style(tmp_path):
+    from reportlab.pdfgen import canvas
+
+    from ..src.pdf_applier import find_style
+
+    src = tmp_path / "styled.pdf"
+    c = canvas.Canvas(str(src), pagesize=(720, 540))
+    for i in range(4):
+        c.setFillColorRGB(0.2, 0.3, 0.6); c.setFont("Helvetica-Bold", 20); c.drawString(40, 500, "Course Banner")
+        c.setFillColorRGB(0.8, 0.4, 0.1); c.setFont("Helvetica-Bold", 22); c.drawString(40, 470, f"Original page {i}")
+        c.setFillColorRGB(0, 0, 0); c.setFont("Helvetica", 12); c.drawString(40, 400, "body text")
+        c.showPage()
+    c.save()
+    style = find_style(src)
+    assert style.banner_size == 20 and style.title_size == 22 and style.title_bold
+    assert [round(v, 1) for v in style.title_color] == [0.8, 0.4, 0.1]
+    out = tmp_path / "out.pdf"
+    apply_edits_pdf(src, out, [_edit(0, "Added in style")], banner="Course Banner")
+    assert "Added in style" in _page_texts(out)[1]
