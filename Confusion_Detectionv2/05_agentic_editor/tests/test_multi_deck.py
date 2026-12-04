@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from common import deck_workspace
-from ..src.pdf_applier import PDF_ONLY_PROBLEM, apply_edits_pdf, find_banner, pdf_room_check
+from ..src.pdf_applier import PDF_ONLY_PROBLEM, apply_edits_pdf, drawable, find_banner, pdf_room_check
 from ..src.schema import APPEND_BULLETS, SlideEdit
 from ..src.web_api import create_app, create_server
 
@@ -54,6 +54,20 @@ def test_pdf_applier_inserts_pages_after_their_anchors_in_a_copy(tmp_path):
         assert a.edit.title in texts[a.new_slide_positions[0]]
     assert "Course Banner" in texts[1] and "Added slide" in texts[1]
     assert find_banner(src) == "Course Banner"
+
+
+def test_pdf_pages_never_draw_characters_helvetica_lacks(tmp_path):
+    # gpt-oss writes non-breaking hyphens/spaces; Helvetica drew them as black boxes.
+    assert drawable("propensity‑score matching → x ≤ y") == "propensity-score matching -> x <= y"
+    assert drawable("café – “ok” •") == "café – “ok” •"  # cp1252 kept as is
+    assert all(ch.encode("cp1252") for ch in drawable("λ ∃ ā"))
+    src = _pdf(tmp_path, pages=1)
+    out = tmp_path / "out.pdf"
+    edit = SlideEdit(topic_id=0, after_slide_id=0, title="Causal‑inference", operation="insert_slide_after",
+                     bullets=["Apply propensity‑score matching."], addresses_questions=["q?"])
+    apply_edits_pdf(src, out, [edit])
+    text = _page_texts(out)[1]
+    assert "Causal-inference" in text and "propensity-score matching" in text
 
 
 def test_pdf_decks_refuse_bullet_additions(tmp_path):

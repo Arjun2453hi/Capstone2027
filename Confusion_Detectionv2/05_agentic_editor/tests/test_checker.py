@@ -69,3 +69,19 @@ def test_meta_patterns_see_through_typographic_spaces_and_hyphens():
     bullet = "For deeper OS fundamentals see slide 130 on user‑space vs kernel‑space."
     edit = make_edit(bullets=make_edit().bullets[:2] + [bullet])
     assert "bullet 3 is advice about the deck, not slide content" in check_edit(edit, DOSSIER, DECK).problems
+
+
+def test_an_unqualified_absolute_claim_is_sent_back():
+    bullets = ["Deleted files always return their blocks to the thin pool immediately.",
+               "Creating /myapp under it gives a child group with its own limit files.",
+               "Writing 50000 to cpu.max of /myapp caps the whole subtree at half a core."]
+    checked = check_edit(make_edit(bullets=bullets), DOSSIER, DECK)
+    assert not checked.accepted and any("'always' with no condition" in p for p in checked.problems)
+
+
+def test_an_absolute_with_its_condition_stated_is_fine():
+    bullets = ["Freed blocks return to the pool only if the file system sends discard (TRIM/UNMAP).",
+               "Creating /myapp under it gives a child group with its own limit files.",
+               "A snapshot can keep blocks allocated, so space is never reclaimed while it exists."]
+    checked = check_edit(make_edit(bullets=bullets), DOSSIER, DECK)
+    assert checked.accepted, checked.problems

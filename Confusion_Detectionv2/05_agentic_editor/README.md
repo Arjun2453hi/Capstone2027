@@ -1,6 +1,6 @@
 # 05_agentic_editor
 
-The main editor is now **Margin**, a React workspace backed by a local
+The main editor is the **Lecture Workspace**, a React app backed by a local
 FastAPI server. It includes topic search, real source/proposed slide
 previews, explicit approvals, PowerPoint exports, layout repairs,
 evaluations and durable run history. Groq remains the model provider.

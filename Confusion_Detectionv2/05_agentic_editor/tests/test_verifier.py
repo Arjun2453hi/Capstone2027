@@ -80,3 +80,18 @@ def test_fact_check_prompt_names_the_error_types_that_slipped_through():
     for phrase in ("backwards", "optional feature presented as the default", "does not follow",
                    "reads vs writes", "wrong actor", "about the slide or the deck itself", "numbering or order"):
         assert phrase in SYSTEM_PROMPT
+
+
+def test_a_missing_essential_point_is_a_coverage_problem():
+    from ..src.verifier import parse_problems
+
+    raw = '{"problems": [{"where": "coverage", "issue": "does not say a DELETE adds a delete marker"}]}'
+    assert parse_problems(raw) == ["fact-check, coverage: does not say a DELETE adds a delete marker"]
+
+
+def test_fenced_json_from_a_different_checker_model_is_read():
+    from ..src.planner import json_only
+    from ..src.verifier import parse_problems
+
+    fenced = 'Here is my review:\n```json\n{"problems": []}\n```'
+    assert parse_problems(json_only(fenced)) == []

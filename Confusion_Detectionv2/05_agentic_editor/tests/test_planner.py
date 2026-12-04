@@ -104,3 +104,19 @@ def test_a_near_exact_question_citation_is_snapped_to_the_real_question_and_an_i
         "How does Kubernetes schedule pods?",
     ]
     assert snap_to_known_questions(cited, known) == [known[0], "How does Kubernetes schedule pods?"]
+
+
+def test_essential_points_are_kept_with_each_edit_and_shown_to_the_fact_check():
+    from ..src.planner import parse_edits
+    from ..src.verifier import build_user_prompt
+    from .fixtures.sample_inputs import make_deck, make_dossier
+
+    class R:
+        topic_id, gap_type, confidence = 0, "shallow_coverage", 0.9
+
+    raw = ('{"edits": [{"operation": "insert_slide_after", "after_slide_id": 1, "title": "T", '
+           '"essential_points": ["mechanism X", "limit Y"], "bullets": ["a b c"], "addresses_questions": []}]}')
+    edit = parse_edits(raw, R())[0]
+    assert edit.essential_points == ["mechanism X", "limit Y"]
+    prompt = build_user_prompt(edit, make_dossier(), make_deck(["Cgroups\nlimits", "Hierarchy\ntree", "Limits\ncpu"]))
+    assert "Essential points this slide must state:\n- mechanism X\n- limit Y" in prompt

@@ -39,6 +39,9 @@ class SlideEdit:
     # this off when what is left of them is noise (stacked animation
     # frames, a lone logo) and a text-only slide reads better.
     keep_pictures: bool = True
+    # What a student must take away from this slide, as the writer planned it
+    # before writing; the fact-check checks the bullets actually state each one.
+    essential_points: List[str] = field(default_factory=list)
 
 
 @dataclass

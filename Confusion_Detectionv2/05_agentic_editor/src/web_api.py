@@ -28,10 +28,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from common import deck_workspace
 from common.llm_client import has_credentials
+from common.llm_provider import provider_label
 from common.llm_monitoring import sanitize_text
 from . import _upstream, applier, checker, display, evaluation, layout_check, pdf_applier, preview, repair, revise, storage, question_assessment
 from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
-from .planner import EditPlanner, GroqEditGenerator, skip_reason, with_max_tokens
+from .planner import EditPlanner, GroqEditGenerator, editor_model_name, skip_reason, verifier_generator, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
 from .verifier import EditVerifier
 from .workspace_store import EvidenceCache, WorkspaceStore
@@ -140,7 +141,7 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
             cancel.set()
         executor.shutdown(wait=False, cancel_futures=True)
 
-    app = FastAPI(title="Margin · Lecture workspace", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="Lecture Workspace", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.store = store
     app.state.deck_id = ws.deck_id
     app.state.busy = lambda: bool(cancellations)  # a queued or running job
@@ -234,7 +235,7 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
                     matches = [m for m in dossier.matched_questions if m.question == run["question"]]
                     dossier = replace(dossier, matched_questions=matches, cluster_size=len(matches))
                 checked = revise.suggest_for_topic(assessed_report(target, run.get("question")), dossier, deck, dossiers,
-                    EditPlanner(generator, insert_only=is_pdf), EditVerifier(with_max_tokens(generator, 1500)), earlier=earlier,
+                    EditPlanner(generator, insert_only=is_pdf), EditVerifier(verifier_generator(generator, 1500)), earlier=earlier,
                     progress=progress, room=room, trace=lambda event, **fields: store.event(key, event, **fields))
                 if run.get("question"):
                     checked = [c for c in checked if run["question"] in c.edit.addresses_questions]
@@ -246,9 +247,11 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
             if not checked:
                 raise RuntimeError(runtime.last_error or "No usable proposals returned; no edit was applied")
             ids = store.add_proposals([_checked_payload(c) for c in checked], key)
+            # Record the checkpoint before reporting completion: a client that
+            # sees "completed" must also see the checkpoint event.
+            store.event(key, "checkpoint_saved", proposal_count=len(ids))
             store.update_run(key, status="completed", proposal_ids=ids, telemetry=runtime.summary(),
                              message=f"{sum(c.accepted for c in checked)} of {len(checked)} proposals passed review")
-            store.event(key, "checkpoint_saved", proposal_count=len(ids))
         except Exception as exc:
             store.update_run(key, status="cancelled" if cancel.is_set() else "failed",
                              message=safe_run_error(exc), telemetry=runtime.summary())
@@ -274,7 +277,7 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
                 "decks": [{**d.summary(), "ready": d.parsed_deck.exists()} for d in deck_workspace.list_decks()],
                 "slide_count": len(deck.slides), "question_count": len(questions), "topics": topics,
                 "live_available": has_credentials() or generator_factory is not None,
-                "model": os.getenv("GROQ_EDITOR_MODEL_NAME", "openai/gpt-oss-120b"),
+                "model": editor_model_name(), "provider": provider_label(),
                 "policy": asdict(policy)}
 
     @app.get("/api/topics/{topic_id}")
@@ -323,7 +326,7 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
     @app.post("/api/runs", status_code=202)
     def start_run(body: StartRun):
         if generator_factory is None and not has_credentials():
-            raise HTTPException(503, "Set GROQ_API_KEY (or GROQ_API_KEY_1, _2, ...) in the server .env to generate live suggestions")
+            raise HTTPException(503, "Set OPENROUTER_API_KEY or GROQ_API_KEY (or numbered _1, _2, ... keys) in the server .env to generate live suggestions")
         if body.kind == "repair" and not capabilities["layout_repair"]:
             raise HTTPException(422, "Layout repair needs the deck's .pptx and .pdf; this deck has only its " + ws.editable_format)
         if body.kind == "assessment":

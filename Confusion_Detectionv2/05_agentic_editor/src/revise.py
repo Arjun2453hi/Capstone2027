@@ -42,13 +42,20 @@ Fix every finding:
   its own descriptive title (never the title of the slide it follows)
   and 3 to 6 bullets that each add something different, drawn from the
   deck slides and the student questions.
+- A missing essential point ("coverage"): state it in a bullet,
+  replacing a less important bullet if the slide is full.
+- A statement that is wrong, or uncertain, for the named system or
+  protocol: rewrite it to describe how that system actually works, or
+  remove it. Never swap in a generic technique for the system's own.
+- An unqualified absolute ("always", "never", "guarantees", ...): say
+  when it holds, or drop the absolute word.
 Keep everything that was not flagged. Bullets stay plain sentences of
 at most 30 words; 3 to 6 bullets for a new slide, 1 to 3 when adding to
 an existing slide. addresses_questions must be copied exactly from the
 list.
 
 Respond with strict JSON only, the revised slide as the single edit:
-{"edits": [{"operation": "<same as before, unless told to change it>", "after_slide_id": <same>, "title": "<str>", "bullets": ["<str>", ...], "addresses_questions": ["<str>", ...]}]}"""
+{"edits": [{"operation": "<same as before, unless told to change it>", "after_slide_id": <same>, "title": "<str>", "essential_points": ["<str>", ...], "bullets": ["<str>", ...], "addresses_questions": ["<str>", ...]}]}"""
 
 
 def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -> str:
@@ -58,6 +65,7 @@ def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -
         "operation": edit.operation,
         "after_slide_id": edit.after_slide_id,
         "title": edit.title,
+        "essential_points": edit.essential_points,
         "bullets": edit.bullets,
         "addresses_questions": edit.addresses_questions,
     }
@@ -90,6 +98,7 @@ def revise_edit(edit: SlideEdit, problems: List[str], dossier, deck, report, gen
     if not (no_room and edit.operation == APPEND_BULLETS and new.operation == "insert_slide_after"):
         new.operation = edit.operation
     new.after_slide_id = edit.after_slide_id
+    new.essential_points = new.essential_points or edit.essential_points  # the plan stays unless the model refines it
     new.addresses_questions = snap_to_known_questions(new.addresses_questions, [m.question for m in dossier.matched_questions])
     if new.operation == APPEND_BULLETS:
         new.title = edit.title

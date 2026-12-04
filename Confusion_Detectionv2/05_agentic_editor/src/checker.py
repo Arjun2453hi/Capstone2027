@@ -115,8 +115,28 @@ def _check_title(edit: SlideEdit, problems: List[str]) -> None:
         problems.append(f"title is {len(edit.title)} chars (max {MAX_TITLE_CHARS})")
 
 
+# Absolute claims are where generated slides were most often wrong in a
+# golden-set evaluation (Dec 2026): "eliminates over-provisioning",
+# "deleted files return blocks", "consensus prevents split brain". A bullet
+# using one with nothing in it saying when it holds goes back for a fix.
+_ABSOLUTES = re.compile(r"\b(always|never|guarantee[sd]?|eliminat(?:e|es|ed|ing)|automatically|impossible|"
+                        r"completely|entirely|instantly)\b", re.IGNORECASE)
+_QUALIFIERS = re.compile(r"\b(if|unless|when|whenever|while|provided|assuming|usually|typically|often|can|may|"
+                         r"might|only|except|depends?|until|as long as|by default|in most)\b", re.IGNORECASE)
+
+
+def _check_absolutes(labels: List[str], texts: List[str], problems: List[str]) -> None:
+    for label, text in zip(labels, texts):
+        if label == "title":
+            continue
+        found = _ABSOLUTES.search(text)
+        if found and not _QUALIFIERS.search(text):
+            problems.append(f"{label} says {found.group(0)!r} with no condition: say when it holds, or soften it")
+
+
 def _check_content_for_students(edit: SlideEdit, dossier, deck, texts: List[str], labels: List[str], problems: List[str]) -> None:
     """Rules shared by every edit that adds new content for a gap."""
+    _check_absolutes(labels, texts, problems)
     if dossier is None:
         problems.append(f"topic {edit.topic_id} has no matched questions or slides")
         return

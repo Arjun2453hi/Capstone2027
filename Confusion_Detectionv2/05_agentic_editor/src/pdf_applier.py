@@ -18,12 +18,40 @@ and the checker refuses them earlier for PDF decks (see pdf_room_check).
 from __future__ import annotations
 
 import io
+import unicodedata
 from pathlib import Path
 from typing import List, Optional, Union
 
 from .schema import APPEND_BULLETS, INSERT_SLIDE_AFTER, AppliedEdit, SlideEdit
 
 FOOTER = "Added slide: written to answer student questions"
+
+# reportlab's built-in Helvetica only has the WinAnsi (cp1252) characters;
+# anything else is drawn as a black box. The model often writes non-breaking
+# hyphens and spaces ("propensity‑score"), so map those, and a few common
+# symbols, to characters the font has before drawing.
+_PLAIN = str.maketrans({
+    "‐": "-", "‑": "-", "‒": "-", "⁃": "-", "−": "-",
+    " ": " ", " ": " ", " ": " ", " ": " ", " ": " ",
+    "​": "", "‌": "", "‍": "", "⁠": "", "﻿": "",
+    "→": "->", "←": "<-", "↔": "<->", "⇒": "=>",
+    "≤": "<=", "≥": ">=", "≠": "!=", "≈": "~",
+})
+
+
+def drawable(text: str) -> str:
+    """`text` with every character Helvetica cannot draw replaced: by a plain
+    equivalent where there is one, else by its accent-stripped form, else '?'
+    -- never a black box."""
+    out = []
+    for ch in text.translate(_PLAIN):
+        try:
+            ch.encode("cp1252")
+            out.append(ch)
+        except UnicodeEncodeError:
+            plain = unicodedata.normalize("NFKD", ch).encode("cp1252", "ignore").decode("cp1252")
+            out.append(plain or "?")
+    return "".join(out)
 PDF_ONLY_PROBLEM = ("this deck is a PDF: bullets cannot be added to an existing slide; "
                     "propose a new slide (insert_slide_after) instead")
 
@@ -40,16 +68,21 @@ def _page_pdf(title: str, bullets: List[str], width: float, height: float, banne
     from reportlab.lib.utils import simpleSplit
     from reportlab.pdfgen import canvas
 
+    title, bullets = drawable(title), [drawable(b) for b in bullets]
+    banner = drawable(banner) if banner else banner
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=(width, height))
     margin = width * 0.06
     y = height - height * 0.07
+    title_size = max(16, height * 0.06)
     if banner:
-        c.setFont("Helvetica", max(9, height * 0.022))
+        banner_size = max(9, height * 0.022)
+        c.setFont("Helvetica", banner_size)
         c.setFillColor(HexColor("#555555"))
         c.drawString(margin, y, banner)
-        y -= height * 0.05
-    title_size = max(16, height * 0.06)
+        # Next baseline one title height lower, plus room for the banner's
+        # descenders: the title's capitals (~0.72 of its size) then clear it.
+        y -= title_size + banner_size * 0.4
     c.setFillColor(HexColor("#111111"))
     c.setFont("Helvetica-Bold", title_size)
     for line in simpleSplit(title, "Helvetica-Bold", title_size, width - 2 * margin)[:2]:

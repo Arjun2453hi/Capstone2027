@@ -39,6 +39,14 @@ MIN_QUESTION_MATCH = 0.9
 EDITOR_MODEL_ENV = "GROQ_EDITOR_MODEL_NAME"
 DEFAULT_EDITOR_MODEL = "openai/gpt-oss-120b"
 
+
+def editor_model_name() -> str:
+    """OPENROUTER_EDITOR_MODEL_NAME when on OpenRouter and set, else
+    GROQ_EDITOR_MODEL_NAME, else the default (same id on both providers)."""
+    from common.llm_provider import model_override
+
+    return model_override("editor") or os.getenv(EDITOR_MODEL_ENV) or DEFAULT_EDITOR_MODEL
+
 SYSTEM_PROMPT = """You write new lecture slides that close gaps found in an existing deck.
 
 You are given one topic's gap report, the slides in that topic, and the
@@ -68,8 +76,28 @@ Rules:
   rule unless the slides give it. A value used purely as an
   illustration must say so ("for example, a 512 MB limit").
 
+Before writing, decide what a complete answer needs:
+- For each slide, list in "essential_points" the 2 to 4 things a student
+  must take away to answer the questions: the mechanism, the key
+  limitation or condition, and the common misconception, as relevant.
+  Then make sure the bullets state every one of them.
+- When the gap or the questions name a specific system, product,
+  protocol or algorithm, describe how THAT one works, in its own terms.
+  Never describe a generic textbook technique as if it were that
+  system's mechanism. If you are not sure how the named system does
+  something, leave that point out rather than guess.
+- When a question asks how something works, how much, or what happens
+  in a failure case, include a small worked example with concrete
+  values marked as an example ("for example, with 3 replicas ...").
+  Use the second edit for it if one slide cannot hold both.
+- For failure and recovery steps, state exactly what each party does
+  and what it must never do (e.g. which decisions may not be reversed).
+- Say when a statement holds. Avoid unqualified "always", "never",
+  "guarantees", "eliminates" or "automatically" unless it is true
+  without exception.
+
 Respond with strict JSON only:
-{{"edits": [{{"operation": "insert_slide_after" | "append_bullets", "after_slide_id": <int>, "title": "<str>", "bullets": ["<str>", ...], "addresses_questions": ["<str>", ...]}}]}}"""
+{{"edits": [{{"operation": "insert_slide_after" | "append_bullets", "after_slide_id": <int>, "title": "<str>", "essential_points": ["<str>", ...], "bullets": ["<str>", ...], "addresses_questions": ["<str>", ...]}}]}}"""
 
 
 class EditGenerator(ABC):
@@ -89,7 +117,7 @@ class GroqEditGenerator(EditGenerator):
         from common.llm_client import build_groq_client, get_validated_groq_client
         from .harness import HarnessPolicy, RequestRuntime
 
-        model_name = model_name or os.getenv(EDITOR_MODEL_ENV) or DEFAULT_EDITOR_MODEL
+        model_name = model_name or editor_model_name()
         candidate = client if client is not None else build_groq_client(api_key)
         if hasattr(candidate, "with_options"):
             candidate = candidate.with_options(max_retries=0, timeout=HarnessPolicy.from_env().request_timeout_seconds)
@@ -105,7 +133,20 @@ class GroqEditGenerator(EditGenerator):
             self.runtime = RequestRuntime()
         raw = self.runtime.generate(self._client, self.model, system, user, self.max_tokens)
         self.last_error = self.runtime.last_error
+        return json_only(raw)
+
+
+def json_only(raw: Optional[str]) -> Optional[str]:
+    """The JSON object in a reply. Some models (e.g. Claude, used as the
+    fact-checker) wrap it in ``` fences or add a sentence around it even
+    when asked for JSON only; the parsers expect the bare object."""
+    if not raw:
         return raw
+    text = raw.strip()
+    if text.startswith("{"):
+        return text
+    start, end = text.find("{"), text.rfind("}")
+    return text[start:end + 1] if 0 <= start < end else text
 
 
 def with_max_tokens(generator, max_tokens: int):
@@ -121,6 +162,33 @@ def with_max_tokens(generator, max_tokens: int):
     smaller = copy.copy(generator)
     smaller.max_tokens = max_tokens
     return smaller
+
+
+VERIFIER_MODEL_ENV = "EDITOR_VERIFIER_MODEL_NAME"
+
+
+def verifier_model_name() -> Optional[str]:
+    """The fact-check model, when one is configured separately from the
+    writer: OPENROUTER_VERIFIER_MODEL_NAME (on OpenRouter), else
+    EDITOR_VERIFIER_MODEL_NAME. A checker from another model family does
+    not share the writer's blind spots -- in a golden-set evaluation the
+    writer's own model passed slides that described generic techniques as
+    a named system's mechanism."""
+    from common.llm_provider import OPENROUTER, current_provider
+
+    name = os.getenv("OPENROUTER_VERIFIER_MODEL_NAME") if current_provider() == OPENROUTER else None
+    return (name or os.getenv(VERIFIER_MODEL_ENV) or "").strip() or None
+
+
+def verifier_generator(writer, max_tokens: int):
+    """The generator the fact-check uses: the configured verifier model,
+    or the writer itself with a smaller reply budget."""
+    name = verifier_model_name()
+    if not name or name == getattr(writer, "model", None):
+        return with_max_tokens(writer, max_tokens)
+    checker = GroqEditGenerator(model_name=name)
+    checker.max_tokens = max_tokens
+    return checker
 
 
 def skip_reason(report, dossier, min_confidence: float = MIN_REPORT_CONFIDENCE) -> Optional[str]:
@@ -181,6 +249,7 @@ def parse_edits(raw: Optional[str], report) -> List[SlideEdit]:
             continue
         bullets = item.get("bullets")
         questions = item.get("addresses_questions")
+        points = item.get("essential_points")
         operation = item.get("operation") or INSERT_SLIDE_AFTER  # older plans had no operation field
         edits.append(
             SlideEdit(
@@ -192,6 +261,7 @@ def parse_edits(raw: Optional[str], report) -> List[SlideEdit]:
                 operation=str(operation),
                 gap_type=report.gap_type,
                 report_confidence=report.confidence,
+                essential_points=[str(x).strip() for x in points if str(x).strip()] if isinstance(points, list) else [],
             )
         )
     return edits

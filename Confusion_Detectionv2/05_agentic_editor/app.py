@@ -110,7 +110,7 @@ def room_checker(deck_id: str):
 @st.cache_resource
 def llm(api_key):
     generator = editor.GroqEditGenerator(api_key=api_key)
-    verifier = editor.EditVerifier(planner_module.with_max_tokens(generator, FACT_CHECK_MAX_TOKENS))
+    verifier = editor.EditVerifier(planner_module.verifier_generator(generator, FACT_CHECK_MAX_TOKENS))
     return editor.EditPlanner(generator), verifier, generator.model, repair.RepairPlanner(generator)
 
 

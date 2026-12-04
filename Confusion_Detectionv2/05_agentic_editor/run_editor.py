@@ -67,7 +67,7 @@ def plan(deck, dossiers_by_id: dict, reports: dict, topic_ids, min_confidence: f
     print(f"Planner model: {planner.generator.model}")
     planner_module = importlib.import_module("05_agentic_editor.src.planner")
     revise = importlib.import_module("05_agentic_editor.src.revise")
-    verifier = editor.EditVerifier(planner_module.with_max_tokens(planner.generator, FACT_CHECK_MAX_TOKENS)) if fact_check else None
+    verifier = editor.EditVerifier(planner_module.verifier_generator(planner.generator, FACT_CHECK_MAX_TOKENS)) if fact_check else None
     room = _room(source_pptx)
     checked = []
     skipped = {}

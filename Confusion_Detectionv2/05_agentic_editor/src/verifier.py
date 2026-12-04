@@ -56,11 +56,24 @@ technology -- not only against the deck. Errors that are easy to miss:
   - a sentence about the slide or the deck itself ("this slide does not
     show ...") instead of about the subject;
   - numbering or order taken from the deck ("Principle #1", "step 3")
-    that does not match the deck slide exactly -- check each number.
-Flag such a bullet even if the rest of it is right.
+    that does not match the deck slide exactly -- check each number;
+  - a generic textbook technique described as how a NAMED system,
+    product or protocol works, when that system really works
+    differently (its own algorithm, data structure, tool or terms);
+  - a failure or recovery step that breaks the protocol it describes,
+    e.g. reversing a decision the protocol makes permanent;
+  - a trade-off stated backwards (what a larger or smaller setting
+    actually speeds up, slows down, or guarantees).
+Flag such a bullet even if the rest of it is right. If you are not
+confident a statement is correct for the named system, flag it and say
+what you are unsure of: an unverified statement must not reach students.
+
+If the slide lists essential points, also check that the bullets
+actually state each one. For each essential point the bullets do not
+state, add a problem with "where": "coverage" naming the missing point.
 
 Respond with strict JSON only:
-{"problems": [{"where": "title" or <bullet number> or "questions", "question": "<only for questions>", "issue": "<one sentence>"}]}
+{"problems": [{"where": "title" or <bullet number> or "questions" or "coverage", "question": "<only for questions>", "issue": "<one sentence>"}]}
 Use an empty list when nothing is wrong."""
 
 
@@ -77,6 +90,8 @@ def build_user_prompt(edit: SlideEdit, dossier, deck) -> str:
     else:
         lines += [f"Proposed slide, to go after slide {edit.after_slide_id}:", f"Title: {edit.title}"]
     lines += [f"{i}. {b}" for i, b in enumerate(edit.bullets, start=1)]
+    if edit.essential_points:
+        lines += ["", "Essential points this slide must state:"] + [f"- {p}" for p in edit.essential_points]
     lines += ["", "Student questions this slide claims to answer:"] + [f"- {q}" for q in edit.addresses_questions]
     return "\n".join(lines)
 
@@ -109,6 +124,9 @@ def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
             if where in ("questions", "question"):
                 question = str(item.get("question") or "").strip()
                 problems.append(f"{UNANSWERED}{question} -- {issue}" if question else f"fact-check, questions: {issue}")
+                continue
+            if where == "coverage":
+                problems.append(f"fact-check, coverage: {issue}")
                 continue
             label = "title" if where in (None, "title", 0, "0") else f"bullet {where}"
             problems.append(f"fact-check, {label}: {issue}")

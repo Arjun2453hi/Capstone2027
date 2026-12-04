@@ -276,7 +276,7 @@ function App() {
   const sourceSlide = selectedEntry?.slide || topic?.slides.find(s => s.id === current?.after_slide_id);
   const visibleRuns = runs.filter(r => r.kind !== 'repair');
   const questionWord = workspace?.question_source === 'synthetic' ? 'synthetic questions' : 'student questions';
-  const noLiveHint = 'Live generation needs GROQ_API_KEY (or GROQ_API_KEY_1, _2, …) in the server .env';
+  const noLiveHint = 'Live generation needs OPENROUTER_API_KEY or GROQ_API_KEY in the server .env';
 
   if (!workspace) return <main className="boot">
     <div className="logo">M</div>
@@ -286,7 +286,7 @@ function App() {
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <button className="brand" aria-label="Margin home" onClick={() => setPage('review')}><span className="logo">M</span><span>Margin</span></button>
+      <button className="brand" aria-label="Lecture Workspace home" onClick={() => setPage('review')}><span className="logo">L</span><span>Lecture Workspace</span></button>
       <nav aria-label="Main navigation">{NAV.map(([key, Icon, label]) => <button key={key} className={`nav-link ${page === key ? 'active' : ''}`} onClick={() => setPage(key)} aria-label={label} aria-current={page === key ? 'page' : undefined}><Icon size={17}/><span>{label}</span></button>)}</nav>
       <div className="sidebar-note"><ShieldCheck size={15}/><span>Exports are written to a copy. The original deck is never modified.</span></div>
     </aside>
@@ -390,7 +390,7 @@ function App() {
             {['running', 'queued'].includes(run.status) && <IconButton title="Cancel run" disabled={busy} onClick={() => act(async () => { const data = await api(`/runs/${run.id}/cancel`, { method: 'POST' }); setNotice(data.message); })}><Square size={14}/></IconButton>}
           </div>{activeRunId === run.id && <RunDetails key={run.id} runId={run.id} onClose={() => setActiveRunId(null)}/>}</React.Fragment>) : <Empty icon={Clock3} title="No runs yet"><p>Suggestion and export runs will be listed here.</p></Empty>}
         </section>
-        <details className="card policy-details"><summary>Execution limits <ChevronDown size={15}/></summary><div className="policy-grid">{[['Provider', 'Groq'], ['Model', workspace.model], ['Concurrent live runs', '1'], ['Queued or active tasks', '4 maximum'], ['Model calls per run', workspace.policy.max_calls], ['Run deadline', `${workspace.policy.deadline_seconds}s`], ['Request timeout', `${workspace.policy.request_timeout_seconds}s`], ['Prompt + output budget', `${workspace.policy.max_request_tokens.toLocaleString()} tokens`], ['Retries per call', workspace.policy.max_attempts - 1], ['Evidence', 'Relevant slide excerpts, rebuilt per task'], ['Durable state', 'Local SQLite checkpoints and approvals'], ['History', '100 recent runs · 150 events per run']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></details>
+        <details className="card policy-details"><summary>Execution limits <ChevronDown size={15}/></summary><div className="policy-grid">{[['Provider', workspace.provider || 'Groq'], ['Model', workspace.model], ['Concurrent live runs', '1'], ['Queued or active tasks', '4 maximum'], ['Model calls per run', workspace.policy.max_calls], ['Run deadline', `${workspace.policy.deadline_seconds}s`], ['Request timeout', `${workspace.policy.request_timeout_seconds}s`], ['Prompt + output budget', `${workspace.policy.max_request_tokens.toLocaleString()} tokens`], ['Retries per call', workspace.policy.max_attempts - 1], ['Evidence', 'Relevant slide excerpts, rebuilt per task'], ['Durable state', 'Local SQLite checkpoints and approvals'], ['History', '100 recent runs · 150 events per run']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></details>
       </main>}
     </div>
   </div>;
