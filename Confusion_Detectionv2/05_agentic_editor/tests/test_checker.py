@@ -47,7 +47,9 @@ def test_body_limit_is_on_total_text_not_bullet_count():
 def test_a_repeat_of_an_earlier_edit_at_the_same_place_is_rejected_but_a_different_one_is_not():
     # Slides 1-2 are repeated verbatim as 4-5: anchors 2 and 5 are the same place.
     deck = make_deck(["Intro", "Namespaces\nisolation", "PID\nprocess ids", "Intro", "Namespaces\nisolation", "PID\nprocess ids"])
-    dossiers = {0: make_dossier(0, slide_ids=(0, 1, 2)), 1: make_dossier(1, slide_ids=(3, 4, 5))}
+    net_q = "How do network namespaces work?"
+    dossiers = {0: make_dossier(0, slide_ids=(0, 1, 2)),
+                1: make_dossier(1, slide_ids=(3, 4, 5), questions=["Can you show a cgroup hierarchy example?", net_q])}
     first = make_edit(topic_id=0, after_slide_id=2)
     repeat = make_edit(topic_id=1, after_slide_id=5, title="Cgroup hierarchy example")  # same bullets, other copy
     different = make_edit(
@@ -58,6 +60,7 @@ def test_a_repeat_of_an_earlier_edit_at_the_same_place_is_rejected_but_a_differe
             "Each container receives its own virtual ethernet pair and routing table.",
             "Port mappings forward traffic from the host interface into that namespace.",
         ],
+        addresses_questions=[net_q],  # a different question: not a repeat, though at the same place
     )
     checked = check_edits([first, repeat, different], dossiers, deck)
 
@@ -96,3 +99,17 @@ def test_an_absolute_with_its_condition_stated_is_fine():
                "A snapshot can keep blocks allocated, so space is never reclaimed while it exists."]
     checked = check_edit(make_edit(bullets=bullets), DOSSIER, DECK)
     assert checked.accepted, checked.problems
+
+
+def test_a_mirrored_topic_answering_the_same_question_at_the_same_place_is_a_repeat():
+    # Slides 0-2 and 3-5 are the same lecture twice: topic 0 is the first copy, topic 1 the second.
+    deck = make_deck(["Intro", "Namespaces\nisolation", "PID\nprocess ids", "Intro", "Namespaces\nisolation", "PID\nprocess ids"])
+    q = "How do you configure a veth pair step by step?"
+    first = make_edit(topic_id=0, after_slide_id=1, title="Creating veth pairs", addresses_questions=[q])
+    second = make_edit(topic_id=1, after_slide_id=4, title="Veth setup example", addresses_questions=[q],
+                       bullets=["Run ip link add to create both ends of the pair at once.",
+                                "Move one end into the other namespace with ip link set.",
+                                "Assign addresses and bring both interfaces up."])
+    dossiers = {0: make_dossier(0, [0, 1, 2], [q]), 1: make_dossier(1, [3, 4, 5], [q])}
+    kept, repeat = check_edits([first, second], dossiers, deck)
+    assert kept.accepted and not repeat.accepted and "same student question" in repeat.problems[0]

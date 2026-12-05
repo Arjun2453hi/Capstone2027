@@ -292,6 +292,17 @@ def check_edits(edits: List[SlideEdit], dossiers_by_id: dict, deck, room=None) -
                     f"repeats {other.title!r} (topic {other.topic_id}), planned for the same place in the deck ({shared:.0%} shared content words)"
                 )
                 break
+            # Another topic's slide at the same place (counting the duplicated lecture's other copy)
+            # answering the same student question is a repeat even when worded differently: the two
+            # copies of the duplicated lecture are separate topics with the same questions, and every
+            # slide is inserted into both copies, so each copy would show two near-identical slides.
+            same_question = set(c.edit.addresses_questions) & set(other.addresses_questions)
+            if places & other_places and c.edit.topic_id != other.topic_id and same_question:
+                c.problems.append(
+                    f"repeats {other.title!r} (topic {other.topic_id}): same place in the deck (counting the duplicated "
+                    f"lecture's other copy) and the same student question ({next(iter(same_question))[:60]!r})"
+                )
+                break
         else:
             kept.append((places, words, c.edit))
     return checked
