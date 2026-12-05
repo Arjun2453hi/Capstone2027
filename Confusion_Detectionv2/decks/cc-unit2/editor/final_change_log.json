@@ -1,0 +1,503 @@
+{
+ "source_deck": "cc-unit2-slides.pptx",
+ "edited_deck": "lecture.edited.pptx",
+ "slides_added": 24,
+ "edits": [
+  {
+   "topic_id": 20,
+   "after_slide_id": 260,
+   "title": "Automation Examples That Remove Manual Bottlenecks",
+   "bullets": [
+    "Use IaC tools (e.g., Terraform, CloudFormation) to provision dev, test and prod environments from code, so environments are reproducible without manual setup.",
+    "Run database migrations with version-controlled tools such as Flyway or Liquibase in the release stage, keeping the schema in step with the code.",
+    "Scan container images with tools such as Trivy or Clair in the build stage, to catch known vulnerabilities before deployment.",
+    "Gate the pipeline with automated unit, integration and security tests, so code advances only after passing and far fewer manual approvals are needed.",
+    "Configure the pipeline to redeploy the previous image when health checks fail: a fast way back, though it does not fix the cause."
+   ],
+   "addresses_questions": [
+    "How do you actually automate wherever possible in a CI/CD pipeline?",
+    "What does 'eliminate manual bottlenecks' actually mean in practice for a CD pipeline?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "IaC makes environment provisioning reproducible, removing manual machine\u2011provisioning steps.",
+    "Automated migrations keep database schema aligned across environments.",
+    "Image scanning detects vulnerabilities early in the build pipeline.",
+    "Automated test gating eliminates manual approval bottlenecks in CI/CD.",
+    "Automated rollback redeploys the last known good image when health checks fail."
+   ],
+   "new_slide_numbers": [
+    283
+   ],
+   "mirrored_after_slide_ids": [],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 12,
+   "after_slide_id": 174,
+   "title": "Concrete cgroup hierarchy example",
+   "bullets": [
+    "Create the parent and turn on hierarchical accounting first: mkdir /sys/fs/cgroup/memory/myapp, then echo 1 > myapp/memory.use_hierarchy.",
+    "Then create the children: mkdir -p myapp/web/worker (paths are under /sys/fs/cgroup/memory).",
+    "Set limits in memory.limit_in_bytes: 209715200 (200 MiB) for myapp, 157286400 (150 MiB) for myapp/web/worker.",
+    "Move a shell into the worker group and start the program from it: echo $$ > myapp/web/worker/tasks, then run myapp_worker.",
+    "The tightest limit on the path applies: the worker gets at most 150 MiB, and all of myapp's groups together at most 200 MiB.",
+    "A forked child stays in its parent's cgroup, so it counts against the same limits unless it is moved."
+   ],
+   "addresses_questions": [
+    "What would an actual cgroup resource-limit example look like in practice?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.87,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [],
+   "new_slide_numbers": [
+    185,
+    255
+   ],
+   "mirrored_after_slide_ids": [
+    235
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 11,
+   "after_slide_id": 167,
+   "title": "Configuring a veth pair between two namespaces",
+   "bullets": [
+    "Create the pair: ip link add veth0 type veth peer name veth1",
+    "Create two network namespaces: ip netns add nsA, then ip netns add nsB",
+    "Move one end into each: ip link set veth0 netns nsA, then ip link set veth1 netns nsB",
+    "In nsA, give veth0 an address and bring it up: ip netns exec nsA ip addr add 10.0.0.1/24 dev veth0, then ip netns exec nsA ip link set veth0 up",
+    "Do the same for veth1 in nsB with 10.0.0.2/24, then test the link: ip netns exec nsA ping -c 3 10.0.0.2"
+   ],
+   "addresses_questions": [
+    "How do you configure a veth pair step by step to let two namespaces talk to each other?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.78,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Create a veth pair with ip link add",
+    "Move each end into its own network namespace",
+    "Assign IP addresses and bring interfaces up inside each namespace",
+    "Verify connectivity with ping"
+   ],
+   "new_slide_numbers": [
+    176,
+    246
+   ],
+   "mirrored_after_slide_ids": [
+    228
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 11,
+   "after_slide_id": 162,
+   "title": "UTS Namespace Isolation",
+   "bullets": [
+    "Each UTS namespace has its own hostname and NIS domain name, separate from every other UTS namespace.",
+    "Changing the hostname in one UTS namespace does not change the hostname seen in any other, including the namespace that created it.",
+    "A process with CAP_SYS_ADMIN calls unshare(CLONE_NEWUTS) to move into a new UTS namespace, which starts with a copy of the caller's hostname."
+   ],
+   "addresses_questions": [
+    "If a nested namespace changes its hostname, does the parent namespace ever see that change?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.78,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Each UTS namespace has its own hostname and NIS domain name, isolated from other namespaces",
+    "Changing the hostname in one UTS namespace does not affect any other UTS namespace",
+    "A new UTS namespace created with unshare(CLONE_NEWUTS) inherits the caller\u2019s hostname and requires CAP_SYS_ADMIN"
+   ],
+   "new_slide_numbers": [
+    170,
+    240
+   ],
+   "mirrored_after_slide_ids": [
+    223
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 6,
+   "after_slide_id": 98,
+   "title": "A guest system call under trap-and-emulate",
+   "bullets": [
+    "The guest application, in ring 3, makes a system call with a software interrupt such as int 0x80.",
+    "The interrupt table belongs to the VMM, so the CPU enters the VMM in ring 0, not the guest kernel.",
+    "The VMM sees that the call came from the guest and vectors control to the guest kernel's handler, which runs deprivileged in ring 1.",
+    "Whenever that handler executes a privileged instruction, such as loading a page table, it traps to the VMM, which emulates it on the guest's virtual hardware.",
+    "The guest kernel then returns to the application; these extra trips through the VMM on every call are the main cost of trap-and-emulate."
+   ],
+   "addresses_questions": [
+    "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "A guest\u2011app syscall causes a trap that transfers control from Ring\u202f3 to the VMM in Ring\u202f0.",
+    "The VMM saves the hardware\u2011generated trap frame and forwards the request to the guest OS\u2019s virtual system\u2011call handler.",
+    "After handling, the VMM restores state and resumes the guest application in Ring\u202f3."
+   ],
+   "new_slide_numbers": [
+    100
+   ],
+   "mirrored_after_slide_ids": [],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 21,
+   "after_slide_id": 276,
+   "title": "Orchestration tools compared",
+   "bullets": [
+    "Docker Swarm: built into Docker and quick to set up with the Docker CLI; fewer scheduling, networking and ecosystem features than Kubernetes.",
+    "Kubernetes: open source and runs on any cloud or on-premises; very flexible (pluggable networking, large ecosystem) but more complex to install and operate.",
+    "Amazon ECS: AWS's managed service, running containers on EC2 instances or serverless on Fargate and using AWS IAM; simple on AWS but tied to it.",
+    "Google Container Engine, now Google Kubernetes Engine (GKE): managed Kubernetes on Google Cloud, so Kubernetes skills carry over, but the service is Google-specific.",
+    "Choosing: Swarm for small, simple clusters; Kubernetes when you need portability or advanced features; ECS or GKE when you want the cloud provider to run the cluster."
+   ],
+   "addresses_questions": [
+    "Which container orchestration tool should I pick and why, based on their tradeoffs?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.7,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Comparison criteria such as setup complexity, scalability, networking model, cloud integration, and typical use cases",
+    "Each tool\u2019s primary strength and limitation",
+    "Guidance on selecting a tool based on workload size and cloud environment"
+   ],
+   "new_slide_numbers": [
+    301
+   ],
+   "mirrored_after_slide_ids": [],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 20,
+   "after_slide_id": 260,
+   "title": "Rationale Behind CD Principles and Test Trustworthiness",
+   "bullets": [
+    "Treating every build as a releasable artifact encourages small, incremental changes and fast feedback, which lowers the risk of each release.",
+    "Removing manual bottlenecks shortens hand-off delays and reduces the chance of human error in repeated steps.",
+    "Automating tasks throughout the pipeline makes them fast and repeatable, and frees engineers for higher-value work.",
+    "Trustworthy tests are fast and deterministic, and run in reproducible, production-like environments, so a result means the same every time.",
+    "Tests earn trust when they fail only for real defects and give clear, actionable results; a suite that is flaky, or never fails, cannot be trusted."
+   ],
+   "addresses_questions": [
+    "What's the reasoning behind each of the four continuous delivery principles?",
+    "Can you explain what makes automated tests 'trustworthy' in continuous delivery?",
+    "Why exactly does 'every build is a potential release' matter in continuous delivery?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Every build is treated as a potentially releasable artifact, enabling frequent small releases and early feedback",
+    "Eliminating manual bottlenecks reduces waiting time and handoffs, keeping the flow smooth",
+    "Automating wherever possible creates fast, repeatable actions that free engineers for higher\u2011value work",
+    "Trustworthy automated tests provide reliable, fast feedback by being deterministic, fast, and run in reproducible, production\u2011like environments"
+   ],
+   "new_slide_numbers": [
+    284
+   ],
+   "mirrored_after_slide_ids": [],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 19,
+   "after_slide_id": 254,
+   "title": "Why Dev and Ops goals conflicted",
+   "bullets": [
+    "Development teams were typically rewarded for delivering new features quickly and often.",
+    "Operations teams were typically rewarded for uptime and reliability, which makes every change a risk to keep small.",
+    "These measures pulled in opposite directions: developers pushed for frequent change while operations resisted it, so each side's success looked like a problem to the other.",
+    "Separate teams with hand-offs between them added delays, and blame when a release failed.",
+    "DevOps addresses this by giving both groups shared goals, shared tools and joint responsibility for releasing and running the software."
+   ],
+   "addresses_questions": [
+    "Why do development and operations teams historically have conflicting goals?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Developers prioritize delivering new features quickly",
+    "Operations prioritize service stability and availability",
+    "Different success metrics create tension because incentives reward speed versus reliability",
+    "DevOps practices aim to align incentives and reduce friction between the teams"
+   ],
+   "new_slide_numbers": [
+    276
+   ],
+   "mirrored_after_slide_ids": [],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 14,
+   "after_slide_id": 183,
+   "title": "The namespaces Docker uses",
+   "bullets": [
+    "A Linux namespace gives a group of processes its own view of one kind of system resource; Docker uses them so containers that share one kernel stay isolated.",
+    "By default every container gets its own PID, mount (MNT), network (NET), IPC and UTS namespace.",
+    "PID: its own process IDs, starting at 1; the host can see the container's processes, but the container cannot see the host's.",
+    "MNT: its own mounts and root filesystem. NET: its own interfaces, IP addresses, ports and routes. IPC: its own System V IPC objects and message queues. UTS: its own hostname.",
+    "Also: a private cgroup namespace by default on cgroup v2 hosts (Docker 20.10+), and a USER namespace mapping container root to an unprivileged host user, only with rootless mode or userns-remap."
+   ],
+   "addresses_questions": [
+    "What are the main types of namespaces Docker uses?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "fragmented_context",
+   "report_confidence": 0.9,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Docker leverages Linux namespaces to isolate resources while sharing the host kernel.",
+    "By default Docker creates PID, UTS, MNT, IPC, and NET namespaces for each container.",
+    "USER and CGROUP namespaces are optional and depend on kernel version and Docker configuration."
+   ],
+   "new_slide_numbers": [
+    195,
+    265
+   ],
+   "mirrored_after_slide_ids": [
+    244
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 11,
+   "after_slide_id": 168,
+   "title": "Why containers use pivot_root instead of chroot",
+   "bullets": [
+    "chroot only changes the root directory seen by one process and its children; the old root stays mounted, so a privileged process can escape back to it.",
+    "pivot_root, run inside the container's own mount namespace, makes new_root the root mount and moves the old root to put_old, a directory at or under new_root.",
+    "It also switches the root and working directory of every process in that namespace that was using the old root, not just the caller.",
+    "The runtime then unmounts put_old (for example with umount2 and MNT_DETACH), so the host's filesystem is no longer reachable from inside the container.",
+    "That is why runtimes prefer pivot_root: after chroot the host root is still mounted and reachable; after pivot_root and the unmount, it is gone from the namespace."
+   ],
+   "addresses_questions": [
+    "Why is pivot_root often used instead of chroot?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.78,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "pivot_root changes the root filesystem for all processes in the mount namespace, moving the previous root to a put_old directory.",
+    "The old root remains accessible at put_old until it is unmounted (e.g., with umount2\u202f-MNT_DETACH), which blocks chroot\u2011escape techniques.",
+    "The call does not automatically change the current working directory; a chdir(\"/\") is needed if the cwd was on the old root."
+   ],
+   "new_slide_numbers": [
+    178,
+    248
+   ],
+   "mirrored_after_slide_ids": [
+    229
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 11,
+   "after_slide_id": 158,
+   "title": "Mount Namespace Creation with clone(CLONE_NEWNS)",
+   "bullets": [
+    "clone with CLONE_NEWNS creates a new mount namespace for the child, while the parent stays in its original namespace.",
+    "Right after clone, the child's mount table is a copy of the parent's; from then on, mounts stay private to each namespace when propagation is private, the usual setup for containers.",
+    "The child's root filesystem is unchanged by clone itself; only mounting over '/' or calling chroot/pivot_root changes the root it sees.",
+    "For example, the child runs `mount --make-rprivate /` and then `mount -t tmpfs tmpfs /tmp`: only the child sees the new /tmp, and the parent's view is unchanged."
+   ],
+   "addresses_questions": [
+    "Can you walk through what actually happens step by step when a process calls clone() with CLONE_NEWNS to create a new mount namespace?",
+    "How exactly does the child process's view of the filesystem change right after CLONE_NEWNS is used?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.78,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "clone with CLONE_NEWNS creates a separate mount namespace for the child",
+    "the child initially inherits the parent\u2019s mount table",
+    "Mount changes in one namespace do not affect the other unless mounts are shared",
+    "The root filesystem stays unchanged after clone unless the child mounts over '/' or uses chroot/pivot_root"
+   ],
+   "new_slide_numbers": [
+    165,
+    235
+   ],
+   "mirrored_after_slide_ids": [
+    219
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 10,
+   "after_slide_id": 146,
+   "title": "How Docker combines layers at runtime",
+   "bullets": [
+    "Each Dockerfile instruction that changes files (RUN, COPY, ADD) adds a read-only layer; images built on the same base share those layers.",
+    "The overlay2 driver creates one OverlayFS mount: lowerdir lists the read-only layers in order and upperdir is the container's writable layer.",
+    "OverlayFS merges all the layers into a single view; where a path exists in several layers, the container sees the upper layer's file.",
+    "When the container changes a file, copy-on-write first copies it into the writable layer, leaving the image layers unchanged."
+   ],
+   "addresses_questions": [
+    "How do image layers work in Docker?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "fragmented_context",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Docker builds an image as a stack of read\u2011only layers, one created per Dockerfile instruction; identical layers are cached and shared across images",
+    "At runtime Docker uses a storage driver (e.g., overlay2) that creates a single OverlayFS mount whose lowerdir list contains all read\u2011only layers",
+    "The container receives a thin writable layer (upperdir) on top of the read\u2011only stack",
+    "OverlayFS implements copy\u2011on\u2011write, so modifications are written only to the writable layer while lower layers stay unchanged",
+    "The merged view appears to the container as a single coherent filesystem"
+   ],
+   "new_slide_numbers": [
+    152,
+    222
+   ],
+   "mirrored_after_slide_ids": [
+    207
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 9,
+   "after_slide_id": 134,
+   "title": "Container Kernel Sharing",
+   "bullets": [
+    "A container is a set of ordinary host processes, isolated by kernel namespaces and limited by cgroups, all running on the host's kernel.",
+    "It has no kernel of its own, so it needs a kernel of the same OS type: Linux containers need a Linux kernel.",
+    "Sharing the kernel makes containers lightweight and fast to start, but isolation relies on kernel mechanisms rather than hardware virtualization.",
+    "What a container does not share is its view of the system: it gets its own root filesystem from its image, its own network stack and its own process tree.",
+    "Because the kernel is shared, a container cannot run a different kernel version than the host."
+   ],
+   "addresses_questions": [
+    "What do containers share with the host OS?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "fragmented_context",
+   "report_confidence": 0.9,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Containers run as isolated user\u2011space processes but use the host\u2019s kernel",
+    "Kernel sharing means containers must match the host OS type",
+    "Sharing the kernel gives lightweight isolation compared to VMs"
+   ],
+   "new_slide_numbers": [
+    139,
+    209
+   ],
+   "mirrored_after_slide_ids": [
+    195
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 8,
+   "after_slide_id": 132,
+   "title": "Docker Improves Application Portability",
+   "bullets": [
+    "An image packages the application code, runtime, libraries and configuration into a single, immutable artifact.",
+    "Docker Engine runs containers as isolated processes that share the host's kernel; on macOS and Windows, Docker Desktop runs Linux containers inside a lightweight Linux VM.",
+    "So an image runs unchanged wherever a matching kernel is available (natively on Linux, or through Docker Desktop's VM) and the CPU architecture also matches.",
+    "Docker Desktop's VM supplies a Linux kernel but not a different CPU architecture: images built for amd64 need a multi-architecture build or emulation to run on arm64."
+   ],
+   "addresses_questions": [
+    "How does Docker improve application portability?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "fragmented_context",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "Docker images bundle the application code, runtime, libraries, and configuration into a single immutable artifact",
+    "Containers share the host kernel; Docker Engine provides isolation without a guest OS",
+    "Portability works across hosts with compatible OS type and CPU architecture",
+    "On macOS/Windows Docker Desktop runs a lightweight Linux VM to provide a Linux kernel for Linux containers"
+   ],
+   "new_slide_numbers": [
+    136,
+    206
+   ],
+   "mirrored_after_slide_ids": [
+    193
+   ],
+   "hidden_slide_numbers": [],
+   "note": null
+  },
+  {
+   "topic_id": 6,
+   "after_slide_id": 103,
+   "title": "Worked Example: PUSHF Non\u2011Virtualizable Instruction",
+   "bullets": [
+    "The deprivileged guest kernel executes PUSHF, which copies the FLAGS register onto its stack without causing a trap.",
+    "PUSHF is sensitive but not privileged, so the VMM does not get control: the guest reads the real interrupt flag (IF), and POPF silently ignores the guest's attempt to change IF.",
+    "This breaks the Popek\u2013Goldberg requirement that every sensitive instruction be privileged, so x86 cannot be virtualized by pure trap-and-emulate.",
+    "VMMs work around it with binary translation, paravirtualization, or hardware-assisted virtualization (Intel VT-x, AMD-V), which gives the guest kernel its own ring 0 in a separate guest mode."
+   ],
+   "addresses_questions": [
+    "Why was the x86 pushf/popf instruction a problem for virtualization?"
+   ],
+   "operation": "insert_slide_after",
+   "gap_type": "shallow_coverage",
+   "report_confidence": 0.85,
+   "source_text": null,
+   "keep_pictures": true,
+   "essential_points": [
+    "PUSHF in ring\u202f3 does not trap and writes FLAGS to stack",
+    "This violates Popek\u2011Goldberg requirement that all sensitive instructions be privileged",
+    "VMM must emulate or translate PUSHF to maintain isolation"
+   ],
+   "new_slide_numbers": [
+    106
+   ],
+   "mirrored_after_slide_ids": [],
+   "hidden_slide_numbers": [],
+   "note": null
+  }
+ ]
+}
