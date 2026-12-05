@@ -20,7 +20,7 @@ def save_plan_json(checked: List[CheckedEdit], skipped: dict, path: Union[str, P
     """`skipped`: topic_id -> why no edits were planned for it."""
     _write(
         {
-            "edits": [{**asdict(c.edit), "accepted": c.accepted, "problems": c.problems, "notes": c.notes, "revisions": c.revisions} for c in checked],
+            "edits": [{**asdict(c.edit), "accepted": c.accepted, "problems": c.problems, "notes": c.notes, "sources": c.sources, "revisions": c.revisions} for c in checked],
             "skipped_topics": {str(topic_id): reason for topic_id, reason in sorted(skipped.items())},
         },
         path,
@@ -34,9 +34,10 @@ def load_plan_json(path: Union[str, Path]) -> List[CheckedEdit]:
     for item in raw["edits"]:
         problems = item.pop("problems", [])
         notes = item.pop("notes", [])
+        sources = item.pop("sources", [])
         revisions = item.pop("revisions", 0)
         item.pop("accepted", None)
-        checked.append(CheckedEdit(edit=SlideEdit(**item), problems=problems, revisions=revisions, notes=notes))
+        checked.append(CheckedEdit(edit=SlideEdit(**item), problems=problems, revisions=revisions, notes=notes, sources=sources))
     return checked
 
 
@@ -64,7 +65,7 @@ def save_change_log_json(applied: List[AppliedEdit], source_pptx, output_pptx, p
 
 
 def _checked_items(checked: List[CheckedEdit]) -> list:
-    return [{**asdict(c.edit), "accepted": c.accepted, "problems": c.problems, "notes": c.notes, "revisions": c.revisions} for c in checked]
+    return [{**asdict(c.edit), "accepted": c.accepted, "problems": c.problems, "notes": c.notes, "sources": c.sources, "revisions": c.revisions} for c in checked]
 
 
 def _checked_from_items(items: list) -> List[CheckedEdit]:
@@ -73,10 +74,11 @@ def _checked_from_items(items: list) -> List[CheckedEdit]:
         item = dict(item)
         problems = item.pop("problems", [])
         notes = item.pop("notes", [])
+        sources = item.pop("sources", [])
         revisions = item.pop("revisions", 0)
         item.pop("accepted", None)
         item.pop("review_note", None)
-        result.append(CheckedEdit(edit=SlideEdit(**item), problems=problems, revisions=revisions, notes=notes))
+        result.append(CheckedEdit(edit=SlideEdit(**item), problems=problems, revisions=revisions, notes=notes, sources=sources))
     return result
 
 

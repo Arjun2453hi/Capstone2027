@@ -11,5 +11,6 @@
  "pptx": "data/cc-unit2-slides.pptx",
  "question_source": "real",
  "parse_source": "data/cc-unit2-slides.pdf",
- "questions": "decks/cc-unit2/questions.txt"
+ "questions": "decks/cc-unit2/questions.txt",
+ "references": "references/cloud-computing"
 }

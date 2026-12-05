@@ -1,0 +1,421 @@
+{
+ "summary": {
+  "slides": "eval/reports/editor-benchmark-grounded/new/slides.json",
+  "judge_model": "openai/gpt-oss-120b",
+  "gaps": 25,
+  "delivered": 15,
+  "judge_failed": 0,
+  "mean_output": 74.1,
+  "mean_gold": 54.7,
+  "needs_correction": 2,
+  "contradictions": 2
+ },
+ "gaps": [
+  {
+   "gap_id": "t00-g1",
+   "title": "Why block storage suits databases",
+   "delivered": false
+  },
+  {
+   "gap_id": "t01-g1",
+   "title": "RAID levels: striping, mirroring and parity",
+   "delivered": true,
+   "C": 4.5,
+   "K": 2.0,
+   "L": 4.5,
+   "U": 3.0,
+   "output": 68.0,
+   "gold": 30.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "partial",
+    "partial",
+    "missing",
+    "missing"
+   ],
+   "errors": [
+    "Parity calculates a checksum from data blocks – parity is specifically an XOR of the data blocks, not a generic checksum, so the description is imprecise."
+   ],
+   "summary": "The slide covers basic striping, mirroring, and parity concepts but lacks detail on capacity, RAID‑4 bottleneck, examples, and the backup warning.",
+   "baseline_report_output": 73.0,
+   "baseline_report_gold": 90.0
+  },
+  {
+   "gap_id": "t02-g1",
+   "title": "Why cloud storage is built on key/value object stores",
+   "delivered": true,
+   "C": 4.5,
+   "K": 2.5,
+   "L": 4.0,
+   "U": 3.5,
+   "output": 72.0,
+   "gold": 62.5,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "missing"
+   ],
+   "errors": [
+    "Objects are typically large (megabytes to gigabytes) – object stores can also efficiently store small objects, so the claim may mislead."
+   ],
+   "summary": "The slide captures the key/value model, flat namespace, and elasticity well but omits cost benefits and trade‑offs, and overstates object size.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 75.0
+  },
+  {
+   "gap_id": "t03-g1",
+   "title": "Thin provisioning: over-subscription and running out of space",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.0,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 76.5,
+   "gold": 60.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "partial",
+    "missing"
+   ],
+   "errors": [
+    "\"some systems may queue writes\" is misleading; typical thin‑provisioned pools do not queue writes but return ENOSPC errors immediately"
+   ],
+   "summary": "The slide captures the core ideas of thin provisioning and over‑subscription but omits discard handling and detailed monitoring guidance, and includes a slightly inaccurate claim about queuing writes.",
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t03-g2",
+   "title": "Location transparency and mapping to physical storage",
+   "delivered": true,
+   "C": 5.0,
+   "K": 2.5,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 77.0,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "partial",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide accurately explains Lustre's location transparency and metadata mapping but omits Swift's partition‑to‑physical‑disk concept.",
+   "baseline_report_output": 71.5,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t04-g2",
+   "title": "What object storage must handle, and why commodity hardware works",
+   "delivered": false
+  },
+  {
+   "gap_id": "t04-g5",
+   "title": "How S3 keeps object versions",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 81.5,
+   "gold": 75.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "missing"
+   ],
+   "errors": [
+    "\"Existing objects at the moment versioning is turned on keep their current version ID and are not automatically versioned.\" is misleading: objects uploaded before versioning is enabled receive a null version ID, not an existing version ID, and are considered a version but not automatically assigned a new version ID."
+   ],
+   "summary": "The slide accurately covers most versioning mechanics but omits storage‑billing details and contains a minor inaccuracy about pre‑existing objects.",
+   "baseline_report_output": 85.0,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t04-g1",
+   "title": "Swift partitions: how many, and where they go",
+   "delivered": false
+  },
+  {
+   "gap_id": "t01-g2",
+   "title": "The Swift ring: contents, building and failures",
+   "delivered": true,
+   "C": 3.0,
+   "K": 2.5,
+   "L": 4.0,
+   "U": 3.0,
+   "output": 58.5,
+   "gold": 50.0,
+   "contradictions": 1,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "partial",
+    "contradicted"
+   ],
+   "errors": [
+    "If a primary device fails, writes go to a handoff device; replicators later copy the data back to the primary once it is back online, without needing removal or rebalance. This is incorrect: Swift requires the failed device to be removed or its weight set to 0 and the ring rebalanced; handoff devices temporarily store writes but data must be redistributed via rebalancing, not automatically copied back."
+   ],
+   "summary": "The slide captures most ring basics but misstates failure handling, leading to a partial and somewhat misleading explanation.",
+   "baseline_report_output": 37.5,
+   "baseline_report_gold": 37.5
+  },
+  {
+   "gap_id": "t07-g3",
+   "title": "Finding data with Swift's rings",
+   "delivered": true,
+   "C": 4.0,
+   "K": 3.0,
+   "L": 4.0,
+   "U": 3.5,
+   "output": 71.5,
+   "gold": 62.5,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "missing"
+   ],
+   "errors": [
+    "\"Swift hashes the full account/container/object path plus a cluster salt\" – Swift does not add a cluster‑wide salt; it hashes the raw path with MD5.",
+    "\"at most one replica of a partition moved a time\" – during ring rebalance multiple replicas may be moved depending on weight changes."
+   ],
+   "summary": "The slide correctly explains most ring mechanics but omits the encyclopedia analogy and misstates a few details.",
+   "baseline_report_output": 28.5,
+   "baseline_report_gold": 12.5
+  },
+  {
+   "gap_id": "t06-g2",
+   "title": "Swift's ring and consistent hashing",
+   "delivered": false
+  },
+  {
+   "gap_id": "t09-g1",
+   "title": "Swift replicas and rebalancing",
+   "delivered": true,
+   "C": 5.0,
+   "K": 2.0,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 73.5,
+   "gold": 37.5,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "missing",
+    "partial",
+    "partial"
+   ],
+   "errors": [],
+   "summary": "The slide is technically correct and clear but omits key details about replicator comparison and copying, leaving several golden points only partially addressed.",
+   "baseline_report_output": 43.5,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t06-g1",
+   "title": "Drawbacks of range and hash partitioning",
+   "delivered": true,
+   "C": 5.0,
+   "K": 2.5,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 77.0,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "missing",
+    "supported",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "Covers hot‑spot and hash‑partition drawbacks but omits the prefix‑key fix and composite‑key solution.",
+   "baseline_report_output": 90.0,
+   "baseline_report_gold": 62.5
+  },
+  {
+   "gap_id": "t07-g1",
+   "title": "Consistent hashing: placement, virtual nodes and replicas",
+   "delivered": false
+  },
+  {
+   "gap_id": "t07-g2",
+   "title": "Consistent hashing: how many keys move, and fast lookup",
+   "delivered": true,
+   "C": 3.0,
+   "K": 2.5,
+   "L": 4.5,
+   "U": 3.0,
+   "output": 59.5,
+   "gold": 33.3,
+   "contradictions": 1,
+   "point_verdicts": [
+    "supported",
+    "contradicted",
+    "missing"
+   ],
+   "errors": [
+    "When a server joins, only keys whose positions lie between the new server and its predecessor move to it, about 1/N of keys – the correct proportion is about 1/(N+1) of the keys, not 1/N.",
+    "When a server leaves, its keys are taken over by the next clockwise server, again roughly 1/N of the total keys – the same incorrect fraction is used; it should be about 1/(N+1).",
+    "The example given (adding a server at position 90 moves only key 70) does not illustrate the expected ~20% key movement when increasing from 4 to 5 servers nor the ~80% movement for hash‑mod‑N, so it fails to convey the quantitative comparison required."
+   ],
+   "summary": "The slide correctly explains lookup but misstates key‑movement fractions and omits the quantitative example needed.",
+   "baseline_report_output": 66.5,
+   "baseline_report_gold": 33.3
+  },
+  {
+   "gap_id": "t11-g1",
+   "title": "Why statement-based replication goes wrong",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 81.5,
+   "gold": 70.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "missing",
+    "partial"
+   ],
+   "errors": [
+    "CDC captures committed row‑level changes, providing deterministic replication immune to statement side‑effects – this overstates CDC’s immunity; while row changes are replicated, side‑effects that do not modify rows (e.g., external calls) are not captured."
+   ],
+   "summary": "The candidate covers most key points clearly and accurately but omits triggers and only partially mentions why statement logs exist, and slightly overstates CDC’s immunity to side‑effects.",
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t11-g2",
+   "title": "WAL shipping, logical logs and change data capture",
+   "delivered": true,
+   "C": 5.0,
+   "K": 4.0,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 89.0,
+   "gold": 80.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "supported",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The candidate accurately covers WAL shipping and logical CDC concepts but omits the note about most databases using row‑based or mixed logging.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 40.0
+  },
+  {
+   "gap_id": "t11-g3",
+   "title": "Choosing a new leader and avoiding split brain",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g4",
+   "title": "Failover: timeouts and risks",
+   "delivered": true,
+   "C": 5.0,
+   "K": 2.5,
+   "L": 4.0,
+   "U": 3.0,
+   "output": 74.5,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "supported",
+    "missing",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide captures detection trade‑offs and data‑loss risks but omits client‑impact details and manual failover considerations.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 70.0
+  },
+  {
+   "gap_id": "t11-g7",
+   "title": "Unreplicated writes and the returning old leader",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g6",
+   "title": "Monotonic reads and consistent prefix reads",
+   "delivered": false
+  },
+  {
+   "gap_id": "t13-g4",
+   "title": "Choosing the newest value from quorum reads",
+   "delivered": true,
+   "C": 4.5,
+   "K": 2.5,
+   "L": 4.0,
+   "U": 3.0,
+   "output": 70.5,
+   "gold": 50.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "missing",
+    "missing"
+   ],
+   "errors": [
+    "\"A quorum read may return a stale value ... due to clock skew\" is misleading because version numbers used in quorum reads are usually logical or vector clocks, not wall‑clock timestamps, so clock skew is not a primary cause of staleness.",
+    "\"if the write quorum was not met\" suggests a stale read can occur after a successful write quorum, which is inaccurate; a failed write quorum simply means no new version was committed."
+   ],
+   "summary": "The slide correctly covers version gathering and selecting the highest version but omits conflict‑resolution and read‑repair details, limiting its completeness.",
+   "baseline_report_output": 81.0,
+   "baseline_report_gold": 62.5
+  },
+  {
+   "gap_id": "t13-g1",
+   "title": "Version vectors for multiple replicas",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.0,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 80.5,
+   "gold": 60.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "supported",
+    "partial",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide correctly explains version vectors but omits the client‑side merge/rewrite step and only hints at why a single counter is insufficient.",
+   "baseline_report_output": 83.0,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t13-g3",
+   "title": "Quorums: n, w, r and the w + r > n rule",
+   "delivered": false
+  },
+  {
+   "gap_id": "t16-g2",
+   "title": "Network failures and lost messages in phase 2",
+   "delivered": false
+  }
+ ]
+}

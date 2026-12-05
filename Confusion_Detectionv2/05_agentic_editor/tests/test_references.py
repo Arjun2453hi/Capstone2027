@@ -83,3 +83,19 @@ def test_writer_gets_reference_passages_for_the_gap(tmp_path):
     EditPlanner(Gen(), references=_store(tmp_path)).plan_topic(Report(), make_dossier(), make_deck(["A\nx", "B\ny", "C\nz"]))
     system, user = prompts[0]
     assert "Reference passages from trusted sources" in system and "swift" in user.lower() and "[R1]" in user
+
+
+def test_the_documents_a_slide_was_checked_against_are_recorded_for_the_reviewer(tmp_path):
+    from ..src.verifier import EditVerifier, attach_findings
+
+    class Gen:
+        def generate(self, system, user):
+            return '{"problems": []}'
+
+    edit = make_edit(title="Swift partitions", bullets=["Swift takes the top bits of the md5 hash.",
+                                                        "In s3 a delete adds a delete marker.",
+                                                        "The ring maps partitions to devices."])
+    checked = CheckedEdit(edit=edit)
+    attach_findings(EditVerifier(Gen(), references=_store(tmp_path)), checked, make_dossier(),
+                    make_deck(["A\nx", "B\ny", "C\nz"]))
+    assert {s["url"] for s in checked.sources} == {"https://docs.example/swift", "https://docs.example/s3"}

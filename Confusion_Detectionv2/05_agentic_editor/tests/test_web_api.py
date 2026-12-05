@@ -151,7 +151,9 @@ def test_live_worker_checkpoints_without_applying_any_edits(tmp_path, targeted):
         if targeted:
             assert result['question'] == body['question']
             planner_prompt = next(user for system, user in prompts if 'You write new lecture slides' in system)
-            assert planner_prompt.split('Student questions matched to this topic:\n')[1].strip() == '- ' + body['question']
+            # The question list, before any reference passages the deck is grounded in.
+            asked = planner_prompt.split('Student questions matched to this topic:\n')[1].split('\n\nReference passages')[0]
+            assert asked.strip() == '- ' + body['question']
 
         assert result['proposal_ids']
         assert any(e['event'] == 'initial_review' for e in result['events'])

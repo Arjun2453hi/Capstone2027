@@ -1,0 +1,306 @@
+Source: https://docs.docker.com/get-started/docker-overview/
+License: Apache-2.0 (Docker documentation)
+
+What you'll learnExplain the problem containers solve, and what a container isTell a container apart from a virtual machineDescribe an image as an immutable, layered package a container starts fromRead an image name such as docker.io/library/node:22-slim as a registry, a repository, and a tagRecognize Docker Official Images, Docker Hardened Images, and Verified Publisher images on Docker HubThe terminals below are simulated. Nothing runs on your machine, and each one starts from the state the guide has reached at that point.ResetSay you join a team that builds a to-do app. It has a Node.js backend, a React
+frontend, and a database. Before you can work on it, you need the right version
+of Node.js, the right database, and every library the app depends on.
+Then the questions start. Is your Node.js the same version as your teammates’?
+As the CI server’s? As production’s? What happens to the other project on your
+laptop that needs an older Node.js? Each difference is a chance for the app to
+work on one machine and fail on another.
+Containers fix this by packaging an app together with everything it needs to
+run, so it runs the same way on every machine that has Docker. This guide
+explains what a container is, what an image is, and where images come from. It
+doesn’t ask you to run anything; when you’re ready to, the
+next guide has you run the to-do app yourself.
+What a container is
+Watch What is a container?Prefer to watch? This short video covers the same idea. It predates this guide
+and finishes by running a different sample app from Docker Desktop’s dashboard.
+A container is an ordinary process on your computer, such as a Node.js
+server, that runs in isolation. It gets:
+
+Its own filesystem. The container sees only the files it was started
+with: its own operating system files, its own Node.js, its own libraries. It
+can’t see your files, and your other projects can’t see its files.
+Its own view of the system. It sees its own processes, its own network
+interfaces, and its own hostname, not the rest of your machine’s.
+Limits you can set. You can cap how much memory and CPU it uses.
+
+Because everything the app needs is inside, a container doesn’t depend on what
+is installed on your machine. Your to-do app’s backend can run on Node.js 22 in
+one container while another project runs on an older Node.js in another, and
+neither knows the other exists. Delete a container and nothing else on your
+machine changes.
+You’ll usually run one container for each part of an app: one for the backend,
+one for the database. Each is started, stopped, and replaced on its own.
+Containers versus virtual machines
+A virtual machine (VM) also isolates software, but it does so by pretending
+to be a whole computer. Every VM boots its own complete operating system,
+including its own kernel, the core of the operating system that talks to the
+hardware.
+A container doesn’t. It’s still a process, so every container on a machine
+shares that machine’s kernel. There is no operating system to boot, which is why
+a container starts in about a second and why one machine can run many of them.
+
+ Virtual machines compared with containers
+ On the left, three virtual machines run on a hypervisor. Each one carries its own app, its own libraries, and its own guest operating system with its own kernel. On the right, three containers run on a single host operating system kernel that they all share. Each container carries only its app and the files that app needs.
+
+ VIRTUAL MACHINES
+
+ App A
+ libraries
+
+ guest OS
+ + kernel
+
+ App B
+ libraries
+
+ guest OS
+ + kernel
+
+ App C
+ libraries
+
+ guest OS
+ + kernel
+
+ Hypervisor
+
+ Hardware
+
+ CONTAINERS
+
+ App A
+ + its files
+
+ App B
+ + its files
+
+ App C
+ + its files
+
+ Host OS kernel, shared by every container
+
+ Hardware
+ No guest OS to boot,
+ so each one is smaller and starts faster
+
+The trade-off is that a VM’s isolation is stronger: containers that share a
+kernel are separated by that kernel, while VMs are separated by the hardware
+boundary the hypervisor creates.
+In practice, you’ll often use both. Cloud servers are usually VMs that run many
+containers each. And on macOS and Windows, Docker Desktop runs your Linux
+containers inside a small Linux VM that it manages for you, because Linux
+containers need a Linux kernel to share.
+What an image is
+Watch What is an image?Prefer to watch? This video explains images and their layers. It predates this
+guide and explores an image in Docker Desktop’s Images view.
+If a container is an isolated process with its own filesystem, where do those
+files come from? From an image.
+An image is a package of everything a container needs to start: the operating
+system files, the language runtime, the app’s dependencies and code, and
+settings such as which command to run. An image for the to-do app holds
+Node.js, the app’s node_modules, and its source, and says “run
+node src/index.js.”
+Two properties make images useful:
+
+Images are immutable. Once built, an image never changes. Ten containers
+started from the same image start from exactly the same files, today or next
+month. To change an image, you build a new one.
+Images are made of layers. Each layer is a set of file changes: add these
+files, change those. A Node.js image is a Debian base layer plus a few layers
+that add Node.js. An image for your app starts from that and adds layers with
+your dependencies and code, so you never package Node.js yourself.
+
+When a container starts, it uses the image’s layers as they are and adds one
+thin writable layer of its own on top. Anything the running app writes,
+such as a new to-do in its database, goes into that writable layer, never into
+the image.
+
+ One image, two containers
+ On the left, a read-only image made of four stacked layers: a Debian base, the Node.js runtime, the app's dependencies, and the app's code with its default command. On the right, two containers both start from that image. Each container uses the image's layers unchanged and adds its own writable layer on top, where anything it writes goes.
+
+ IMAGE · todo-app · READ-ONLY
+
+ App code + run node src/index.js
+
+ App dependencies (node_modules)
+
+ Node.js runtime
+
+ Debian base files
+ Layers are stacked, bottom to top
+
+ CONTAINER 1
+
+ Its own writable layer
+
+ The image's layers, unchanged
+
+ CONTAINER 2
+
+ Its own writable layer
+
+ The image's layers, unchanged
+
+ starts from
+
+This explains two things you’ll run into early:
+
+One image, many containers. Containers don’t copy the image. They share
+its layers, so starting a second container from the same image is cheap.
+Removing a container removes what it wrote. The writable layer belongs to
+the container. Delete the container and the to-dos you added go with it. To
+keep data, you store it outside the container; see
+Keep data with volumes and bind mounts.
+
+Layers are also shared between images. Every image built on the same Debian
+base stores that base layer once, and downloads it once.
+tipSee an image’s layers in Docker Desktop. Open the Images view and
+select an image. Its detail page lists the layers that make it up, the base images it was built on, the
+packages inside it, and any known vulnerabilities.
+You build your own images from a recipe called a Dockerfile. The next path
+starts there, in
+Write your first Dockerfile, and
+How image layers and the build cache work
+goes further into layers.
+Where images come from
+Images are built once and then shared, so there has to be somewhere to share
+them. That’s a registry: a service that stores images so anyone with access
+can pull them. Docker Hub (docker.io) is Docker’s public registry and the
+default one. If you don’t name a registry, Docker uses Docker Hub. Other
+registries include GitHub Container Registry, Amazon ECR, Azure Container
+Registry, and Google Artifact Registry, and companies often run their own.
+Three words get mixed up here, so it’s worth pulling them apart:
+
+A registry is the service, such as Docker Hub.
+A repository is one named collection of images inside a registry, usually
+for one app. library/node holds Node.js images. A team’s
+mobywhale/todo-app would hold theirs.
+A tag names one image inside a repository, usually a version or variant:
+22, 22-slim, 1.0, latest. One image can carry several tags.
+
+ A registry holds repositories, and a repository holds tagged images
+ The Docker Hub registry, docker.io, contains two repositories. The library/node repository holds images tagged 22, 22-slim, and 24-slim. The mobywhale/todo-app repository holds an image tagged both 1.0 and latest. The 22-slim tag is highlighted, with its full name, docker.io/library/node:22-slim, shown beneath it.
+
+ REGISTRY · docker.io (DOCKER HUB)
+
+ REPOSITORY · library/node
+
+ 22
+ tag
+
+ 22-slim
+ tag
+
+ 24-slim
+ tag
+
+ docker.io/library/node:22-slim
+
+ REPOSITORY · mobywhale/todo-app
+
+ 1.0 · latest
+ two tags, one image
+ A team's own repository
+
+Put together, those parts make an image’s full name:
+
+Part
+In docker.io/library/node:22-slim
+If you leave it out
+
+Registry
+docker.io
+Docker uses Docker Hub
+
+Repository
+library/node
+Required
+
+Tag
+22-slim
+Docker uses latest
+
+The first part of a repository name is its namespace: a Docker Hub user or
+organization, such as mobywhale. Docker Official Images live in the special
+library namespace, which you can leave out too. That’s why node:22-slim and
+docker.io/library/node:22-slim are the same image.
+You can see all of this in one command. docker pull downloads an image from a
+registry without running it. The terminal below is a simulation of a real run:
+select the command to see what it prints. To try it on your own machine, you
+need Docker Desktop or Docker Engine.
+Your machinedocker pull node:24-slim24-slim: Pulling from library/node
+9130dcb32e62: Pull complete
+41b2195c3553: Already exists
+80ce8e2829e2: Pull complete
+98193c322145: Pull complete
+f0255b2bdd97: Pull complete
+Digest: sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205
+Status: Downloaded newer image for node:24-slim
+docker.io/library/node:24-slim
+Read it from the top:
+
+Pulling from library/node is the repository. Docker filled in the
+library namespace for you.
+Each line with an ID is a layer being downloaded and unpacked.
+Already exists is layer sharing at work. This machine already had
+another image built on the same Debian base, so Docker skipped downloading
+that layer. On a fresh machine, you’d see Pull complete there instead.
+Digest is the image’s content fingerprint. A tag can be moved to a newer
+image later, but a digest always means exactly these bytes.
+The last line is the full name, with the registry and namespace filled in.
+
+You don’t need to pull images by hand very often. docker run pulls the image
+it needs if it isn’t on your machine yet.
+noteThe registry decides who can pull. A public repository can be pulled by
+anyone; a private one only by accounts you grant access. Pushing an image to
+a repository of your own is covered in
+Share your image on Docker Hub.
+Images you can trust
+Anyone can publish to Docker Hub, so an image’s name alone doesn’t tell you who
+made it or whether it’s maintained. Docker Hub marks a few kinds of
+trusted content with badges, and these are the images to start from:
+
+Docker Official Images are a curated set of images for operating systems,
+language runtimes, and common tools: ubuntu, alpine, node, python,
+mysql, and more. They’re documented, follow Dockerfile best practices, and
+are updated regularly. They’re the library namespace, so they have the
+shortest names. Most people start here.
+Docker Hardened Images are minimal, production-ready base images that
+Docker maintains with near-zero known vulnerabilities, and that come with
+signed security metadata such as a software bill of materials (SBOM) and
+provenance. They live in their own registry, so their names start with
+dhi.io, as in dhi.io/node, and pulling them requires signing in with a
+free Docker account. They’re free and open source under Apache 2.0.
+Verified Publisher images come from commercial software vendors whose
+identity Docker has verified.
+Docker-Sponsored Open Source images come from open source projects in
+Docker’s sponsorship program.
+
+Everything else on Docker Hub is community content. Much of it is excellent,
+but check who publishes it and how recently it was updated before you build on
+it.
+tipFor a comparison of Docker Official Images and Docker Hardened Images, and how to
+choose one as the base for your own image, see
+Trusted content
+and Docker Hardened Images in the Docker Docs.
+Check your understanding
+
+A read-only package of the files, runtime, and default command an app
+needs: an image.
+A running process with its own filesystem: a container.
+The place you push an image so others can pull it: a registry.
+Brings its own operating system kernel: none of these. That’s a virtual
+machine; containers share the host’s kernel.
+Changes when the app saves a new to-do: the container, in its writable
+layer. The image doesn’t change.
+Holds repositories, each with tagged images: a registry.
+
+Next
+You know what a container is, what it starts from, and where that comes from.
+Now run one: Run your first container
+gets the to-do app’s image and runs it, so you can open the app in your browser
+and look inside the container while it runs.
+Learning path · Step 1 of 4Get started with Docker containersWhat is a container? · You are hereRun your first containerKeep data with volumes and bind mountsRun a multi-container app with ComposeUp nextRun your first containerGuide · 20 minContinue →Continue with reference materialDocker overview ↗Trusted content on Docker Hub ↗Docker Hardened Images ↗Storage drivers and image layers ↗Table of contents

@@ -52,6 +52,8 @@ class CheckedEdit:
     # Advisory findings shown to the reviewer that do not block the edit
     # (e.g. an unqualified "always"): the fact-check judges whether it is wrong.
     notes: List[str] = field(default_factory=list)
+    # Reference documents the fact-check judged this edit against ({"name", "url"}), shown to the reviewer.
+    sources: List[dict] = field(default_factory=list)
 
     @property
     def accepted(self) -> bool:

@@ -112,3 +112,19 @@ def test_missing_essential_points_are_notes_and_an_unreadable_check_is_retried()
     checked = CheckedEdit(edit=make_edit())
     attach_findings(EditVerifier(Gen()), checked, make_dossier(), make_deck(["A\nx", "B\ny", "C\nz"]))
     assert checked.accepted and checked.notes == ["fact-check, coverage: misses the 1/N rule"]
+
+
+def test_minor_findings_are_notes_and_errors_still_block():
+    from ..src.schema import CheckedEdit
+    from ..src.verifier import EditVerifier, attach_findings
+    from .fixtures.sample_inputs import make_deck, make_dossier, make_edit
+
+    class Gen:
+        def generate(self, system, user):
+            return ('{"problems": [{"where": 2, "severity": "minor", "issue": "slightly overstated"},'
+                    ' {"where": 3, "severity": "error", "issue": "wrong mechanism"}]}')
+
+    checked = CheckedEdit(edit=make_edit())
+    attach_findings(EditVerifier(Gen()), checked, make_dossier(), make_deck(["A\nx", "B\ny", "C\nz"]))
+    assert checked.notes == ["fact-check, minor: bullet 2: slightly overstated"]
+    assert checked.problems == ["fact-check, bullet 3: wrong mechanism"] and not checked.accepted

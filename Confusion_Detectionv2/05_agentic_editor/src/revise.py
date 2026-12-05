@@ -173,11 +173,14 @@ def suggest_for_topic(
             if revised is None:
                 continue
             others = [c.edit for j, c in enumerate(results) if j != i and c.accepted]
-            again = check_edits(earlier + others + [revised], dossiers_by_id, deck, room)[-1]
-            if verifier is not None and again.accepted:
-                attach_findings(verifier, again, dossier, deck)
-                drop_unanswered_questions(again)
-            again.revisions = round_number
-            results[i] = again
+            parts = split_overlong(revised)  # a revision that grew past one slide is split, as a first draft is
+            checked_parts = check_edits(earlier + others + parts, dossiers_by_id, deck, room)[-len(parts):]
+            for again in checked_parts:
+                if verifier is not None and again.accepted:
+                    attach_findings(verifier, again, dossier, deck)
+                    drop_unanswered_questions(again)
+                again.revisions = round_number
+            results[i] = checked_parts[0]
+            results.extend(checked_parts[1:])
         trace("revision_review", round=round_number, proposed=len(results), passed=sum(c.accepted for c in results))
     return results

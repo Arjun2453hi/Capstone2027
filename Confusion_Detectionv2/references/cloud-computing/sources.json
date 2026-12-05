@@ -1,34 +1,296 @@
 {
- "subject": "Cloud Computing (storage, replication, consistency)",
+ "subject": "Cloud Computing: virtualization, containers, DevOps, Kubernetes, storage, replication, consistency",
  "note": "Openly licensed public sources only. Each fetched file records its URL and licence.",
  "sources": [
-  {"name": "wiki-block-storage", "wikipedia": "Block (data storage)"},
-  {"name": "wiki-raid-levels", "wikipedia": "Standard RAID levels"},
-  {"name": "wiki-object-storage", "wikipedia": "Object storage"},
-  {"name": "wiki-thin-provisioning", "wikipedia": "Thin provisioning"},
-  {"name": "wiki-location-transparency", "wikipedia": "Location transparency"},
-  {"name": "wiki-consistent-hashing", "wikipedia": "Consistent hashing"},
-  {"name": "wiki-partition-database", "wikipedia": "Partition (database)"},
-  {"name": "wiki-replication", "wikipedia": "Replication (computing)"},
-  {"name": "wiki-two-phase-commit", "wikipedia": "Two-phase commit protocol"},
-  {"name": "wiki-quorum", "wikipedia": "Quorum (distributed computing)"},
-  {"name": "wiki-version-vector", "wikipedia": "Version vector"},
-  {"name": "wiki-split-brain", "wikipedia": "Split-brain (computing)"},
-  {"name": "wiki-eventual-consistency", "wikipedia": "Eventual consistency"},
-  {"name": "wiki-consistency-model", "wikipedia": "Consistency model"},
-  {"name": "wiki-change-data-capture", "wikipedia": "Change data capture"},
-  {"name": "wiki-write-ahead-logging", "wikipedia": "Write-ahead logging"},
-  {"name": "wiki-raft", "wikipedia": "Raft (algorithm)"},
-  {"name": "swift-ring", "url": "https://docs.openstack.org/swift/latest/overview_ring.html", "license": "Apache-2.0 (OpenStack documentation)"},
-  {"name": "swift-ring-background", "url": "https://docs.openstack.org/swift/latest/ring_background.html", "license": "Apache-2.0 (OpenStack documentation)"},
-  {"name": "swift-replication", "url": "https://docs.openstack.org/swift/latest/overview_replication.html", "license": "Apache-2.0 (OpenStack documentation)"},
-  {"name": "swift-architecture", "url": "https://docs.openstack.org/swift/latest/overview_architecture.html", "license": "Apache-2.0 (OpenStack documentation)"},
-  {"name": "s3-versioning", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html", "license": "CC BY-SA 4.0 (AWS documentation)"},
-  {"name": "s3-delete-markers", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html", "license": "CC BY-SA 4.0 (AWS documentation)"},
-  {"name": "s3-deleting-versions", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html", "license": "CC BY-SA 4.0 (AWS documentation)"},
-  {"name": "postgres-wal", "url": "https://www.postgresql.org/docs/current/wal-intro.html", "license": "PostgreSQL License"},
-  {"name": "postgres-logical-replication", "url": "https://www.postgresql.org/docs/current/logical-replication.html", "license": "PostgreSQL License"},
-  {"name": "postgres-failover", "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html", "license": "PostgreSQL License"},
-  {"name": "lvmthin", "url": "https://man7.org/linux/man-pages/man7/lvmthin.7.html", "license": "GPL (Linux man-pages / LVM2)"}
+  {
+   "name": "wiki-block-storage",
+   "wikipedia": "Block (data storage)"
+  },
+  {
+   "name": "wiki-raid-levels",
+   "wikipedia": "Standard RAID levels"
+  },
+  {
+   "name": "wiki-object-storage",
+   "wikipedia": "Object storage"
+  },
+  {
+   "name": "wiki-thin-provisioning",
+   "wikipedia": "Thin provisioning"
+  },
+  {
+   "name": "wiki-location-transparency",
+   "wikipedia": "Location transparency"
+  },
+  {
+   "name": "wiki-consistent-hashing",
+   "wikipedia": "Consistent hashing"
+  },
+  {
+   "name": "wiki-partition-database",
+   "wikipedia": "Partition (database)"
+  },
+  {
+   "name": "wiki-replication",
+   "wikipedia": "Replication (computing)"
+  },
+  {
+   "name": "wiki-two-phase-commit",
+   "wikipedia": "Two-phase commit protocol"
+  },
+  {
+   "name": "wiki-quorum",
+   "wikipedia": "Quorum (distributed computing)"
+  },
+  {
+   "name": "wiki-version-vector",
+   "wikipedia": "Version vector"
+  },
+  {
+   "name": "wiki-split-brain",
+   "wikipedia": "Split-brain (computing)"
+  },
+  {
+   "name": "wiki-eventual-consistency",
+   "wikipedia": "Eventual consistency"
+  },
+  {
+   "name": "wiki-consistency-model",
+   "wikipedia": "Consistency model"
+  },
+  {
+   "name": "wiki-change-data-capture",
+   "wikipedia": "Change data capture"
+  },
+  {
+   "name": "wiki-write-ahead-logging",
+   "wikipedia": "Write-ahead logging"
+  },
+  {
+   "name": "wiki-raft",
+   "wikipedia": "Raft (algorithm)"
+  },
+  {
+   "name": "swift-ring",
+   "url": "https://docs.openstack.org/swift/latest/overview_ring.html",
+   "license": "Apache-2.0 (OpenStack documentation)"
+  },
+  {
+   "name": "swift-ring-background",
+   "url": "https://docs.openstack.org/swift/latest/ring_background.html",
+   "license": "Apache-2.0 (OpenStack documentation)"
+  },
+  {
+   "name": "swift-replication",
+   "url": "https://docs.openstack.org/swift/latest/overview_replication.html",
+   "license": "Apache-2.0 (OpenStack documentation)"
+  },
+  {
+   "name": "swift-architecture",
+   "url": "https://docs.openstack.org/swift/latest/overview_architecture.html",
+   "license": "Apache-2.0 (OpenStack documentation)"
+  },
+  {
+   "name": "s3-versioning",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html",
+   "license": "CC BY-SA 4.0 (AWS documentation)"
+  },
+  {
+   "name": "s3-delete-markers",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html",
+   "license": "CC BY-SA 4.0 (AWS documentation)"
+  },
+  {
+   "name": "s3-deleting-versions",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html",
+   "license": "CC BY-SA 4.0 (AWS documentation)"
+  },
+  {
+   "name": "postgres-wal",
+   "url": "https://www.postgresql.org/docs/current/wal-intro.html",
+   "license": "PostgreSQL License"
+  },
+  {
+   "name": "postgres-logical-replication",
+   "url": "https://www.postgresql.org/docs/current/logical-replication.html",
+   "license": "PostgreSQL License"
+  },
+  {
+   "name": "postgres-failover",
+   "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html",
+   "license": "PostgreSQL License"
+  },
+  {
+   "name": "lvmthin",
+   "url": "https://man7.org/linux/man-pages/man7/lvmthin.7.html",
+   "license": "GPL (Linux man-pages / LVM2)"
+  },
+  {
+   "name": "wiki-hypervisor",
+   "wikipedia": "Hypervisor"
+  },
+  {
+   "name": "wiki-virtualization",
+   "wikipedia": "Virtualization"
+  },
+  {
+   "name": "wiki-x86-virtualization",
+   "wikipedia": "X86 virtualization"
+  },
+  {
+   "name": "wiki-popek-goldberg",
+   "wikipedia": "Popek and Goldberg virtualization requirements"
+  },
+  {
+   "name": "wiki-binary-translation",
+   "wikipedia": "Binary translation"
+  },
+  {
+   "name": "wiki-xen",
+   "wikipedia": "Xen"
+  },
+  {
+   "name": "wiki-kvm",
+   "wikipedia": "Kernel-based Virtual Machine"
+  },
+  {
+   "name": "wiki-slat",
+   "wikipedia": "Second Level Address Translation"
+  },
+  {
+   "name": "wiki-live-migration",
+   "wikipedia": "Live migration"
+  },
+  {
+   "name": "wiki-io-virtualization",
+   "wikipedia": "I/O virtualization"
+  },
+  {
+   "name": "wiki-os-level-virtualization",
+   "wikipedia": "OS-level virtualization"
+  },
+  {
+   "name": "wiki-docker",
+   "wikipedia": "Docker (software)"
+  },
+  {
+   "name": "wiki-linux-namespaces",
+   "wikipedia": "Linux namespaces"
+  },
+  {
+   "name": "wiki-cgroups",
+   "wikipedia": "Cgroups"
+  },
+  {
+   "name": "wiki-union-mount",
+   "wikipedia": "Union mount"
+  },
+  {
+   "name": "wiki-overlayfs",
+   "wikipedia": "OverlayFS"
+  },
+  {
+   "name": "wiki-chroot",
+   "wikipedia": "Chroot"
+  },
+  {
+   "name": "wiki-devops",
+   "wikipedia": "DevOps"
+  },
+  {
+   "name": "wiki-continuous-integration",
+   "wikipedia": "Continuous integration"
+  },
+  {
+   "name": "wiki-continuous-delivery",
+   "wikipedia": "Continuous delivery"
+  },
+  {
+   "name": "wiki-continuous-deployment",
+   "wikipedia": "Continuous deployment"
+  },
+  {
+   "name": "wiki-jenkins",
+   "wikipedia": "Jenkins (software)"
+  },
+  {
+   "name": "wiki-kubernetes",
+   "wikipedia": "Kubernetes"
+  },
+  {
+   "name": "docker-overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "license": "Apache-2.0 (Docker documentation)"
+  },
+  {
+   "name": "docker-storage-drivers",
+   "url": "https://docs.docker.com/engine/storage/drivers/",
+   "license": "Apache-2.0 (Docker documentation)"
+  },
+  {
+   "name": "k8s-components",
+   "url": "https://kubernetes.io/docs/concepts/overview/components/",
+   "license": "CC BY 4.0 (Kubernetes documentation)"
+  },
+  {
+   "name": "k8s-pods",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/",
+   "license": "CC BY 4.0 (Kubernetes documentation)"
+  },
+  {
+   "name": "k8s-service",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+   "license": "CC BY 4.0 (Kubernetes documentation)"
+  },
+  {
+   "name": "man-namespaces",
+   "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-uts-namespaces",
+   "url": "https://man7.org/linux/man-pages/man7/uts_namespaces.7.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-mount-namespaces",
+   "url": "https://man7.org/linux/man-pages/man7/mount_namespaces.7.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-network-namespaces",
+   "url": "https://man7.org/linux/man-pages/man7/network_namespaces.7.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-cgroups",
+   "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-veth",
+   "url": "https://man7.org/linux/man-pages/man4/veth.4.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-unshare",
+   "url": "https://man7.org/linux/man-pages/man2/unshare.2.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-setns",
+   "url": "https://man7.org/linux/man-pages/man2/setns.2.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-pivot-root",
+   "url": "https://man7.org/linux/man-pages/man2/pivot_root.2.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  },
+  {
+   "name": "man-chroot",
+   "url": "https://man7.org/linux/man-pages/man2/chroot.2.html",
+   "license": "Linux man-pages project licence (verbatim copying permitted)"
+  }
  ]
 }

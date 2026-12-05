@@ -68,7 +68,7 @@ class ApplyRequest(StrictBody):
 
 
 def _checked_payload(c):
-    return {**asdict(c.edit), "accepted": c.accepted, "problems": c.problems, "notes": c.notes, "revisions": c.revisions}
+    return {**asdict(c.edit), "accepted": c.accepted, "problems": c.problems, "notes": c.notes, "sources": c.sources, "revisions": c.revisions}
 
 
 def _edit(row):

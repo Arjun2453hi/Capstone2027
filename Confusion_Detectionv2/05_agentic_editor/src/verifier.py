@@ -64,7 +64,11 @@ technology -- not only against the deck. Errors that are easy to miss:
     e.g. reversing a decision the protocol makes permanent;
   - a trade-off stated backwards (what a larger or smaller setting
     actually speeds up, slows down, or guarantees).
-Flag such a bullet even if the rest of it is right. If you are not
+Flag such a bullet even if the rest of it is right. Give every finding a
+"severity": "error" when the statement is wrong or would mislead a student,
+"minor" when it is basically right but could be worded more precisely
+(slightly strong, a missing qualifier, imprecise phrasing). Minor findings
+go to the reviewer and do not block the slide. If you are not
 confident a statement is correct for the named system, flag it and say
 what you are unsure of: an unverified statement must not reach students.
 
@@ -73,7 +77,7 @@ actually state each one. For each essential point the bullets do not
 state, add a problem with "where": "coverage" naming the missing point.
 
 Respond with strict JSON only:
-{"problems": [{"where": "title" or <bullet number> or "questions" or "coverage" or "unverified", "question": "<only for questions>", "issue": "<one sentence>"}]}
+{"problems": [{"where": "title" or <bullet number> or "questions" or "coverage" or "unverified", "severity": "error" or "minor", "question": "<only for questions>", "issue": "<one sentence>"}]}
 Use an empty list when nothing is wrong."""
 
 
@@ -121,6 +125,7 @@ def build_user_prompt(edit: SlideEdit, dossier, deck, references=None) -> str:
 
 COVERAGE = "fact-check, coverage: "
 UNVERIFIED = "fact-check, unverified: "
+MINOR = "fact-check, minor: "
 
 
 def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
@@ -158,6 +163,10 @@ def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
             if where == "unverified":
                 problems.append(f"{UNVERIFIED}{issue}")
                 continue
+            if str(item.get("severity", "")).lower() == "minor" and where not in ("questions", "question"):
+                label = "title" if where in (None, "title", 0, "0") else f"bullet {where}"
+                problems.append(f"{MINOR}{label}: {issue}")
+                continue
             label = "title" if where in (None, "title", 0, "0") else f"bullet {where}"
             problems.append(f"fact-check, {label}: {issue}")
         elif isinstance(item, str) and item.strip():
@@ -171,6 +180,16 @@ class EditVerifier:
     def __init__(self, generator: EditGenerator, references=None):
         self.generator = generator
         self.references = references  # references.ReferenceStore, or None for an ungrounded check
+
+    def sources_for(self, edit: SlideEdit) -> List[dict]:
+        """The distinct reference documents the bullets were checked against."""
+        if self.references is None:
+            return []
+        seen = {}
+        for b in edit.bullets:
+            for p in self.references.search(f"{edit.title}: {b}", k=2):
+                seen.setdefault(p.source, p.name)
+        return [{"name": name, "url": url} for url, name in seen.items()]
 
     def verify(self, edit: SlideEdit, dossier, deck) -> List[str]:
         prompt = build_user_prompt(edit, dossier, deck, self.references)
@@ -188,8 +207,10 @@ def attach_findings(verifier, checked: CheckedEdit, dossier, deck) -> None:
     point is advisory (a note): the slide is incomplete, not wrong, and
     blocking it lost correct slides in the golden-set benchmark. Wrong
     statements, unanswered questions and failed checks still block."""
+    if hasattr(verifier, "sources_for"):
+        checked.sources = verifier.sources_for(checked.edit)
     for finding in verifier.verify(checked.edit, dossier, deck):
-        advisory = finding.startswith(COVERAGE) or finding.startswith(UNVERIFIED)
+        advisory = finding.startswith((COVERAGE, UNVERIFIED, MINOR))
         (checked.notes if advisory else checked.problems).append(finding)
 
 
