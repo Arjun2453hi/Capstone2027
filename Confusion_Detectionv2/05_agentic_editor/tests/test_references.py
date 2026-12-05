@@ -99,3 +99,16 @@ def test_the_documents_a_slide_was_checked_against_are_recorded_for_the_reviewer
     attach_findings(EditVerifier(Gen(), references=_store(tmp_path)), checked, make_dossier(),
                     make_deck(["A\nx", "B\ny", "C\nz"]))
     assert {s["url"] for s in checked.sources} == {"https://docs.example/swift", "https://docs.example/s3"}
+
+
+def test_evidence_shrinks_until_the_request_fits_and_goes_only_as_a_last_resort(monkeypatch):
+    from ..src.harness import estimate_tokens
+    from ..src.references import fit_prompt
+
+    monkeypatch.setenv("EDITOR_HARNESS_MAX_REQUEST_TOKENS", "3000")
+    base = "question " * 200
+    make = lambda words: base + "evidence " * words
+    user = fit_prompt(make, "system", 1000, start_words=4000)
+    assert 0 < user.count("evidence") < 4000  # trimmed, not dropped
+    assert estimate_tokens("system", user, 1000) <= 3000
+    assert fit_prompt(lambda words: "x" * 20000 + "evidence " * words, "system", 1000, 4000).count("evidence") == 0

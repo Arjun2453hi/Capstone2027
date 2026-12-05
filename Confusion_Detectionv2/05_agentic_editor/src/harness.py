@@ -53,6 +53,15 @@ class HarnessPolicy:
         return cls(**values)
 
 
+def estimate_tokens(system: str, user: str, max_tokens: int) -> int:
+    """The harness's estimate of one request (prompt plus reserved reply),
+    the number compared with max_request_tokens. Explicitly an estimate:
+    JSON escaping, role/schema overhead and reserved reasoning/output."""
+    messages = [{"role": "system", "content": system + TRUST_BOUNDARY},
+                {"role": "user", "content": json.dumps({"source_data": user}, ensure_ascii=False)}]
+    return math.ceil(len(json.dumps(messages, ensure_ascii=False).encode("utf-8")) / 3) + 100 + max_tokens
+
+
 class HarnessStopped(RuntimeError):
     pass
 
@@ -105,7 +114,7 @@ class RequestRuntime:
                     {"role": "user", "content": json.dumps({"source_data": user}, ensure_ascii=False)}]
         # Explicitly an estimate. Include JSON escaping, role/schema overhead
         # and reserved reasoning/output; never report it as provider usage.
-        estimate = math.ceil(len(json.dumps(messages, ensure_ascii=False).encode("utf-8")) / 3) + 100 + max_tokens
+        estimate = estimate_tokens(system, user, max_tokens)
         try:
             self.check()
             if estimate > self.policy.max_request_tokens:

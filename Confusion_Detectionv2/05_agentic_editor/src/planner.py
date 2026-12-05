@@ -211,7 +211,7 @@ failure handling -- and for the worked examples. Prefer them over your
 memory when they differ. Do not copy their sentences; write for students."""
 
 
-def reference_evidence(references, report, dossier, per_question: int = 2, overall: int = 3) -> str:
+def reference_evidence(references, report, dossier, per_question: int = 2, overall: int = 3, max_words: int = 1100) -> str:
     """Passages for one gap: the closest to the gap as a whole, then to each
     student question (one retrieval hop per question)."""
     if references is None:
@@ -221,7 +221,7 @@ def reference_evidence(references, report, dossier, per_question: int = 2, overa
     gap = report.report_text.strip().split("\n")[0][:300]
     groups = [(None, references.search(gap, k=overall))]
     groups += [(None, references.search(m.question, k=per_question)) for m in dossier.matched_questions]
-    return evidence_block(groups, max_words=1100)
+    return evidence_block(groups, max_words=max_words)
 
 
 def skip_reason(report, dossier, min_confidence: float = MIN_REPORT_CONFIDENCE) -> Optional[str]:
@@ -320,10 +320,17 @@ class EditPlanner:
             return []
         system = SYSTEM_PROMPT.format(max_edits=self.max_edits_per_topic) + (PDF_ONLY_NOTE if self.insert_only else "")
         user = build_user_prompt(report, dossier, deck)
-        evidence = reference_evidence(self.references, report, dossier)
-        if evidence:
-            system += REFERENCE_NOTE
-            user += "\n\nReference passages (trusted sources):\n" + evidence
+        if self.references is not None:
+            from .references import fit_prompt
+
+            def with_evidence(words):
+                evidence = reference_evidence(self.references, report, dossier, max_words=words) if words else ""
+                return user + ("\n\nReference passages (trusted sources):\n" + evidence if evidence else "")
+
+            grounded = system + REFERENCE_NOTE
+            user = fit_prompt(with_evidence, grounded, output_budget(getattr(self.generator, "max_tokens", MAX_OUTPUT_TOKENS)), 1100)
+            if "Reference passages (trusted sources):" in user:
+                system = grounded
         raw = self.generator.generate(system, user)
         edits = parse_edits(raw, report)[: self.max_edits_per_topic]
         known = [m.question for m in dossier.matched_questions]

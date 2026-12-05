@@ -97,7 +97,7 @@ are not confident about: with references, an unconfirmed statement is
 marked "unverified" for the reviewer, not blocked."""
 
 
-def build_user_prompt(edit: SlideEdit, dossier, deck, references=None) -> str:
+def build_user_prompt(edit: SlideEdit, dossier, deck, references=None, max_words: int = 900) -> str:
     first, last = min(dossier.slide_ids), max(dossier.slide_ids)
     ids = sorted(set(dossier.slide_ids) | set(range(max(first - NEIGHBOUR_SLIDES, 0), last + NEIGHBOUR_SLIDES + 1)))
     lines = [
@@ -118,7 +118,7 @@ def build_user_prompt(edit: SlideEdit, dossier, deck, references=None) -> str:
 
         # One retrieval per bullet: each bullet is one claim, checked against its own evidence.
         groups = [(f"bullet {i}", references.search(f"{edit.title}: {b}", k=2)) for i, b in enumerate(edit.bullets, start=1)]
-        block = evidence_block(groups)
+        block = evidence_block(groups, max_words=max_words) if max_words else ""
         lines += ["", "Reference passages (trusted sources):", block or "(no reference passage is close to these bullets)"]
     return "\n".join(lines)
 
@@ -192,8 +192,15 @@ class EditVerifier:
         return [{"name": name, "url": url} for url, name in seen.items()]
 
     def verify(self, edit: SlideEdit, dossier, deck) -> List[str]:
-        prompt = build_user_prompt(edit, dossier, deck, self.references)
         system = SYSTEM_PROMPT + (REFERENCE_RULES if self.references is not None else "")
+        if self.references is not None:
+            from .planner import output_budget
+            from .references import fit_prompt
+
+            prompt = fit_prompt(lambda words: build_user_prompt(edit, dossier, deck, self.references, words), system,
+                                output_budget(getattr(self.generator, "max_tokens", 1500)), 900)
+        else:
+            prompt = build_user_prompt(edit, dossier, deck)
         problems = None
         for _ in range(2):  # an unreadable reply is retried once: it blocked 3 of 25 benchmark gaps
             problems = parse_problems(self.generator.generate(system, prompt))

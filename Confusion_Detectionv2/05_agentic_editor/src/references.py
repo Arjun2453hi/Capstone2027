@@ -130,6 +130,24 @@ def evidence_block(groups: List[tuple], max_words: int = 900) -> str:
     return "\n".join(lines)
 
 
+def fit_prompt(make_user, system: str, max_tokens: int, start_words: int, min_words: int = 120) -> str:
+    """The user prompt with as much reference evidence as fits the request
+    budget. `make_user(words)` builds the prompt with at most `words` words of
+    passages (0 = none). On Groq's free tier (8000 tokens per request) a large
+    topic's writer prompt plus full evidence came to 8230 and was refused, so
+    the evidence shrinks until the request fits, and goes only as a last resort."""
+    from .harness import HarnessPolicy, estimate_tokens
+
+    limit = HarnessPolicy.from_env().max_request_tokens
+    words = start_words
+    while words >= min_words:
+        user = make_user(words)
+        if estimate_tokens(system, user, max_tokens) <= limit:
+            return user
+        words = int(words * 0.7)
+    return make_user(0)
+
+
 _STORES: dict = {}
 
 
