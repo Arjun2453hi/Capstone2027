@@ -296,11 +296,15 @@ def check_edits(edits: List[SlideEdit], dossiers_by_id: dict, deck, room=None) -
             # answering the same student question is a repeat even when worded differently: the two
             # copies of the duplicated lecture are separate topics with the same questions, and every
             # slide is inserted into both copies, so each copy would show two near-identical slides.
+            # "Same place" here is this topic's whole section: the other slide (or its mirror) already
+            # appears in it -- one system test placed the second copy's veth slide 9 slides away.
             same_question = set(c.edit.addresses_questions) & set(other.addresses_questions)
-            if places & other_places and c.edit.topic_id != other.topic_id and same_question:
+            dossier = dossiers_by_id.get(c.edit.topic_id)
+            section = set(dossier.slide_ids) if dossier is not None else set()
+            if (places & other_places or other_places & section) and c.edit.topic_id != other.topic_id and same_question:
                 c.problems.append(
-                    f"repeats {other.title!r} (topic {other.topic_id}): same place in the deck (counting the duplicated "
-                    f"lecture's other copy) and the same student question ({next(iter(same_question))[:60]!r})"
+                    f"repeats {other.title!r} (topic {other.topic_id}): it already appears in this section (counting the "
+                    f"duplicated lecture's other copy) and answers the same student question ({next(iter(same_question))[:60]!r})"
                 )
                 break
         else:

@@ -113,3 +113,18 @@ def test_a_mirrored_topic_answering_the_same_question_at_the_same_place_is_a_rep
     dossiers = {0: make_dossier(0, [0, 1, 2], [q]), 1: make_dossier(1, [3, 4, 5], [q])}
     kept, repeat = check_edits([first, second], dossiers, deck)
     assert kept.accepted and not repeat.accepted and "same student question" in repeat.problems[0]
+
+
+def test_a_mirrored_slide_elsewhere_in_the_section_answering_the_same_question_is_a_repeat():
+    # Two copies of a 5-slide lecture: topic 0 = slides 0-4, topic 1 = slides 5-9 (the copy).
+    texts = ["Intro", "Namespaces\nisolation", "PID\nprocess ids", "NET\nveth pairs", "Summary\nwrap up"]
+    deck = make_deck(texts + texts)
+    q = "How do you configure a veth pair step by step?"
+    first = make_edit(topic_id=0, after_slide_id=3, title="Creating veth pairs", addresses_questions=[q])
+    later = make_edit(topic_id=1, after_slide_id=6, title="Namespace and veth walk-through", addresses_questions=[q],
+                      bullets=["Use unshare to start a shell in new network and mount namespaces.",
+                               "Create the veth pair from the host side with ip link add.",
+                               "Move one end into the namespace and assign both addresses."])
+    dossiers = {0: make_dossier(0, list(range(5)), [q]), 1: make_dossier(1, list(range(5, 10)), [q])}
+    kept, repeat = check_edits([first, later], dossiers, deck)
+    assert kept.accepted and not repeat.accepted and "already appears in this section" in repeat.problems[0]
