@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { ArrowDownToLine, ArrowRight, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, FileText, Layers3, Loader2, Maximize2, Play, Search, ShieldCheck, SlidersHorizontal, Square, Terminal, X } from 'lucide-react';
+import '@fontsource-variable/inter';
 import './styles.css';
 
 // Blocking problems first, then advisory notes (e.g. an unqualified "always").
@@ -55,6 +56,59 @@ const GAP = {
 };
 const OPERATION = { insert_slide_after: 'New slide', append_bullets: 'Added bullets' };
 const NAV = [['review', Layers3, 'Review changes'], ['evaluation', SlidersHorizontal, 'Evaluation'], ['activity', Clock3, 'Activity']];
+
+// The product mark: a stack of slides with a new one being added.
+function Logo({ size = 30 }) {
+  return <span className="logo" aria-hidden="true"><svg width={size} height={size} viewBox="0 0 32 32">
+    <defs><linearGradient id="lw-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6366f1"/><stop offset="1" stopColor="#8b5cf6"/></linearGradient></defs>
+    <rect width="32" height="32" rx="9" fill="url(#lw-g)"/>
+    <rect x="7" y="10" width="14" height="11" rx="2.2" fill="#fff" opacity=".45"/>
+    <rect x="10" y="7" width="15" height="12" rx="2.4" fill="#fff"/>
+    <rect x="12.5" y="10" width="7" height="1.8" rx=".9" fill="#6366f1"/><rect x="12.5" y="13" width="10" height="1.6" rx=".8" fill="#c7d2fe"/>
+    <circle cx="23.5" cy="22.5" r="5" fill="#22c55e" stroke="#fff" strokeWidth="1.6"/><path d="M23.5 20.3v4.4M21.3 22.5h4.4" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/>
+  </svg></span>;
+}
+
+// Where this deck stands: gaps with an approved fix, approved slides, questions answered by approved slides.
+function deckProgress(workspace, proposals) {
+  const gaps = workspace.topics.filter(t => t.eligible);
+  const approved = proposals.filter(p => p.decision === 'approved' && p.operation !== 'repair_slide');
+  const anchors = new Set(approved.map(p => p.after_slide_id));
+  const answered = new Set(approved.flatMap(p => p.addresses_questions || []));
+  // A topic is addressed by an approved change in its own slides, or in the other copy of a
+  // duplicated lecture (every change is inserted into both copies).
+  const addressed = t => approved.some(p => p.topic_id === t.id) || [...t.slide_ids, ...(t.mirror_slide_ids || [])].some(id => anchors.has(id));
+  return { gaps: gaps.length, fixed: gaps.filter(addressed).length, slides: approved.length, answered: answered.size, questions: workspace.question_count };
+}
+
+function ProgressBar({ value, max, tone = 'accent' }) {
+  const pct = max ? Math.round((value / max) * 100) : 0;
+  return <span className={`progress ${tone}`} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}><span style={{ width: `${pct}%` }}/></span>;
+}
+
+function DeckProgress({ progress }) {
+  return <section className="deck-progress" aria-label="Deck progress">
+    <div className="deck-progress-head"><span>Deck progress</span><strong>{progress.gaps ? Math.round(100 * progress.fixed / progress.gaps) : 0}%</strong></div>
+    <ProgressBar value={progress.fixed} max={progress.gaps}/>
+    <dl>
+      <div><dt>Gaps addressed</dt><dd>{progress.fixed}<small>/{progress.gaps}</small></dd></div>
+      <div><dt>Approved slides</dt><dd>{progress.slides}</dd></div>
+      <div><dt>Questions answered</dt><dd>{progress.answered}</dd></div>
+    </dl>
+    <p><ShieldCheck size={13}/>Exports go to a copy; the original deck is never modified.</p>
+  </section>;
+}
+
+function OverviewStats({ progress, workspace }) {
+  const tiles = [
+    ['Gaps to fix', progress.gaps, `of ${workspace.topics.length} topics`, 'warning'],
+    ['Gaps addressed', `${progress.fixed}/${progress.gaps}`, 'with an approved change', 'success'],
+    ['Approved slides', progress.slides, 'ready to export', 'accent'],
+    ['Questions answered', progress.answered, `of ${progress.questions} student questions`, 'info'],
+  ];
+  return <section className="overview" aria-label="Overview">{tiles.map(([label, value, detail, tone]) =>
+    <div key={label} className={`overview-tile ${tone}`}><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</section>;
+}
 
 function IconButton({ title, children, ...props }) { return <button className="icon-button" title={title} aria-label={title} {...props}>{children}</button>; }
 function Badge({ children, tone = 'neutral' }) { return <span className={`badge ${tone}`}>{children}</span>; }
@@ -342,21 +396,26 @@ function App() {
       : <><h1>Loading workspace</h1><Loader2 className="spin muted"/></>}
   </main>;
 
+  const progress = deckProgress(workspace, proposals);
+  const topicName = id => workspace.topics.find(t => t.id === id)?.title || (id === -1 ? 'Unmatched questions' : `Topic ${id}`);
   return <div className="app-shell">
     <aside className="sidebar">
-      <button className="brand" aria-label="Lecture Workspace home" onClick={() => setPage('review')}><span className="logo">L</span><span>Lecture Workspace</span></button>
+      <button className="brand" aria-label="Lecture Workspace home" onClick={() => setPage('review')}><Logo/><span className="brand-text"><span>Lecture Workspace</span><small>Gap-driven slide editor</small></span></button>
       <nav aria-label="Main navigation">{NAV.map(([key, Icon, label]) => <button key={key} className={`nav-link ${page === key ? 'active' : ''}`} onClick={() => setPage(key)} aria-label={label} aria-current={page === key ? 'page' : undefined}><Icon size={17}/><span>{label}</span></button>)}</nav>
-      <div className="sidebar-note"><ShieldCheck size={15}/><span>Exports are written to a copy. The original deck is never modified.</span></div>
+      <DeckProgress progress={progress}/>
     </aside>
     <div className="app-body">
       <header className="topbar">
         <div className="deck-switch">
           {workspace.decks.length > 1 ? <label className="select-wrap"><span className="sr-only">Deck</span><select className="deck-picker" aria-label="Deck" value={workspace.deck_id} onChange={e => openDeck(e.target.value)}>{workspace.decks.map(d => <option key={d.id} value={d.id} disabled={!d.ready}>{d.title}{d.ready ? '' : ' — not processed'}</option>)}</select><ChevronDown size={15}/></label> : <h1 className="deck-title">{workspace.title}</h1>}
-          <span className="deck-meta">{workspace.format === 'pdf' ? 'PDF' : 'PowerPoint'} · {workspace.slide_count} slides · {workspace.question_count} {questionWord}</span>
+          <span className="deck-meta" title={`${workspace.format === 'pdf' ? 'PDF' : 'PowerPoint'} · ${workspace.slide_count} slides · ${workspace.question_count} ${questionWord}`}>{workspace.slide_count} slides · {workspace.question_count} {questionWord}</span>
           {workspace.question_source === 'synthetic' && <Badge tone="warning">Synthetic questions</Badge>}
         </div>
         <div className="header-actions">
-          <span className={`status ${workspace.live_available ? 'on' : ''}`} title={workspace.live_available ? `Suggestions are generated with ${workspace.model}` : noLiveHint}><span className="status-dot"/>{workspace.live_available ? workspace.model.replace(/^.*\//, '') : 'Read-only'}</span>
+          <span className={`status ${workspace.live_available ? 'on' : ''}`} title={workspace.live_available ? `Slides are written by ${workspace.model} and fact-checked by ${workspace.fact_check_model || workspace.model}${workspace.grounded ? ', grounded in trusted references' : ''}` : noLiveHint}><span className="status-dot"/>{workspace.live_available ? <>
+            <span className="status-part"><em>Writer</em>{workspace.model.replace(/^.*\//, '')}</span>
+            <span className="status-part"><em>Fact-check</em>{(workspace.fact_check_model || workspace.model).replace(/^.*\//, '')}</span>
+            {workspace.grounded && <span className="status-part grounded">Grounded</span>}</> : 'Read-only'}</span>
           <button className="button primary" disabled={busy || !approved.length} title={approved.length ? undefined : 'Approve at least one change to export'} onClick={() => act(exportDeck)}><ArrowDownToLine size={15}/>{busy ? 'Working…' : 'Download approved deck'}<span className="count">{approved.length}</span></button>
         </div>
       </header>
@@ -372,7 +431,7 @@ function App() {
           <div className="topic-list">{workspace.topics.filter(t => (filter === 'all' || t.eligible) && `${t.title} ${t.id}`.toLowerCase().includes(search.toLowerCase())).map(t => {
             const topicProposals = proposals.filter(p => p.topic_id === t.id && p.operation !== 'repair_slide');
             const approvedCount = topicProposals.filter(p => p.decision === 'approved').length;
-            return <button className={`topic-item ${topicId === t.id ? 'selected' : ''}`} key={t.id} onClick={() => setTopicId(t.id)}>
+            return <button className={`topic-item gap-${t.gap_type} ${topicId === t.id ? 'selected' : ''}`} key={t.id} onClick={() => setTopicId(t.id)}>
               <span className="topic-title">{t.title}</span>
               <span className="topic-meta">{t.slide_ids.length ? `Slides ${t.slide_ids[0] + 1}–${t.slide_ids.at(-1) + 1}` : 'No slide range'} · {t.question_count} {t.question_count === 1 ? 'question' : 'questions'}</span>
               <span className="topic-tags"><GapBadge type={t.gap_type}/>{approvedCount > 0 && <Badge tone="success"><Check size={11}/>{approvedCount}/{topicProposals.length} changes approved</Badge>}</span>
@@ -381,7 +440,8 @@ function App() {
         </aside>
         <main className="page review-main">
           <PageHeader title="Review changes" description="Compare each suggested slide with the original, then approve the ones to export."/>
-          <section className="card topic-summary">
+          <OverviewStats progress={progress} workspace={workspace}/>
+          <section className={`card topic-summary gap-${selectedTopic?.gap_type || 'none'}`}>
             <div className="topic-summary-text">
               <div className="row"><GapBadge type={selectedTopic?.gap_type}/><span className="muted small">{GAP[selectedTopic?.gap_type]?.help}</span></div>
               <h2>{selectedTopic?.title}</h2>
@@ -442,7 +502,7 @@ function App() {
         <section className="card"><div className="card-head"><h2>Runs</h2><span className="muted small">Stored locally</span></div>
           {visibleRuns.length ? visibleRuns.map(run => <React.Fragment key={run.id}><div className="run-row">
             <span className={`run-icon ${run.status}`}>{run.status === 'running' ? <Loader2 className="spin" size={15}/> : run.status === 'completed' ? <Check size={15}/> : run.status === 'failed' ? <CircleAlert size={15}/> : <Clock3 size={15}/>}</span>
-            <div className="run-copy"><strong>{run.kind === 'gap' ? `Topic ${run.target_id + 1} · Suggestion` : run.kind === 'assessment' ? `Topic ${run.target_id + 1} · Question assessment` : 'Export'}</strong><span>{run.message}</span><small>{new Date(run.created_at * 1000).toLocaleString()} · {run.id.slice(0, 8)}</small></div>
+            <div className="run-copy"><strong>{run.kind === 'gap' ? `${topicName(run.target_id)} · Suggestion` : run.kind === 'assessment' ? `${topicName(run.target_id)} · Question assessment` : run.kind === 'draft' ? 'Draft export' : 'Export'}</strong><span>{run.message}</span><small>{new Date(run.created_at * 1000).toLocaleString()} · {run.id.slice(0, 8)}</small></div>
             <Badge tone={run.status === 'completed' ? 'success' : run.status === 'failed' ? 'danger' : 'neutral'}>{run.status}</Badge>
             <button className="button ghost" aria-expanded={activeRunId === run.id} onClick={() => setActiveRunId(old => old === run.id ? null : run.id)}>Details <ChevronRight size={14}/></button>
             {['running', 'queued'].includes(run.status) && <IconButton title="Cancel run" disabled={busy} onClick={() => act(async () => { const data = await api(`/runs/${run.id}/cancel`, { method: 'POST' }); setNotice(data.message); })}><Square size={14}/></IconButton>}
@@ -457,6 +517,6 @@ function App() {
 class ErrorBoundary extends React.Component {
   state = { error: false };
   static getDerivedStateFromError() { return { error: true }; }
-  render() { return this.state.error ? <main className="boot"><div className="logo">M</div><h1>Something went wrong</h1><p>Your approvals are saved. Reload to continue.</p><button className="button primary" onClick={() => location.reload()}>Reload</button></main> : this.props.children; }
+  render() { return this.state.error ? <main className="boot"><Logo size={40}/><h1>Something went wrong</h1><p>Your approvals are saved. Reload to continue.</p><button className="button primary" onClick={() => location.reload()}>Reload</button></main> : this.props.children; }
 }
 createRoot(document.getElementById('root')).render(<ErrorBoundary><App/></ErrorBoundary>);

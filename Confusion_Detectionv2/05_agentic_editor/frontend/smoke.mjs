@@ -139,6 +139,15 @@ try {
   assert.equal(await page.title(), 'Lecture Workspace');
   assert.ok((await page.locator('.brand').innerText()).includes('Lecture Workspace'));
   assert.equal(await page.getByText('Margin', { exact: true }).count(), 0, 'the old name must be gone');
+  // Product chrome: deck progress, the overview tiles and the writer/fact-check status reflect real data.
+  const progressCard = page.getByRole('region', { name: 'Deck progress' });
+  await progressCard.waitFor();
+  const realProposals = await (await page.request.get(`${url}/api/proposals`)).json();
+  const approvedCount = realProposals.filter(p => p.decision === 'approved' && p.operation !== 'repair_slide').length;
+  assert.ok((await progressCard.innerText()).includes(String(approvedCount)), 'progress shows the approved count');
+  assert.equal(await page.getByRole('region', { name: 'Overview' }).locator('.overview-tile').count(), 4);
+  const realWorkspace = await (await page.request.get(`${url}/api/workspace`)).json();
+  if (realWorkspace.live_available) assert.ok((await page.locator('.status').innerText()).toLowerCase().includes('fact-check'));
   const labelled = page.locator('.question-change-card').first();
   const labelQuestion = await labelled.getAttribute('aria-label');
   const select = labelled.locator('.teacher-label select');

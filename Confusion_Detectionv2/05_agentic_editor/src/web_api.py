@@ -32,7 +32,7 @@ from common.llm_provider import provider_label
 from common.llm_monitoring import sanitize_text
 from . import _upstream, applier, checker, display, evaluation, layout_check, pdf_applier, preview, repair, revise, storage, question_assessment, teacher_labels
 from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
-from .planner import EditPlanner, GroqEditGenerator, editor_model_name, skip_reason, verifier_generator, with_max_tokens
+from .planner import EditPlanner, GroqEditGenerator, editor_model_name, skip_reason, verifier_generator, verifier_model_name, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
 from .verifier import EditVerifier
 from .workspace_store import EvidenceCache, WorkspaceStore
@@ -275,6 +275,17 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
             with mutation_lock:
                 cancellations.pop(key, None)
 
+    mirror_cache = {}
+
+    def mirror_slides(slide_ids):
+        """The other copy of these slides when the lecture appears twice in the deck: a slide
+        approved there is inserted here too, so it addresses this topic's questions as well."""
+        key = tuple(slide_ids)
+        if key not in mirror_cache:
+            own = set(slide_ids)
+            mirror_cache[key] = sorted({d for sid in slide_ids for d in checker.duplicate_anchor_ids(deck, sid)} - own)
+        return mirror_cache[key]
+
     @app.get("/api/workspace")
     def workspace():
         topics = []
@@ -286,7 +297,8 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
             topics.append({"id": topic_id, "title": title, "gap_type": report.gap_type,
                            "confidence": report.confidence, "slide_ids": slides,
                            "question_count": len(dossier.matched_questions) if dossier else len(unmatched),
-                           "eligible": skip_reason(assessed_report(topic_id), dossier) is None})
+                           "eligible": skip_reason(assessed_report(topic_id), dossier) is None,
+                           "mirror_slide_ids": mirror_slides(slides)})
         return {"token": token, "title": ws.title, "filename": SOURCE.name, "deck_id": ws.deck_id,
                 "format": ws.editable_format, "capabilities": capabilities,
                 "question_source": ws.question_source, "pipeline": ws.status(),
@@ -294,6 +306,8 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
                 "slide_count": len(deck.slides), "question_count": len(questions), "topics": topics,
                 "live_available": has_credentials() or generator_factory is not None,
                 "model": editor_model_name(), "provider": provider_label(),
+                "fact_check_model": verifier_model_name() or editor_model_name(),
+                "grounded": refs is not None,
                 "policy": asdict(policy)}
 
     @app.get("/api/topics/{topic_id}")
