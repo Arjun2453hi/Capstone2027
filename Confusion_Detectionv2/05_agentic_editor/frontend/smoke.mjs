@@ -148,10 +148,17 @@ try {
   assert.equal(await page.getByRole('region', { name: 'Overview' }).locator('.overview-tile').count(), 4);
   const realWorkspace = await (await page.request.get(`${url}/api/workspace`)).json();
   if (realWorkspace.live_available) assert.ok((await page.locator('.status').innerText()).toLowerCase().includes('fact-check'));
-  const labelled = page.locator('.question-change-card').first();
+  // A reviewer's own labels may already exist: use an unlabelled question and leave the others untouched.
+  const labelsBefore = await (await page.request.get(`${url}/api/labels`)).json();
+  const cards = page.locator('.question-change-card');
+  let labelled = null;
+  for (let i = 0; i < await cards.count(); i++) {
+    if (!labelsBefore[await cards.nth(i).getAttribute('aria-label')]) { labelled = cards.nth(i); break; }
+  }
+  assert.ok(labelled, 'an unlabelled question to test with');
   const labelQuestion = await labelled.getAttribute('aria-label');
   const select = labelled.locator('.teacher-label select');
-  assert.equal(await select.inputValue(), '', 'questions start unlabelled');
+  assert.equal(await select.inputValue(), '', 'the chosen question starts unlabelled');
   await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === '/api/labels' && r.request().method() === 'POST'),
                      select.selectOption('thin')]);
   assert.equal((await (await page.request.get(`${url}/api/labels`)).json())[labelQuestion].gap_type, 'thin');
@@ -165,7 +172,7 @@ try {
   assert.ok(csv.startsWith('question_id,question,gap_type') && csv.includes(',thin,'), 'labels export as the evaluation CSV');
   await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === '/api/labels' && r.request().method() === 'POST'),
                      reloaded.selectOption('')]);
-  assert.deepEqual(await (await page.request.get(`${url}/api/labels`)).json(), {}, 'clearing a label removes it');
+  assert.deepEqual(await (await page.request.get(`${url}/api/labels`)).json(), labelsBefore, 'clearing a label removes it and keeps the others');
   await page.getByRole('button', { name: 'Evaluation', exact: true }).click();
   assert.equal(await page.getByRole('link', { name: 'Teacher labels (CSV)' }).getAttribute('href'), '/api/labels.csv');
 

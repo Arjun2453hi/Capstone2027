@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { ArrowDownToLine, ArrowRight, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock3, FileText, Layers3, Loader2, Maximize2, Play, Search, ShieldCheck, SlidersHorizontal, Square, Terminal, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Check, CheckCircle2, ChevronDown, CircleDashed, ChevronLeft, ChevronRight, CircleAlert, Clock3, FileText, Layers3, Loader2, Maximize2, Play, Search, ShieldCheck, SlidersHorizontal, Square, Terminal, X, Monitor, Sun, Moon } from 'lucide-react';
 import '@fontsource-variable/inter';
 import './styles.css';
 
@@ -9,6 +9,7 @@ import './styles.css';
 const reviewNotes = item => [...(item?.problems || []), ...(item?.notes || []).map(note => `Note: ${note}`)];
 
 // A short fingerprint of a suggestion's text: its preview URL changes when the text is edited.
+const questionKey = q => { let h = 0; for (const c of q) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 const textKey = edit => { let h = 0; for (const c of `${edit.title}\n${(edit.bullets || []).join('\n')}`) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 
 // A reviewer's correction of a suggestion's wording, one bullet per line. Plain checks run again on save.
@@ -81,15 +82,32 @@ function deckProgress(workspace, proposals) {
   return { gaps: gaps.length, fixed: gaps.filter(addressed).length, slides: approved.length, answered: answered.size, questions: workspace.question_count };
 }
 
-function ProgressBar({ value, max, tone = 'accent' }) {
+function ProgressBar({ value, max, tone = 'accent', label }) {
   const pct = max ? Math.round((value / max) * 100) : 0;
-  return <span className={`progress ${tone}`} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}><span style={{ width: `${pct}%` }}/></span>;
+  return <span className={`progress ${tone}`} role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}><span style={{ width: `${pct}%` }}/></span>;
+}
+
+// Colour theme: follows the system unless the viewer picks one; remembered in this browser.
+const THEMES = [['system', Monitor, 'System'], ['light', Sun, 'Light'], ['dark', Moon, 'Dark']];
+function useTheme() {
+  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('lw-theme') || 'system'; } catch { return 'system'; } });
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'system') root.removeAttribute('data-theme'); else root.dataset.theme = theme;
+    try { localStorage.setItem('lw-theme', theme); } catch { /* private mode: keep it for this visit only */ }
+  }, [theme]);
+  return [theme, setTheme];
+}
+function ThemeToggle() {
+  const [theme, setTheme] = useTheme();
+  return <div className="theme-toggle" role="group" aria-label="Colour theme">{THEMES.map(([key, Icon, label]) =>
+    <button key={key} type="button" aria-pressed={theme === key} aria-label={`${label} theme`} title={`${label} theme`} onClick={() => setTheme(key)}><Icon size={14}/><span>{label}</span></button>)}</div>;
 }
 
 function DeckProgress({ progress }) {
   return <section className="deck-progress" aria-label="Deck progress">
     <div className="deck-progress-head"><span>Deck progress</span><strong>{progress.gaps ? Math.round(100 * progress.fixed / progress.gaps) : 0}%</strong></div>
-    <ProgressBar value={progress.fixed} max={progress.gaps}/>
+    <ProgressBar value={progress.fixed} max={progress.gaps} label="Gaps addressed by approved changes"/>
     <dl>
       <div><dt>Gaps addressed</dt><dd>{progress.fixed}<small>/{progress.gaps}</small></dd></div>
       <div><dt>Approved slides</dt><dd>{progress.slides}</dd></div>
@@ -195,6 +213,8 @@ function TeacherLabel({ question, label, onChange }) {
 
 function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, running, onGenerate, onDecide, onEditText, onSelect, onAssess, assessing }) {
   const [filter, setFilter] = useState('all');
+  const [openQuestions, setOpenQuestions] = useState(() => new Set());
+  const toggleQuestion = q => setOpenQuestions(prev => { const next = new Set(prev); next.has(q) ? next.delete(q) : next.add(q); return next; });
   const [labels, setLabels] = useState({});
   const [labelError, setLabelError] = useState('');
   useEffect(() => { api('/labels').then(setLabels).catch(() => setLabels({})); }, [topic?.report?.topic_id]);
@@ -229,6 +249,14 @@ function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, run
     {labelError && <div className="card findings"><CircleAlert size={16}/><div>Label not saved: {labelError}</div></div>}
     {visible.map(({ question, verdict, assessment, edits, needsChange }) => {
       const preferred = [...edits].sort((a, b) => (a.decision === 'approved' ? 0 : a.decision === 'pending' ? 1 : 2) - (b.decision === 'approved' ? 0 : b.decision === 'pending' ? 1 : 2));
+      if (!needsChange) {
+        const open = openQuestions.has(question);
+        const reason = verdict ? (assessment?.reason || `Gap report: ${GAP[verdict]?.label || verdict}`) : 'The saved report does not contain an individual verdict for this question.';
+        return <article className={`card question-change-card is-compact${open ? ' is-open' : ''}`} key={question} aria-label={question}>
+          <div className="compact-row">{verdict === 'covered' ? <CheckCircle2 size={16} className="compact-icon covered" aria-hidden="true"/> : <CircleDashed size={16} className="compact-icon" aria-hidden="true"/>}<h3>{question}</h3><Badge tone={verdict === 'covered' ? 'success' : 'neutral'}>{verdict === 'covered' ? 'Change needed: No' : verdict === 'off_topic' ? 'Change needed: No — outside scope' : 'Change needed: Not assessed'}</Badge><TeacherLabel question={question} label={labels[question]} onChange={saveLabel}/><button className="button ghost compact-toggle" aria-expanded={open} aria-controls={`why-${questionKey(question)}`} onClick={() => toggleQuestion(question)}>{open ? 'Hide' : 'Why'}</button></div>
+          {open && <p className="question-verdict" id={`why-${questionKey(question)}`}>{reason}</p>}
+        </article>;
+      }
       return <article className="card question-change-card" key={question} aria-label={question}><TeacherLabel question={question} label={labels[question]} onChange={saveLabel}/><div className="question-card-heading"><h3>{question}</h3><Badge tone={needsChange ? 'warning' : verdict === 'covered' ? 'success' : 'neutral'}>{needsChange ? 'Change needed: Yes' : verdict === 'covered' ? 'Change needed: No' : verdict === 'off_topic' ? 'Change needed: No — outside scope' : 'Change needed: Not assessed'}</Badge></div>{verdict && <p className="question-verdict">{assessment?.reason || `Gap report: ${GAP[verdict]?.label || verdict}`}</p>}
         {preferred.length && needsChange ? <>{renderEdit(preferred[0])}{preferred.length > 1 && <details className="change-alternatives"><summary>Other proposed changes / versions ({preferred.length - 1})</summary>{preferred.slice(1).map(renderEdit)}</details>}</> : <div className="question-no-change"><p>{needsChange ? 'The gap report identifies a problem, but no slide change has been generated for this question yet.' : verdict === 'covered' ? 'The gap report says the existing slides cover this question. No change is required.' : verdict === 'off_topic' ? 'No slide change is proposed for this question.' : 'The saved report does not contain an individual verdict for this question.'}</p>{needsChange && <button className="button secondary" disabled={busy || running || !liveAvailable || !eligible} onClick={() => onGenerate(question)}>{running ? <Loader2 className="spin" size={14}/> : <Play size={14}/>}Generate change for this question</button>}</div>}
       </article>;
@@ -399,10 +427,12 @@ function App() {
   const progress = deckProgress(workspace, proposals);
   const topicName = id => workspace.topics.find(t => t.id === id)?.title || (id === -1 ? 'Unmatched questions' : `Topic ${id}`);
   return <div className="app-shell">
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <aside className="sidebar">
       <button className="brand" aria-label="Lecture Workspace home" onClick={() => setPage('review')}><Logo/><span className="brand-text"><span>Lecture Workspace</span><small>Gap-driven slide editor</small></span></button>
       <nav aria-label="Main navigation">{NAV.map(([key, Icon, label]) => <button key={key} className={`nav-link ${page === key ? 'active' : ''}`} onClick={() => setPage(key)} aria-label={label} aria-current={page === key ? 'page' : undefined}><Icon size={17}/><span>{label}</span></button>)}</nav>
       <DeckProgress progress={progress}/>
+      <ThemeToggle/>
     </aside>
     <div className="app-body">
       <header className="topbar">
@@ -423,7 +453,7 @@ function App() {
       {exported && <div className="banner success"><CheckCircle2 size={16}/><span>{exported.draft ? 'New draft deck ready.' : 'Approved deck ready.'}</span><a href={exported.download_url} download>{workspace.format === 'pdf' ? 'Download PDF' : 'Download PowerPoint'}</a><a href={exported.changes_url} download>Change log</a><IconButton title="Dismiss download" onClick={() => setExported(null)}><X size={14}/></IconButton></div>}
       {notice && <div role="status" className="toast"><Check size={15}/>{notice}</div>}
 
-      {page === 'review' && (workspace.topics.length === 0 ? <main className="page"><PageHeader title="Review changes" description="Compare each suggested slide with the original, then approve the ones to export."/><PipelineEmpty workspace={workspace}/></main> : <div className="review-layout">
+      {page === 'review' && (workspace.topics.length === 0 ? <main id="main-content" tabIndex={-1} className="page"><PageHeader title="Review changes" description="Compare each suggested slide with the original, then approve the ones to export."/><PipelineEmpty workspace={workspace}/></main> : <div className="review-layout">
         <aside className="topic-panel">
           <div className="topic-panel-head"><h2>Topics</h2><span className="muted">{workspace.topics.length}</span></div>
           <label className="search"><Search size={15}/><input aria-label="Search topics" placeholder="Search topics" value={search} onChange={e => setSearch(e.target.value)}/><kbd>/</kbd></label>
@@ -431,14 +461,14 @@ function App() {
           <div className="topic-list">{workspace.topics.filter(t => (filter === 'all' || t.eligible) && `${t.title} ${t.id}`.toLowerCase().includes(search.toLowerCase())).map(t => {
             const topicProposals = proposals.filter(p => p.topic_id === t.id && p.operation !== 'repair_slide');
             const approvedCount = topicProposals.filter(p => p.decision === 'approved').length;
-            return <button className={`topic-item gap-${t.gap_type} ${topicId === t.id ? 'selected' : ''}`} key={t.id} onClick={() => setTopicId(t.id)}>
+            return <button className={`topic-item gap-${t.gap_type} ${topicId === t.id ? 'selected' : ''}`} key={t.id} aria-current={topicId === t.id ? 'true' : undefined} onClick={() => setTopicId(t.id)}>
               <span className="topic-title">{t.title}</span>
               <span className="topic-meta">{t.slide_ids.length ? `Slides ${t.slide_ids[0] + 1}–${t.slide_ids.at(-1) + 1}` : 'No slide range'} · {t.question_count} {t.question_count === 1 ? 'question' : 'questions'}</span>
               <span className="topic-tags"><GapBadge type={t.gap_type}/>{approvedCount > 0 && <Badge tone="success"><Check size={11}/>{approvedCount}/{topicProposals.length} changes approved</Badge>}</span>
             </button>;
           })}</div>
         </aside>
-        <main className="page review-main">
+        <main id="main-content" tabIndex={-1} className="page review-main">
           <PageHeader title="Review changes" description="Compare each suggested slide with the original, then approve the ones to export."/>
           <OverviewStats progress={progress} workspace={workspace}/>
           <section className={`card topic-summary gap-${selectedTopic?.gap_type || 'none'}`}>
@@ -473,16 +503,16 @@ function App() {
             </div>
             <section className="card evidence"><div className="tabs" role="tablist">{[['report', 'Gap report'], ['source', 'Slide text'], ['content', 'Suggested text']].map(([key, label, count]) => <button role="tab" aria-selected={tab === key} className={tab === key ? 'selected' : ''} key={key} onClick={() => setTab(key)}>{label}{count != null && <span className="tab-count">{count}</span>}</button>)}</div>
               <div className="tab-content" role="tabpanel">
-                {tab === 'report' && <div className="prose">{topic.report.report_text}</div>}
-                {tab === 'source' && <div className="prose">{sourceSlide?.text || 'No extractable text on this slide.'}</div>}
-                {tab === 'content' && (current ? <div className="prose"><h3>{current.title}</h3><ul>{current.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></div> : <p className="hint">No suggestion selected.</p>)}
+                {tab === 'report' && <div className="prose" tabIndex={0} role="region" aria-label="Gap report">{topic.report.report_text}</div>}
+                {tab === 'source' && <div className="prose" tabIndex={0} role="region" aria-label="Original slide text">{sourceSlide?.text || 'No extractable text on this slide.'}</div>}
+                {tab === 'content' && (current ? <div className="prose" tabIndex={0} role="region" aria-label="Suggested slide text"><h3>{current.title}</h3><ul>{current.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></div> : <p className="hint">No suggestion selected.</p>)}
               </div>
             </section>
           </>}
         </main>
       </div>)}
 
-      {page === 'evaluation' && <main className="page">
+      {page === 'evaluation' && <main id="main-content" tabIndex={-1} className="page">
         <PageHeader title="Evaluation" description="Automatic results for the saved suggestions, and a form for independent human review. Makes no model calls."><button className="button secondary" onClick={() => act(async () => saveJson('editor-review.json', await api('/evaluation/template')))}><ArrowDownToLine size={15}/>Review form</button><a className="button secondary" href="/api/labels.csv" download><ArrowDownToLine size={15}/>Teacher labels (CSV)</a></PageHeader>
         {metrics ? <>
           <div className="stats-grid"><Metric label="Passed all checks" value={percent(metrics.automatic.recorded_pass_rate)} detail={`${fraction(metrics.automatic.recorded_pass_rate)} saved suggestions`}/><Metric label="Revised after review" value={percent(metrics.automatic.revised_proposal_rate)} detail={fraction(metrics.automatic.revised_proposal_rate)}/><Metric label="Usable (human review)" value={percent(metrics.human?.usable_rate_among_reviewed)} detail={metrics.human ? `${fraction(metrics.human.usable_rate_among_reviewed)} fully reviewed` : 'Needs an independent review'}/><Metric label="Question coverage change" value={metrics.human?.coverage.improvement_percentage_points == null ? 'Not measured' : `${metrics.human.coverage.improvement_percentage_points.toFixed(1)} pp`} detail={metrics.human ? `${fraction(metrics.human.coverage.paired_review_completion)} questions reviewed` : 'Needs before/after review'}/></div>
@@ -495,7 +525,7 @@ function App() {
         </> : <div className="card loading-card"><Loader2 className="spin muted"/>Loading evaluation</div>}
       </main>}
 
-      {page === 'activity' && <main className="page">
+      {page === 'activity' && <main id="main-content" tabIndex={-1} className="page">
         <PageHeader title="Activity" description="Generation and export runs for this deck. Runs can be inspected step by step and cancelled.">
           <Badge>{visibleRuns.filter(r => r.status === 'running').length} running</Badge>
         </PageHeader>
