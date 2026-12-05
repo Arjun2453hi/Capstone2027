@@ -174,6 +174,15 @@ class RotatingCompletions:
         model = request.get("model")
         rotations = 0
         started = self._clock()
+        # Round-robin: start on the next key that is not cooling down after a
+        # rate limit, so every key carries load (sticking to one key until it
+        # failed left the others idle and ran stage 4 at one key's speed).
+        count = len(self._credentials)
+        for offset in range(count):
+            candidate = (self._current + offset) % count
+            if self._cooldown_until.get(candidate, 0) <= self._clock():
+                self._current = candidate
+                break
         self.monitor.emit("request_start", model=model, key_id=self._credentials[self._current].identifier, **estimates)
         if ((estimates["context_window_tokens"] is not None and estimates["estimated_total_tokens"] is not None
              and estimates["estimated_total_tokens"] > estimates["context_window_tokens"])
@@ -240,4 +249,5 @@ class RotatingCompletions:
             self.monitor.emit("request_outcome", model=model, key_id=key.identifier,
                               final_outcome="success", success=True, rotation_count=rotations,
                               request_duration_seconds=self._clock() - started)
+            self._current = (index + 1) % count  # the next request starts on the next key
             return response

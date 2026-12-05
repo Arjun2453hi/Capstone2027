@@ -72,8 +72,9 @@ def test_rotation_preserves_payload_and_accounts_success_once(tmp_path):
     summary = summarize(monitor.path)
     assert summary["keys"]["KEY_2"]["actual_total_tokens"] == 120
     assert summary["topics"]["6"]["requests_succeeded_after_rotation"] == 1
-    # A successful key remains active on the next independent request.
-    assert model._current == 1
+    # Round-robin: the next independent request starts on the key after the one
+    # that answered -- with two keys, back to KEY_1.
+    assert model._current == 0
 
 
 def test_all_keys_exhausted_is_bounded_and_preserves_rate_limit_type(tmp_path):
@@ -145,10 +146,18 @@ def test_placeholder_file_uses_existing_primary_key(tmp_path, monkeypatch):
 
 def test_cooldown_skips_recently_limited_keys(tmp_path):
     model, calls, monitor = adapter(tmp_path, [[error(headers={"retry-after": "120"})],
-                                               [completion(), error()], [completion()]])
-    model.create(**REQUEST)
-    model.create(**REQUEST)
-    assert [key for key, _ in calls] == ["KEY_1", "KEY_2", "KEY_2", "KEY_3"]
+                                               [completion(), completion()], [completion()]])
+    model.create(**REQUEST)  # KEY_1 rate-limited (cools down 120 s) -> KEY_2 answers
+    model.create(**REQUEST)  # round-robin: KEY_3
+    model.create(**REQUEST)  # KEY_1's turn, but it is still cooling down: KEY_2
+    assert [key for key, _ in calls] == ["KEY_1", "KEY_2", "KEY_3", "KEY_2"]
+
+
+def test_requests_are_spread_over_all_keys(tmp_path):
+    model, calls, monitor = adapter(tmp_path, [[completion(), completion()], [completion()], [completion()]])
+    for _ in range(4):
+        model.create(**REQUEST)
+    assert [key for key, _ in calls] == ["KEY_1", "KEY_2", "KEY_3", "KEY_1"]
 
 
 def test_real_chatgroq_binding_preserves_response_metadata(tmp_path):
