@@ -7,6 +7,23 @@ import './styles.css';
 // Blocking problems first, then advisory notes (e.g. an unqualified "always").
 const reviewNotes = item => [...(item?.problems || []), ...(item?.notes || []).map(note => `Note: ${note}`)];
 
+// A short fingerprint of a suggestion's text: its preview URL changes when the text is edited.
+const textKey = edit => { let h = 0; for (const c of `${edit.title}\n${(edit.bullets || []).join('\n')}`) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+
+// A reviewer's correction of a suggestion's wording, one bullet per line. Plain checks run again on save.
+function EditText({ edit, busy, onSave }) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState(edit.title || '');
+  const [text, setText] = useState((edit.bullets || []).join('\n'));
+  const adding = edit.operation === 'insert_slide_after';
+  if (!open) return <button className="button ghost" disabled={busy} onClick={() => { setTitle(edit.title || ''); setText((edit.bullets || []).join('\n')); setOpen(true); }}>Edit text</button>;
+  return <form className="edit-text" aria-label="Edit suggestion text" onSubmit={async e => { e.preventDefault(); if (await onSave(edit, adding ? title : edit.title, text.split('\n').map(b => b.trim()).filter(Boolean)) !== false) setOpen(false); }}>
+    {adding && <label>Title<input value={title} maxLength={120} onChange={e => setTitle(e.target.value)}/></label>}
+    <label>Bullets, one per line<textarea rows={Math.max(4, text.split('\n').length + 1)} value={text} onChange={e => setText(e.target.value)}/></label>
+    <div className="row"><button type="button" className="button ghost" onClick={() => setOpen(false)}>Cancel</button><button type="submit" className="button primary" disabled={busy}>Save text</button></div>
+  </form>;
+}
+
 // The trusted reference documents the fact-check judged a change against, so a reviewer can check a claim in one click.
 function CheckedSources({ sources }) {
   if (!sources?.length) return null;
@@ -122,7 +139,7 @@ function TeacherLabel({ question, label, onChange }) {
   </label>;
 }
 
-function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, running, onGenerate, onDecide, onSelect, onAssess, assessing }) {
+function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, running, onGenerate, onDecide, onEditText, onSelect, onAssess, assessing }) {
   const [filter, setFilter] = useState('all');
   const [labels, setLabels] = useState({});
   const [labelError, setLabelError] = useState('');
@@ -149,7 +166,7 @@ function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, run
     const location = adding ? `New slide after original slide ${edit.after_slide_id + 1}` : `Changes on original slide ${edit.after_slide_id + 1}`;
     return <section className={`question-change ${edit.decision === 'approved' ? 'approved-change' : ''}`} key={edit.id} aria-label={`Change for question: ${edit.title || location}`}>
       <div className="question-change-header"><div><strong>{location}</strong><p>{edit.title || 'Additional explanation'}</p></div><Badge tone={edit.decision === 'approved' ? 'success' : edit.decision === 'rejected' ? 'neutral' : 'warning'}>{edit.decision === 'approved' ? 'Approved for export' : edit.decision === 'rejected' ? 'Set aside' : 'Needs approval'}</Badge></div>
-      <div className="question-change-body"><SlideImage src={`/api/proposals/${edit.id}/image`} title={edit.title || location} fallback={<div className="text-slide"><h3>{edit.title}</h3><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul></div>}/><div className="question-change-text"><h4>What changes</h4><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>{reviewNotes(edit).length > 0 && <details><summary>Review notes ({reviewNotes(edit).length})</summary><ul>{reviewNotes(edit).map((problem, i) => <li key={i}>{problem}</li>)}</ul></details>}<CheckedSources sources={edit.sources}/></div></div>
+      <div className="question-change-body"><SlideImage src={`/api/proposals/${edit.id}/image?v=${textKey(edit)}`} title={edit.title || location} fallback={<div className="text-slide"><h3>{edit.title}</h3><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul></div>}/><div className="question-change-text"><h4>What changes</h4><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>{reviewNotes(edit).length > 0 && <details><summary>Review notes ({reviewNotes(edit).length})</summary><ul>{reviewNotes(edit).map((problem, i) => <li key={i}>{problem}</li>)}</ul></details>}<CheckedSources sources={edit.sources}/>{edit.edited_by_reviewer && <p className="edited-flag">Text edited by the reviewer</p>}<EditText edit={edit} busy={busy} onSave={onEditText}/></div></div>
       <div className="card-foot"><button className="button secondary" onClick={() => onSelect(edit)}>View in topic slide order <ArrowRight size={14}/></button><div className="row">{edit.decision !== 'pending' && <button className="button ghost" disabled={busy} onClick={() => onDecide(edit, 'pending')}>Clear decision</button>}<button className="button primary" disabled={busy || edit.decision === 'approved'} onClick={() => onDecide(edit, 'approved')}><Check size={14}/>{edit.decision === 'approved' ? 'Approved' : 'Approve this change'}</button></div></div>
     </section>;
   }
@@ -201,7 +218,7 @@ function UpdatedDeck({ topic, candidates, onSelect, onExport, canExport, busy })
   const current = pages[activeIndex];
   return <section className="card updated-deck" aria-label="Updated slide deck"><div className="card-head"><div><h2>New slide deck</h2><p>All {topic.slides.length} original topic slides, with proposed new slides inserted in order. This draft includes approved changes and pending proposals.</p></div><button className="button primary" disabled={!canExport || busy} onClick={onExport}><ArrowDownToLine size={14}/>Download new deck (draft)</button></div>
     <div className="deck-page-controls"><IconButton title="Previous deck slide" disabled={activeIndex === 0} onClick={() => setIndex(activeIndex - 1)}><ChevronLeft size={18}/></IconButton><strong>Slide {pages.length ? activeIndex + 1 : 0} of {pages.length}</strong><IconButton title="Next deck slide" disabled={activeIndex >= pages.length - 1} onClick={() => setIndex(activeIndex + 1)}><ChevronRight size={18}/></IconButton><span>{current?.label}</span>{current?.edit && <Badge tone={current.edit.decision === 'approved' ? 'success' : 'warning'}>{current.edit.decision === 'approved' ? 'Approved change' : current.edit.accepted ? 'Draft change' : 'Draft — review notes'}</Badge>}</div>
-    {current && <SlideImage src={current.edit ? `/api/proposals/${current.edit.id}/image` : `/api/slides/${current.source.id}/image`} title={current.label} fallback={<div className="text-slide"><h3>{current.edit?.title || current.source?.title}</h3><p>{current.edit?.bullets?.join(' ') || current.source?.text}</p></div>}/>}
+    {current && <SlideImage src={current.edit ? `/api/proposals/${current.edit.id}/image?v=${textKey(current.edit)}` : `/api/slides/${current.source.id}/image`} title={current.label} fallback={<div className="text-slide"><h3>{current.edit?.title || current.source?.title}</h3><p>{current.edit?.bullets?.join(' ') || current.source?.text}</p></div>}/>}
     {reviewNotes(current?.edit).length > 0 && <details className="deck-review-notes"><summary>Review notes for this draft slide ({reviewNotes(current.edit).length})</summary><ul>{reviewNotes(current.edit).map((note, i) => <li key={i}>{note}</li>)}</ul></details>}
     <div className="deck-thumbnails" role="group" aria-label="New deck slides">{pages.map((page, i) => <button key={page.key} className={i === activeIndex ? 'selected' : ''} aria-pressed={i === activeIndex} onClick={() => { setIndex(i); if (page.edit) onSelect(page.edit); }}><span>{i + 1}. {page.label}</span>{page.edit && <Badge tone={page.edit.decision === 'approved' ? 'success' : 'warning'}>{page.edit.operation === 'insert_slide_after' ? 'New' : 'Updated'} · {page.edit.decision === 'approved' ? 'approved' : 'draft'}</Badge>}</button>)}</div>
   </section>;
@@ -271,6 +288,15 @@ function App() {
     setError(''); setBusy(true);
     try { await fn(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
+  async function editText(proposal, title, bullets) {
+    try {
+      const updated = await api(`/proposals/${proposal.id}/text`, { method: 'POST', body: JSON.stringify({ title, bullets }) });
+      setProposals(old => old.map(p => p.id === proposal.id ? { ...p, ...updated } : p));
+      setNotice('Text saved. The plain checks passed; the new wording was not re-checked by the model.');
+      return true;
+    } catch (e) { setError(e.message); return false; }
+  }
+
   async function decide(proposal, decision) {
     await api(`/proposals/${proposal.id}/decision`, { method: 'POST', body: JSON.stringify({ decision }) });
     setProposals(old => old.map(p => p.id === proposal.id ? { ...p, decision } : p));
@@ -366,7 +392,7 @@ function App() {
           {currentRun && <div className="run-banner"><Loader2 className="spin" size={15}/><span>{currentRun.message}</span><button className="link" onClick={() => { setActiveRunId(currentRun.id); setPage('activity'); }}>View activity <ArrowRight size={13}/></button></div>}
           {!topic ? <div className="card loading-card"><Loader2 className="spin muted"/>Loading topic</div> : <>
             <UpdatedDeck key={`deck-${topicId}`} topic={topic} candidates={candidates} canExport={draft.length > 0} busy={busy} onExport={() => act(exportDraft)} onSelect={edit => setSelectedSlideKey(`proposal-${edit.id}`)}/>
-            <QuestionChanges key={topicId} topic={topic} candidates={candidates} busy={busy} liveAvailable={workspace.live_available} eligible={selectedTopic?.eligible} running={!!currentRun} onAssess={() => act(() => startRun('assessment', topicId))} assessing={currentRun?.kind === 'assessment'} onGenerate={question => act(() => startRun('gap', topicId, question))} onDecide={(edit, decision) => act(() => decide(edit, decision))} onSelect={edit => { setSelectedSlideKey(`proposal-${edit.id}`); requestAnimationFrame(() => document.getElementById('topic-slide-order')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}/>
+            <QuestionChanges key={topicId} topic={topic} candidates={candidates} busy={busy} liveAvailable={workspace.live_available} eligible={selectedTopic?.eligible} running={!!currentRun} onAssess={() => act(() => startRun('assessment', topicId))} assessing={currentRun?.kind === 'assessment'} onGenerate={question => act(() => startRun('gap', topicId, question))} onDecide={(edit, decision) => act(() => decide(edit, decision))} onEditText={editText} onSelect={edit => { setSelectedSlideKey(`proposal-${edit.id}`); requestAnimationFrame(() => document.getElementById('topic-slide-order')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}/>
             <section id="topic-slide-order" className="card slide-browser" aria-label="Topic slides">
               <div className="card-head"><div><h2>Topic slide order</h2><p>{topic.slides.length} original slides · {candidates.filter(p => p.operation === 'insert_slide_after').length} new slide proposals · {candidates.filter(p => p.decision === 'approved').length} approved changes</p></div><div className="row"><button className="button ghost" aria-pressed={showAllSlides} onClick={() => setShowAllSlides(value => !value)}>{showAllSlides ? 'Compact view' : 'Show all slides'}</button><IconButton title="Previous slide" disabled={slideIndex <= 0} onClick={() => setSelectedSlideKey(slideEntries[slideIndex - 1].key)}><ChevronLeft size={18}/></IconButton><span className="small muted">{slideIndex + 1} / {slideEntries.length}</span><IconButton title="Next slide" disabled={slideIndex < 0 || slideIndex >= slideEntries.length - 1} onClick={() => setSelectedSlideKey(slideEntries[slideIndex + 1].key)}><ChevronRight size={18}/></IconButton></div></div>
               <div className={`slide-strip ${showAllSlides ? 'show-all' : ''}`} role="group" aria-label="Select a topic slide">{slideEntries.map((entry, index) => {
@@ -382,7 +408,7 @@ function App() {
             {!!reviewNotes(current).length && <div className="findings"><CircleAlert size={16}/><div><strong>Review notes (advisory)</strong><ul>{reviewNotes(current).map((p, i) => <li key={i}>{p}</li>)}</ul></div></div>}<CheckedSources sources={current?.sources}/>
             <div className={`comparison-grid ${current ? '' : 'source-only'}`}>
               <section className="slide-panel"><div className="panel-head"><strong>Original</strong><span className="muted small">Slide {sourceSlide ? sourceSlide.id + 1 : '—'}</span></div>{sourceSlide ? <SlideImage src={`/api/slides/${sourceSlide.id}/image`} title={`Original slide ${sourceSlide.id + 1}`}/> : <div className="slide-image"><div className="slide-fallback"><p>No slides in this topic.</p></div></div>}<div className="panel-foot">{sourceSlide?.title || 'Source deck'}</div></section>
-              {current && <section className={`slide-panel ${current.decision === 'approved' ? 'is-approved' : ''}`}><div className="panel-head"><strong>{OPERATION[current.operation]}</strong><Badge tone={current.accepted ? 'success' : 'info'}>{current.accepted ? 'Checks passed' : 'Review notes'}</Badge></div><SlideImage src={`/api/proposals/${current.id}/image`} title={current.title} fallback={<div className="text-slide"><h3>{current.title}</h3><ul>{current.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></div>}/><div className="panel-foot">{current.operation === 'append_bullets' ? `Adds to slide ${current.after_slide_id + 1}` : `Inserted after slide ${current.after_slide_id + 1}`} · {current.revisions} {current.revisions === 1 ? 'revision' : 'revisions'}</div></section>}
+              {current && <section className={`slide-panel ${current.decision === 'approved' ? 'is-approved' : ''}`}><div className="panel-head"><strong>{OPERATION[current.operation]}</strong><Badge tone={current.accepted ? 'success' : 'info'}>{current.accepted ? 'Checks passed' : 'Review notes'}</Badge></div><SlideImage src={`/api/proposals/${current.id}/image?v=${textKey(current)}`} title={current.title} fallback={<div className="text-slide"><h3>{current.title}</h3><ul>{current.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></div>}/><div className="panel-foot">{current.operation === 'append_bullets' ? `Adds to slide ${current.after_slide_id + 1}` : `Inserted after slide ${current.after_slide_id + 1}`} · {current.revisions} {current.revisions === 1 ? 'revision' : 'revisions'}</div></section>}
 
             </div>
             <section className="card evidence"><div className="tabs" role="tablist">{[['report', 'Gap report'], ['source', 'Slide text'], ['content', 'Suggested text']].map(([key, label, count]) => <button role="tab" aria-selected={tab === key} className={tab === key ? 'selected' : ''} key={key} onClick={() => setTab(key)}>{label}{count != null && <span className="tab-count">{count}</span>}</button>)}</div>

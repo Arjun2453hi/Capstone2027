@@ -285,3 +285,21 @@ def test_teacher_question_ids_match_the_evaluation_splits():
     from ..src.teacher_labels import question_id
     for q in ["What is a hypervisor?", "  What's  the difference\nbetween A and B? "]:
         assert question_id(q) == eval_question_id(q)
+
+
+def test_a_reviewer_can_correct_a_suggestions_wording_and_plain_checks_run_again(client):
+    row = next(p for p in client.get("/api/proposals").json() if p["operation"] == "insert_slide_after")
+    before = client.get(f"/api/proposals/{row['id']}/image").content
+    bullets = row["bullets"][:-1] + ["A corrected final point, worded precisely for students."]
+    saved = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": bullets})
+    assert saved.status_code == 200, saved.text
+    body = saved.json()
+    assert body["bullets"] == bullets and body["edited_by_reviewer"] and body["original"]["bullets"] == row["bullets"]
+    assert any("edited by the reviewer" in n for n in body["notes"]) and body["accepted"] and body["problems"] == []
+    stored = next(p for p in client.get("/api/proposals").json() if p["id"] == row["id"])
+    assert stored["bullets"] == bullets and stored["decision"] == row["decision"]  # the decision is kept
+    assert client.get(f"/api/proposals/{row['id']}/image").content != before  # the preview shows the new text
+
+    # The plain checks still apply to the reviewer's text.
+    too_short = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": ["Too short"]})
+    assert too_short.status_code == 422

@@ -67,6 +67,12 @@ class WorkspaceStore:
             return [{"id": r["id"], "source": r["source"], "decision": r["decision"], **json.loads(r["payload"])}
                     for r in db.execute("SELECT * FROM proposals ORDER BY updated DESC, id")]
 
+    def update_payload(self, key, payload):
+        """Replaces a proposal's content (a reviewer's text edit); its decision is kept."""
+        with self.lock, self.connect() as db:
+            return db.execute("UPDATE proposals SET payload=?,updated=? WHERE id=?",
+                              (json.dumps(payload, ensure_ascii=False), time.time(), key)).rowcount
+
     def decide(self, key, decision):
         with self.lock, self.connect() as db:
             return db.execute("UPDATE proposals SET decision=?,updated=? WHERE id=?", (decision, time.time(), key)).rowcount

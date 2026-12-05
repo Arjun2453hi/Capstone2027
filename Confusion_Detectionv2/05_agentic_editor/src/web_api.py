@@ -55,6 +55,11 @@ class StartRun(StrictBody):
     question: str | None = Field(default=None, min_length=1, max_length=10000)
 
 
+class ProposalText(StrictBody):
+    title: str = Field(min_length=1, max_length=120)
+    bullets: list[str] = Field(min_length=1, max_length=10)
+
+
 class TeacherLabel(StrictBody):
     question: str = Field(min_length=1, max_length=10000)
     gap_type: Literal["missing", "thin", "scattered", "covered", "off_topic"] | None = None
@@ -335,6 +340,33 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
         return Response(labels.to_csv(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="{ws.deck_id}.teacher.labels.csv"'})
 
+    @app.post("/api/proposals/{key}/text")
+    def edit_text(key: str, body: ProposalText):
+        """A reviewer's correction of a suggestion's wording. The plain-code
+        checks run again on the new text; the fact-check's findings described
+        the old text, so they are kept as notes, and the slide is marked as
+        edited by the reviewer (not re-checked by the model)."""
+        with mutation_lock:
+            row = find_proposal(key)
+            if row.get("operation") not in ("insert_slide_after", "append_bullets"):
+                raise HTTPException(422, "Only new slides and added bullets can be edited")
+            edit = _edit(row)
+            edit.title = body.title.strip() if row["operation"] == "insert_slide_after" else edit.title
+            edit.bullets = [b.strip() for b in body.bullets if b.strip()]
+            others = [_edit(r) for r in store.proposals() if r["decision"] == "approved" and r["id"] != key]
+            checked = checker.check_edits(others + [edit], dossiers, deck, room)[-1]
+            if not checked.accepted:
+                raise HTTPException(422, "; ".join(checked.problems))
+            payload = {k: v for k, v in row.items() if k not in ("id", "source", "decision")}
+            original = payload.get("original") or {"title": row["title"], "bullets": row["bullets"]}
+            old_findings = [f"(before the edit) {p}" for p in row.get("problems", [])]
+            payload.update(title=edit.title, bullets=edit.bullets, accepted=True, problems=[], original=original,
+                           edited_by_reviewer=True,
+                           notes=checked.notes + old_findings + ["Text edited by the reviewer; the new wording was not re-checked by the model."])
+            store.update_payload(key, payload)
+            store.event("workspace", "proposal_edited", proposal_id=key)
+        return {"id": key, **payload}
+
     @app.post("/api/proposals/{key}/decision")
     def decision(key: str, body: Decision):
         with mutation_lock:
@@ -497,6 +529,8 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
         edit = _edit(row)
         if deck.get(edit.after_slide_id) is None:
             raise HTTPException(422, "Invalid anchor slide")
+        # Keyed by the text too, so a reviewer's edit shows its new preview at once.
+        key = key + ":" + hashlib.sha1(json.dumps([edit.title, edit.bullets]).encode("utf-8")).hexdigest()[:12]
         content = cache.get(key)
         if content is None and is_pdf:
             with render_lock:

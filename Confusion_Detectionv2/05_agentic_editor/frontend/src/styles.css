@@ -352,3 +352,10 @@ svg { flex-shrink: 0; }
 .checked-sources { margin-top: 10px; font-size: 13px; }
 .checked-sources ul { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; padding: 0; margin: 4px 0 0; }
 .checked-sources a { color: var(--accent, #2563eb); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Reviewer text edit */
+.edit-text { display: grid; gap: 8px; margin-top: 10px; }
+.edit-text label { display: grid; gap: 4px; font-size: 13px; color: var(--muted, #5f6368); }
+.edit-text input, .edit-text textarea { font: inherit; font-size: 14px; color: inherit; padding: 6px 8px; border: 1px solid var(--line, #d9d9d9); border-radius: 6px; background: var(--surface, #fff); width: 100%; box-sizing: border-box; }
+.edit-text textarea { resize: vertical; line-height: 1.45; }
+.edited-flag { margin: 8px 0 0; font-size: 12px; color: var(--muted, #5f6368); font-style: italic; }
