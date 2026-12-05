@@ -130,6 +130,36 @@ try {
   await Promise.all([page.waitForResponse(response => new URL(response.url()).pathname === '/api/runs' && response.request().method() === 'POST'), mapping.getByRole('button', { name: 'Generate change for this question', exact: true }).click()]);
   assert.equal(generatedQuestion, q4);
 
+  // Today's features: the workspace name, teacher labels (saved, kept across a reload, cleared), the labels CSV.
+  await page.unroute('**/api/runs');
+  await page.unroute('**/api/**');  // from here on, the real deck: labels must name its real questions
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await page.goto(url);
+  await page.locator('.slide-choice').first().waitFor();
+  assert.equal(await page.title(), 'Lecture Workspace');
+  assert.ok((await page.locator('.brand').innerText()).includes('Lecture Workspace'));
+  assert.equal(await page.getByText('Margin', { exact: true }).count(), 0, 'the old name must be gone');
+  const labelled = page.locator('.question-change-card').first();
+  const labelQuestion = await labelled.getAttribute('aria-label');
+  const select = labelled.locator('.teacher-label select');
+  assert.equal(await select.inputValue(), '', 'questions start unlabelled');
+  await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === '/api/labels' && r.request().method() === 'POST'),
+                     select.selectOption('thin')]);
+  assert.equal((await (await page.request.get(`${url}/api/labels`)).json())[labelQuestion].gap_type, 'thin');
+  await page.reload();
+  await page.locator('.slide-choice').first().waitFor();
+  const reloaded = page.getByRole('article', { name: labelQuestion, exact: true }).locator('.teacher-label select');
+  await reloaded.waitFor();
+  await page.waitForFunction(q => [...document.querySelectorAll('.question-change-card')].some(c => c.getAttribute('aria-label') === q && c.querySelector('.teacher-label select').value === 'thin'), labelQuestion);
+  await screenshot('teacher-label.png', false);
+  const csv = await (await page.request.get(`${url}/api/labels.csv`)).text();
+  assert.ok(csv.startsWith('question_id,question,gap_type') && csv.includes(',thin,'), 'labels export as the evaluation CSV');
+  await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === '/api/labels' && r.request().method() === 'POST'),
+                     reloaded.selectOption('')]);
+  assert.deepEqual(await (await page.request.get(`${url}/api/labels`)).json(), {}, 'clearing a label removes it');
+  await page.getByRole('button', { name: 'Evaluation', exact: true }).click();
+  assert.equal(await page.getByRole('link', { name: 'Teacher labels (CSV)' }).getAttribute('href'), '/api/labels.csv');
+
   assert.deepEqual(errors, []);
-  console.log('Browser regressions passed: all source/new slides, dynamic multi-question links, live inline run details, removed repairs, real previews, mobile overflow. No model calls or approval changes.');
+  console.log('Browser regressions passed: all source/new slides, dynamic multi-question links, live inline run details, removed repairs, real previews, mobile overflow, workspace name, teacher labels and their CSV. No model calls or approval changes.');
 } finally { await browser.close(); }
