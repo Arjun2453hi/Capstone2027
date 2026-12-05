@@ -73,11 +73,27 @@ actually state each one. For each essential point the bullets do not
 state, add a problem with "where": "coverage" naming the missing point.
 
 Respond with strict JSON only:
-{"problems": [{"where": "title" or <bullet number> or "questions" or "coverage", "question": "<only for questions>", "issue": "<one sentence>"}]}
+{"problems": [{"where": "title" or <bullet number> or "questions" or "coverage" or "unverified", "question": "<only for questions>", "issue": "<one sentence>"}]}
 Use an empty list when nothing is wrong."""
 
 
-def build_user_prompt(edit: SlideEdit, dossier, deck) -> str:
+REFERENCE_RULES = """
+
+Some bullets come with passages from trusted references ([R1], [R2], ...:
+official documentation and encyclopedia articles). Judge each bullet
+against them first:
+- A passage contradicts the bullet: flag it and cite the passage
+  ("contradicts R2: ...").
+- A passage supports the bullet: do not flag it from memory alone.
+- No passage covers the bullet: flag it only if you are confident it is
+  wrong. If you merely cannot confirm it, add a problem with
+  "where": "unverified" naming the statement, instead of flagging the bullet.
+These rules replace the earlier instruction to flag every statement you
+are not confident about: with references, an unconfirmed statement is
+marked "unverified" for the reviewer, not blocked."""
+
+
+def build_user_prompt(edit: SlideEdit, dossier, deck, references=None) -> str:
     first, last = min(dossier.slide_ids), max(dossier.slide_ids)
     ids = sorted(set(dossier.slide_ids) | set(range(max(first - NEIGHBOUR_SLIDES, 0), last + NEIGHBOUR_SLIDES + 1)))
     lines = [
@@ -93,10 +109,18 @@ def build_user_prompt(edit: SlideEdit, dossier, deck) -> str:
     if edit.essential_points:
         lines += ["", "Essential points this slide must state:"] + [f"- {p}" for p in edit.essential_points]
     lines += ["", "Student questions this slide claims to answer:"] + [f"- {q}" for q in edit.addresses_questions]
+    if references is not None:
+        from .references import evidence_block
+
+        # One retrieval per bullet: each bullet is one claim, checked against its own evidence.
+        groups = [(f"bullet {i}", references.search(f"{edit.title}: {b}", k=2)) for i, b in enumerate(edit.bullets, start=1)]
+        block = evidence_block(groups)
+        lines += ["", "Reference passages (trusted sources):", block or "(no reference passage is close to these bullets)"]
     return "\n".join(lines)
 
 
 COVERAGE = "fact-check, coverage: "
+UNVERIFIED = "fact-check, unverified: "
 
 
 def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
@@ -131,6 +155,9 @@ def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
             if where == "coverage":
                 problems.append(f"{COVERAGE}{issue}")
                 continue
+            if where == "unverified":
+                problems.append(f"{UNVERIFIED}{issue}")
+                continue
             label = "title" if where in (None, "title", 0, "0") else f"bullet {where}"
             problems.append(f"fact-check, {label}: {issue}")
         elif isinstance(item, str) and item.strip():
@@ -141,14 +168,16 @@ def parse_problems(raw: Optional[str]) -> Optional[List[str]]:
 
 
 class EditVerifier:
-    def __init__(self, generator: EditGenerator):
+    def __init__(self, generator: EditGenerator, references=None):
         self.generator = generator
+        self.references = references  # references.ReferenceStore, or None for an ungrounded check
 
     def verify(self, edit: SlideEdit, dossier, deck) -> List[str]:
-        prompt = build_user_prompt(edit, dossier, deck)
+        prompt = build_user_prompt(edit, dossier, deck, self.references)
+        system = SYSTEM_PROMPT + (REFERENCE_RULES if self.references is not None else "")
         problems = None
         for _ in range(2):  # an unreadable reply is retried once: it blocked 3 of 25 benchmark gaps
-            problems = parse_problems(self.generator.generate(SYSTEM_PROMPT, prompt))
+            problems = parse_problems(self.generator.generate(system, prompt))
             if problems is not None:
                 return problems
         return ["fact-check could not be completed; review this slide by hand"]
@@ -160,7 +189,8 @@ def attach_findings(verifier, checked: CheckedEdit, dossier, deck) -> None:
     blocking it lost correct slides in the golden-set benchmark. Wrong
     statements, unanswered questions and failed checks still block."""
     for finding in verifier.verify(checked.edit, dossier, deck):
-        (checked.notes if finding.startswith(COVERAGE) else checked.problems).append(finding)
+        advisory = finding.startswith(COVERAGE) or finding.startswith(UNVERIFIED)
+        (checked.notes if advisory else checked.problems).append(finding)
 
 
 def drop_unanswered_questions(checked: CheckedEdit) -> None:

@@ -102,6 +102,15 @@ class DeckWorkspace:
 
     # -- questions -------------------------------------------------------
     @property
+    def references(self) -> Optional[Path]:
+        """Folder of trusted reference documents the editor grounds its slides
+        and fact-check in ("references" in deck.json, e.g.
+        "references/cloud-computing"; else $EDITOR_REFERENCES_DIR); None = ungrounded."""
+        import os
+
+        return _abs(self.manifest.get("references") or os.getenv("EDITOR_REFERENCES_DIR"))
+
+    @property
     def question_source(self) -> str:
         return self.manifest.get("question_source", "real")
 

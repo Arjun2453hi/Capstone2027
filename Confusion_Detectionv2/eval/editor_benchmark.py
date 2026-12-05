@@ -81,7 +81,7 @@ def _inputs(deck, questions, embed):
     return out
 
 
-def generate(out_dir: Path, workers: int) -> None:
+def generate(out_dir: Path, workers: int, references_dir=None, only=None) -> None:
     editor = importlib.import_module("05_agentic_editor.src")
     planner_mod = importlib.import_module("05_agentic_editor.src.planner")
     revise = importlib.import_module("05_agentic_editor.src.revise")
@@ -92,9 +92,13 @@ def generate(out_dir: Path, workers: int) -> None:
     deck = upstream.load_deck_json(str(DATA / "parsed_deck.original.json"))
     questions = [l.strip() for l in (DATA / "questions.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
     inputs = _inputs(deck, questions, RetrievalEmbeddingModel())
+    if only:
+        inputs = [item for item in inputs if item[0]["gap_id"] in only]
+    refs = importlib.import_module("05_agentic_editor.src.references").load(references_dir) if references_dir else None
     writer_model = planner_mod.editor_model_name()
     checker_model = planner_mod.verifier_model_name() or writer_model
-    print(f"writer: {writer_model} | fact-check: {checker_model} | {len(inputs)} gaps", flush=True)
+    print(f"writer: {writer_model} | fact-check: {checker_model} | references: "
+          f"{f'{len(refs.passages)} passages' if refs else 'none'} | {len(inputs)} gaps", flush=True)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     partial = out_dir / "slides.partial.jsonl"  # one line per finished gap: a rerun resumes from here
@@ -114,8 +118,16 @@ def generate(out_dir: Path, workers: int) -> None:
         if gap["gap_id"] in done:
             return done[gap["gap_id"]]
         writer = editor.GroqEditGenerator()
-        planner = editor.EditPlanner(writer, insert_only=False)
-        verifier = verifier_mod.EditVerifier(planner_mod.verifier_generator(writer, 1500))
+        planner = editor.EditPlanner(writer, insert_only=False, references=refs)
+        verifier = verifier_mod.EditVerifier(planner_mod.verifier_generator(writer, 1500), references=refs)
+        # A managed runtime is kept by suggest_for_topic, so every provider failure is recorded here.
+        failures = []
+        harness = importlib.import_module("05_agentic_editor.src.harness")
+        runtime = harness.RequestRuntime(emit=lambda event, **f: failures.append(f.get("error")) if event == "model_failure" else None,
+                                         managed=True)
+        writer.runtime = runtime
+        if hasattr(verifier.generator, "runtime"):
+            verifier.generator.runtime = runtime
         try:
             checked = revise.suggest_for_topic(report, dossier, deck, {dossier.topic_id: dossier}, planner, verifier)
         except Exception as exc:  # one gap's failure must not lose the others
@@ -125,8 +137,12 @@ def generate(out_dir: Path, workers: int) -> None:
                  "after_slide": c.edit.after_slide_id + 1, "essential_points": c.edit.essential_points,
                  "addresses_questions": c.edit.addresses_questions, "problems": c.problems, "revisions": c.revisions}
                 for c in checked]
-        print(f"[done] {gap['gap_id']}: {sum(r['accepted'] for r in rows)} of {len(rows)} accepted", flush=True)
-        result = {"gap_id": gap["gap_id"], "questions": [m.question for m in dossier.matched_questions],
+        errors = {k: v for k, v in (("writer", writer.last_error), ("fact_check", getattr(verifier.generator, "last_error", None))) if v}
+        if failures:
+            errors["provider_failures"] = failures[:6]
+        print(f"[done] {gap['gap_id']}: {sum(r['accepted'] for r in rows)} of {len(rows)} accepted"
+              + (f" | errors: {errors}" if errors else ""), flush=True)
+        result = {"errors": errors, "gap_id": gap["gap_id"], "questions": [m.question for m in dossier.matched_questions],
                   "slides": [r for r in rows if r["accepted"]], "rejected": [r for r in rows if not r["accepted"]]}
         with write_lock:
             with partial.open("a", encoding="utf-8") as f:
@@ -240,7 +256,9 @@ def main(argv=None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate")
     g.add_argument("--out", type=Path, required=True)
-    g.add_argument("--workers", type=int, default=5)
+    g.add_argument("--workers", type=int, default=2)
+    g.add_argument("--references", type=Path, default=None, help="reference folder to ground writer and fact-check in")
+    g.add_argument("--only", nargs="+", default=None, help="just these gap ids (a quick pilot)")
     j = sub.add_parser("judge")
     j.add_argument("--slides", type=Path, required=True)
     j.add_argument("--out", type=Path)
@@ -248,7 +266,7 @@ def main(argv=None) -> None:
     j.add_argument("--workers", type=int, default=5)
     args = ap.parse_args(argv)
     if args.cmd == "generate":
-        generate(args.out, args.workers)
+        generate(args.out, args.workers, args.references, args.only)
     else:
         judge(args.slides, args.out or args.slides.parent, args.judge_model, args.workers)
 

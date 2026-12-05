@@ -1,0 +1,96 @@
+Source: https://www.postgresql.org/docs/current/logical-replication.html
+License: PostgreSQL License
+
+Chapter 29. Logical Replication
+
+ Prev 
+ Up
+ Part III. Server Administration
+ Home
+ Next
+
+ Chapter 29. Logical Replication
+
+ Table of Contents
+
+ 29.1. Publication
+
+ 29.1.1. Replica Identity
+
+ 29.2. Subscription
+
+ 29.2.1. Logical Replication Slot Management
+ 29.2.2. Examples: Set Up Logical Replication
+ 29.2.3. Examples: Deferred Logical Replication Slot Creation
+
+ 29.3. Logical Replication Failover
+ 29.4. Row Filters
+
+ 29.4.1. Row Filter Rules
+ 29.4.2. Expression Restrictions
+ 29.4.3. UPDATE Transformations
+ 29.4.4. Partitioned Tables
+ 29.4.5. Initial Data Synchronization
+ 29.4.6. Combining Multiple Row Filters
+ 29.4.7. Examples
+
+ 29.5. Column Lists
+
+ 29.5.1. Examples
+
+ 29.6. Generated Column Replication
+ 29.7. Replicating Sequences
+
+ 29.7.1. Sequence Definition Mismatches
+ 29.7.2. Refreshing Out-of-Sync Sequences
+ 29.7.3. Examples
+
+ 29.8. Conflicts
+ 29.9. Restrictions
+ 29.10. Architecture
+
+ 29.10.1. Initial Snapshot
+
+ 29.11. Monitoring
+ 29.12. Security
+ 29.13. Configuration Settings
+
+ 29.13.1. Publishers
+ 29.13.2. Subscribers
+
+ 29.14. Upgrade
+
+ 29.14.1. Prepare for Publisher Upgrades
+ 29.14.2. Prepare for Subscriber Upgrades
+ 29.14.3. Upgrading Logical Replication Clusters
+
+ 29.15. Quick Setup
+
+ Logical replication is a method of replicating data objects and their changes, based upon their replication identity (usually a primary key). We use the term logical replication in contrast to physical replication, which uses exact block addresses and byte-by-byte replication. PostgreSQL supports both mechanisms concurrently, see Chapter 26. Logical replication allows fine-grained control over both data replication and security.
+ Logical replication uses a publish and subscribe model with one or more subscribers subscribing to one or more publications on a publisher node. Subscribers pull data from the publications they subscribe to and may subsequently re-publish data to allow cascading replication or more complex configurations.
+ When logical replication of a table typically starts, PostgreSQL takes a snapshot of the table's data on the publisher database and copies it to the subscriber. Once complete, changes on the publisher since the initial copy are sent continually to the subscriber. The subscriber applies the data in the same order as the publisher so that transactional consistency is guaranteed for publications within a single subscription. This method of data replication is sometimes referred to as transactional replication.
+ The typical use-cases for logical replication are:
+
+ Sending incremental changes in a single database or a subset of a database to subscribers as they occur.
+
+ Sending a subset of the database to multiple databases (i.e., broadcast).
+
+ Consolidating multiple databases into a single one (e.g., for analytics).
+
+ Replicating between different major versions of PostgreSQL.
+
+ Replicating between PostgreSQL instances on different platforms (for example Linux to Windows).
+
+ Giving access to replicated data to different groups of users.
+
+ Firing triggers for individual changes as they arrive on the subscriber.
+
+ The subscriber database behaves in the same way as any other PostgreSQL instance and can be used as a publisher for other databases by defining its own publications. When the subscriber is treated as read-only by an application, there will be no conflicts from a single subscription. On the other hand, if there are other writes done either by an application or by other subscribers to the same set of tables, conflicts can arise.
+
+ Prev 
+ Up
+ Next
+
+ 28.6. WAL Internals 
+ Home
+ 29.1. Publication

@@ -61,13 +61,16 @@ def _room(source: Path):
     return importlib.import_module("05_agentic_editor.src.applier").RoomChecker(source)
 
 
-def plan(deck, dossiers_by_id: dict, reports: dict, topic_ids, min_confidence: float, fact_check: bool = True, source_pptx: Path = None):
+def plan(deck, dossiers_by_id: dict, reports: dict, topic_ids, min_confidence: float, fact_check: bool = True,
+         source_pptx: Path = None, references=None):
     planner = editor.EditPlanner(editor.GroqEditGenerator(), min_confidence=min_confidence,
-                                 insert_only=source_pptx.suffix.lower() == ".pdf")
+                                 insert_only=source_pptx.suffix.lower() == ".pdf", references=references)
     print(f"Planner model: {planner.generator.model}")
     planner_module = importlib.import_module("05_agentic_editor.src.planner")
     revise = importlib.import_module("05_agentic_editor.src.revise")
-    verifier = editor.EditVerifier(planner_module.verifier_generator(planner.generator, FACT_CHECK_MAX_TOKENS)) if fact_check else None
+    verifier = editor.EditVerifier(planner_module.verifier_generator(planner.generator, FACT_CHECK_MAX_TOKENS),
+                                   references=references) if fact_check else None
+    print(f"References: {references.folder} ({len(references.passages)} passages)" if references else "References: none (ungrounded)")
     room = _room(source_pptx)
     checked = []
     skipped = {}
@@ -114,6 +117,9 @@ def main():
     parser.add_argument("--topic-ids", type=int, nargs="+", default=None, help="Only plan for these topic_id(s).")
     parser.add_argument("--min-confidence", type=float, default=None, help="Reports below this get no edits.")
     parser.add_argument("--no-fact-check", action="store_true", help="Skip the LLM fact-check of planned edits.")
+    parser.add_argument("--references", type=Path, default=None,
+                        help="folder of trusted reference .txt files to ground slides and the fact-check in "
+                             "(default: the deck's \"references\" in deck.json, if any)")
     parser.add_argument("--plan-only", action="store_true", help="Write edit_plan.json and stop before touching any deck.")
     parser.add_argument("--find-broken", action="store_true", help="List slides whose layout looks broken, then stop.")
     parser.add_argument(
@@ -161,7 +167,9 @@ def main():
         min_confidence = args.min_confidence if args.min_confidence is not None else planner_module.MIN_REPORT_CONFIDENCE
         checked, skipped = [], {}
         if args.repair_slides is None or args.topic_ids is not None:
-            checked, skipped = plan(deck, dossiers_by_id, load_reports(args.reports_dir), args.topic_ids, min_confidence, fact_check=not args.no_fact_check, source_pptx=args.source_pptx)
+            refs = importlib.import_module("05_agentic_editor.src.references").load(args.references or ws.references)
+            checked, skipped = plan(deck, dossiers_by_id, load_reports(args.reports_dir), args.topic_ids, min_confidence,
+                                    fact_check=not args.no_fact_check, source_pptx=args.source_pptx, references=refs)
         if args.repair_slides:
             repair = importlib.import_module("05_agentic_editor.src.repair")
             repairs = repair.plan_repairs(repair.RepairPlanner(editor.GroqEditGenerator()), args.source_pptx, [n - 1 for n in args.repair_slides], deck)

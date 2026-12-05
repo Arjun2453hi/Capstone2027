@@ -39,6 +39,13 @@ class HarnessPolicy:
     def from_env(cls):
         defaults = cls()
         values = {}
+        # 8000 tokens per request is Groq's free-tier limit; on OpenRouter it
+        # only cut off prompts that carry reference passages (a writer prompt
+        # reached 8228). Explicit EDITOR_HARNESS_* settings still win.
+        from common.llm_provider import OPENROUTER, current_provider
+
+        if current_provider() == OPENROUTER:
+            values.update(max_request_tokens=32000, max_run_estimated_tokens=200000)
         for key, value in asdict(defaults).items():
             raw = os.getenv("EDITOR_HARNESS_" + key.upper())
             if raw is not None:

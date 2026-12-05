@@ -104,6 +104,8 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
     capabilities = ws.capabilities
     policy = HarnessPolicy.from_env()
     store = WorkspaceStore(state_dir or ws.editor_state)
+    from . import references as references_module
+    refs = references_module.load(ws.references)  # None: slides and fact-check are not grounded
     source_digest = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
     # PDF decks can only gain new pages; a .pptx deck's real slide space is measured.
     room = pdf_applier.pdf_room_check if is_pdf else applier.RoomChecker(SOURCE)
@@ -243,7 +245,8 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
                     matches = [m for m in dossier.matched_questions if m.question == run["question"]]
                     dossier = replace(dossier, matched_questions=matches, cluster_size=len(matches))
                 checked = revise.suggest_for_topic(assessed_report(target, run.get("question")), dossier, deck, dossiers,
-                    EditPlanner(generator, insert_only=is_pdf), EditVerifier(verifier_generator(generator, 1500)), earlier=earlier,
+                    EditPlanner(generator, insert_only=is_pdf, references=refs),
+                    EditVerifier(verifier_generator(generator, 1500), references=refs), earlier=earlier,
                     progress=progress, room=room, trace=lambda event, **fields: store.event(key, event, **fields))
                 if run.get("question"):
                     checked = [c for c in checked if run["question"] in c.edit.addresses_questions]

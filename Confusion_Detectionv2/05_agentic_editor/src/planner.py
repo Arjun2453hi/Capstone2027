@@ -131,9 +131,20 @@ class GroqEditGenerator(EditGenerator):
         from .harness import RequestRuntime
         if not hasattr(self, "runtime"):
             self.runtime = RequestRuntime()
-        raw = self.runtime.generate(self._client, self.model, system, user, self.max_tokens)
+        raw = self.runtime.generate(self._client, self.model, system, user, output_budget(self.max_tokens))
         self.last_error = self.runtime.last_error
         return json_only(raw)
+
+
+def output_budget(max_tokens: int) -> int:
+    """The reply budget for one call. The small budgets (3000 writer, 1500
+    fact-check) exist to wait less on Groq's free-tier tokens-per-minute
+    limit; elsewhere they truncated replies -- gpt-oss's hidden reasoning
+    counts against them, and grounded prompts reason longer -- so off Groq
+    they are doubled."""
+    from common.llm_provider import GROQ, current_provider
+
+    return max_tokens if current_provider() == GROQ else max_tokens * 2
 
 
 def json_only(raw: Optional[str]) -> Optional[str]:
@@ -189,6 +200,28 @@ def verifier_generator(writer, max_tokens: int):
     checker = GroqEditGenerator(model_name=name)
     checker.max_tokens = max_tokens
     return checker
+
+
+REFERENCE_NOTE = """
+
+Reference passages from trusted sources (official documentation,
+encyclopedia articles) follow the questions. Use them for how a named
+system or protocol actually works -- its algorithm, defaults, terms and
+failure handling -- and for the worked examples. Prefer them over your
+memory when they differ. Do not copy their sentences; write for students."""
+
+
+def reference_evidence(references, report, dossier, per_question: int = 2, overall: int = 3) -> str:
+    """Passages for one gap: the closest to the gap as a whole, then to each
+    student question (one retrieval hop per question)."""
+    if references is None:
+        return ""
+    from .references import evidence_block
+
+    gap = report.report_text.strip().split("\n")[0][:300]
+    groups = [(None, references.search(gap, k=overall))]
+    groups += [(None, references.search(m.question, k=per_question)) for m in dossier.matched_questions]
+    return evidence_block(groups, max_words=1100)
 
 
 def skip_reason(report, dossier, min_confidence: float = MIN_REPORT_CONFIDENCE) -> Optional[str]:
@@ -274,8 +307,9 @@ This deck is a PDF: existing slides cannot be changed. Use only
 
 class EditPlanner:
     def __init__(self, generator: EditGenerator, min_confidence: float = MIN_REPORT_CONFIDENCE,
-                 max_edits_per_topic: int = MAX_EDITS_PER_TOPIC, insert_only: bool = False):
+                 max_edits_per_topic: int = MAX_EDITS_PER_TOPIC, insert_only: bool = False, references=None):
         self.generator = generator
+        self.references = references  # references.ReferenceStore, or None to write from the deck alone
         self.min_confidence = min_confidence
         self.max_edits_per_topic = max_edits_per_topic
         # PDF decks: the applier can only insert pages, so the model is told so up front.
@@ -285,7 +319,12 @@ class EditPlanner:
         if skip_reason(report, dossier, self.min_confidence) is not None:
             return []
         system = SYSTEM_PROMPT.format(max_edits=self.max_edits_per_topic) + (PDF_ONLY_NOTE if self.insert_only else "")
-        raw = self.generator.generate(system, build_user_prompt(report, dossier, deck))
+        user = build_user_prompt(report, dossier, deck)
+        evidence = reference_evidence(self.references, report, dossier)
+        if evidence:
+            system += REFERENCE_NOTE
+            user += "\n\nReference passages (trusted sources):\n" + evidence
+        raw = self.generator.generate(system, user)
         edits = parse_edits(raw, report)[: self.max_edits_per_topic]
         known = [m.question for m in dossier.matched_questions]
         for edit in edits:

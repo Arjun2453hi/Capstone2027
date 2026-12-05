@@ -58,7 +58,7 @@ Respond with strict JSON only, the revised slide as the single edit:
 {"edits": [{"operation": "<same as before, unless told to change it>", "after_slide_id": <same>, "title": "<str>", "essential_points": ["<str>", ...], "bullets": ["<str>", ...], "addresses_questions": ["<str>", ...]}]}"""
 
 
-def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -> str:
+def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck, references=None) -> str:
     first, last = min(dossier.slide_ids), max(dossier.slide_ids)
     ids = sorted(set(dossier.slide_ids) | set(range(max(first - NEIGHBOUR_SLIDES, 0), last + NEIGHBOUR_SLIDES + 1)))
     proposed = {
@@ -82,12 +82,22 @@ def build_revision_prompt(edit: SlideEdit, problems: List[str], dossier, deck) -
         "Reviewer's findings:",
         *[f"- {p}" for p in problems],
     ]
+    if references is not None:
+        from .references import evidence_block
+
+        # The same passages the fact-check judged each bullet against, so a
+        # finding that cites [R2] can be fixed from what R2 actually says.
+        groups = [(f"bullet {k}", references.search(f"{edit.title}: {b}", k=2)) for k, b in enumerate(edit.bullets, start=1)]
+        block = evidence_block(groups)
+        if block:
+            lines += ["", "Reference passages (trusted sources; correct statements to agree with them):", block]
     return "\n".join(lines)
 
 
-def revise_edit(edit: SlideEdit, problems: List[str], dossier, deck, report, generator: EditGenerator) -> Optional[SlideEdit]:
+def revise_edit(edit: SlideEdit, problems: List[str], dossier, deck, report, generator: EditGenerator,
+                references=None) -> Optional[SlideEdit]:
     """The model's fix for one flagged edit, or None if it gave none."""
-    raw = generator.generate(SYSTEM_PROMPT, build_revision_prompt(edit, problems, dossier, deck))
+    raw = generator.generate(SYSTEM_PROMPT, build_revision_prompt(edit, problems, dossier, deck, references))
     revised = parse_edits(raw, report)
     if not revised:
         return None
@@ -158,7 +168,8 @@ def suggest_for_topic(
             break
         progress(f"Revision round {round_number}: fixing {len(flagged)} flagged slide(s)")
         for i in flagged:
-            revised = revise_edit(results[i].edit, results[i].problems + results[i].notes, dossier, deck, report, reviser)
+            revised = revise_edit(results[i].edit, results[i].problems + results[i].notes, dossier, deck, report, reviser,
+                                  getattr(verifier, "references", None) or getattr(planner, "references", None))
             if revised is None:
                 continue
             others = [c.edit for j, c in enumerate(results) if j != i and c.accepted]

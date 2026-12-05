@@ -1,0 +1,248 @@
+{
+ "summary": {
+  "slides": "eval/reports/editor-benchmark-claude/new/slides.json",
+  "judge_model": "openai/gpt-oss-120b",
+  "gaps": 25,
+  "delivered": 7,
+  "judge_failed": 1,
+  "mean_output": 81.4,
+  "mean_gold": 67.8,
+  "needs_correction": 0,
+  "contradictions": 0
+ },
+ "gaps": [
+  {
+   "gap_id": "t00-g1",
+   "title": "Why block storage suits databases",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.0,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 82.0,
+   "gold": 62.5,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "partial",
+    "supported",
+    "partial"
+   ],
+   "errors": [
+    "\"Blocks are evenly sized and usually smaller than DB page sizes\" may mislead; block size can be equal to or larger than a database page size depending on configuration."
+   ],
+   "summary": "The slide covers most key ideas but only partially addresses three of the four golden points.",
+   "baseline_report_output": 90.0,
+   "baseline_report_gold": 62.5
+  },
+  {
+   "gap_id": "t01-g1",
+   "title": "RAID levels: striping, mirroring and parity",
+   "delivered": false
+  },
+  {
+   "gap_id": "t02-g1",
+   "title": "Why cloud storage is built on key/value object stores",
+   "delivered": false
+  },
+  {
+   "gap_id": "t03-g1",
+   "title": "Thin provisioning: over-subscription and running out of space",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.5,
+   "L": 4.0,
+   "U": 3.5,
+   "output": 79.0,
+   "gold": 60.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "partial",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The candidate captures the core ideas of thin provisioning and over‑subscription but omits monitoring practices, automatic pool extension, and discard‑based space reclamation.",
+   "baseline_report_output": 58.0,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t03-g2",
+   "title": "Location transparency and mapping to physical storage",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.0,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 76.5,
+   "gold": 66.7,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide correctly explains location transparency and metadata mapping in Lustre but omits the Swift partition‑to‑physical‑disk concept.",
+   "baseline_report_output": 71.5,
+   "baseline_report_gold": 50.0
+  },
+  {
+   "gap_id": "t04-g2",
+   "title": "What object storage must handle, and why commodity hardware works",
+   "delivered": true,
+   "C": 5.0,
+   "K": 3.5,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 85.5,
+   "gold": 87.5,
+   "contradictions": 0,
+   "point_verdicts": [
+    "partial",
+    "supported",
+    "supported",
+    "supported"
+   ],
+   "errors": [],
+   "summary": "The slide captures the core ideas of software‑based durability and commodity hardware but omits metadata, indexing, access control and REST API details.",
+   "baseline_report_output": 78.0,
+   "baseline_report_gold": 75.0
+  },
+  {
+   "gap_id": "t04-g5",
+   "title": "How S3 keeps object versions",
+   "delivered": true,
+   "judge_failed": true,
+   "why": "JSONDecodeError: APIStatusError: provider request failed (HTTP 402)"
+  },
+  {
+   "gap_id": "t04-g1",
+   "title": "Swift partitions: how many, and where they go",
+   "delivered": true,
+   "C": 4.5,
+   "K": 3.0,
+   "L": 4.5,
+   "U": 3.5,
+   "output": 76.5,
+   "gold": 60.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "supported",
+    "partial",
+    "partial",
+    "missing"
+   ],
+   "errors": [],
+   "summary": "The slide correctly covers most core concepts but omits the logical‑vs‑disk nature of partitions and lacks detail on zone placement.",
+   "baseline_report_output": 48.5,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t01-g2",
+   "title": "The Swift ring: contents, building and failures",
+   "delivered": false
+  },
+  {
+   "gap_id": "t07-g3",
+   "title": "Finding data with Swift's rings",
+   "delivered": false
+  },
+  {
+   "gap_id": "t06-g2",
+   "title": "Swift's ring and consistent hashing",
+   "delivered": false
+  },
+  {
+   "gap_id": "t09-g1",
+   "title": "Swift replicas and rebalancing",
+   "delivered": false
+  },
+  {
+   "gap_id": "t06-g1",
+   "title": "Drawbacks of range and hash partitioning",
+   "delivered": false
+  },
+  {
+   "gap_id": "t07-g1",
+   "title": "Consistent hashing: placement, virtual nodes and replicas",
+   "delivered": true,
+   "C": 5.0,
+   "K": 4.0,
+   "L": 4.5,
+   "U": 4.0,
+   "output": 89.0,
+   "gold": 70.0,
+   "contradictions": 0,
+   "point_verdicts": [
+    "supported",
+    "missing",
+    "supported",
+    "partial",
+    "supported"
+   ],
+   "errors": [],
+   "summary": "The candidate covers most core concepts correctly but omits an illustrative example and capacity‑based virtual node scaling.",
+   "baseline_report_output": 76.5,
+   "baseline_report_gold": 60.0
+  },
+  {
+   "gap_id": "t07-g2",
+   "title": "Consistent hashing: how many keys move, and fast lookup",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g1",
+   "title": "Why statement-based replication goes wrong",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g2",
+   "title": "WAL shipping, logical logs and change data capture",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g3",
+   "title": "Choosing a new leader and avoiding split brain",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g4",
+   "title": "Failover: timeouts and risks",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g7",
+   "title": "Unreplicated writes and the returning old leader",
+   "delivered": false
+  },
+  {
+   "gap_id": "t11-g6",
+   "title": "Monotonic reads and consistent prefix reads",
+   "delivered": false
+  },
+  {
+   "gap_id": "t13-g4",
+   "title": "Choosing the newest value from quorum reads",
+   "delivered": false
+  },
+  {
+   "gap_id": "t13-g1",
+   "title": "Version vectors for multiple replicas",
+   "delivered": false
+  },
+  {
+   "gap_id": "t13-g3",
+   "title": "Quorums: n, w, r and the w + r > n rule",
+   "delivered": false
+  },
+  {
+   "gap_id": "t16-g2",
+   "title": "Network failures and lost messages in phase 2",
+   "delivered": false
+  }
+ ]
+}
