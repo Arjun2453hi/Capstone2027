@@ -355,6 +355,24 @@ def _text_width(body, paragraph) -> int:
     return max(body.width - margins - insets, Inches(1))
 
 
+def _paragraph_height(paragraph, text: str, width) -> int:
+    """EMU a paragraph of `text` takes with `paragraph`'s formatting: its
+    lines at the paragraph's line spacing, plus its space before and after.
+    The spacing was once left out: on a slide whose bullets each have 22 pt
+    of space before, three added bullets were judged to fit and ran off the
+    bottom."""
+    size = _paragraph_size(paragraph)
+    spacing = paragraph.line_spacing
+    if spacing is None:
+        line = size * 1.2 * 12700
+    elif isinstance(spacing, float):  # a multiple of single spacing
+        line = size * 1.2 * spacing * 12700
+    else:  # an exact height (Length, in EMU)
+        line = int(spacing)
+    lines = _paragraph_lines(text, width, size)
+    return int(lines * line) + int(paragraph.space_before or 0) + int(paragraph.space_after or 0)
+
+
 def append_room_problem(slide, slide_height: int, bullets: List[str]) -> Optional[str]:
     """Why the bullets would not fit below the slide's own text, or None.
     Estimates where the existing text ends (its real font sizes, margins
@@ -367,11 +385,10 @@ def append_room_problem(slide, slide_height: int, bullets: List[str]) -> Optiona
     body_pr = body.text_frame._txBody.find(qn("a:bodyPr"))
     y = body.top + (int(body_pr.get("tIns", 45720)) if body_pr is not None else 45720)
     for p in paragraphs:
-        size = _paragraph_size(p)
-        y += int(_paragraph_lines(p.text, _text_width(body, p), size) * size * 1.2 * 12700)
+        y += _paragraph_height(p, p.text, _text_width(body, p))
     last = paragraphs[-1]
-    size = _paragraph_size(last)
-    needed = sum(int(_paragraph_lines(b, _text_width(body, last), size) * size * 1.2 * 12700) for b in bullets)
+    # New bullets copy the last bullet's formatting, spacing included.
+    needed = sum(_paragraph_height(last, b, _text_width(body, last)) for b in bullets)
     limit = slide_height - _BOTTOM_MARGIN
     if y + needed > limit:
         free = max(limit - y, 0) / 914400

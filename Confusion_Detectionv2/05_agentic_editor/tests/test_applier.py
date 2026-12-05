@@ -131,3 +131,29 @@ def test_header_is_borrowed_from_the_nearest_slide_that_has_the_standard_one(tmp
     new_slide = Presentation(str(output)).slides[2]
     assert [p.text for p in new_slide.shapes.title.text_frame.paragraphs] == ["COURSE BANNER", "Worked hierarchy"]
     assert len([s for s in new_slide.shapes if s.shape_type == 5]) == 1
+
+
+def test_room_check_counts_paragraph_spacing():
+    # Regression: bullets with 22 pt of space before each were judged to fit and ran off the slide.
+    from pptx import Presentation
+    from pptx.util import Inches, Pt
+
+    from ..src.applier import append_room_problem
+
+    def slide_with(space_before):
+        prs = Presentation()
+        prs.slide_height = Inches(7.5)
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        frame = slide.shapes.add_textbox(Inches(0.5), Inches(0.5), Inches(9), Inches(4)).text_frame
+        for i in range(8):
+            p = frame.paragraphs[0] if i == 0 else frame.add_paragraph()
+            p.text = f"Existing bullet number {i} about cgroups."
+            p.font.size = Pt(18)
+            p.space_before = space_before
+        return prs, slide
+
+    new = ["A new bullet that explains one more detail about limits."] * 3
+    tight_prs, tight = slide_with(Pt(0))
+    spaced_prs, spaced = slide_with(Pt(36))
+    assert append_room_problem(tight, tight_prs.slide_height, new) is None
+    assert "has no room" in append_room_problem(spaced, spaced_prs.slide_height, new)
