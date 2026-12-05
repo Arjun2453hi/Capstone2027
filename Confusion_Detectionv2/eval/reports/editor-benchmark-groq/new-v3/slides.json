@@ -1,0 +1,965 @@
+{
+ "writer_model": "openai/gpt-oss-120b",
+ "fact_check_model": "qwen/qwen3.8-27b",
+ "gaps": [
+  {
+   "gap_id": "t00-g1",
+   "questions": [
+    "Why is block storage a good fit for databases?",
+    "Why does block storage split data into evenly sized blocks?",
+    "Why do distributed file systems cache recently accessed blocks?",
+    "How does cloud storage reduce the total cost of ownership compared to block or file storage?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Why Block Storage Fits Databases",
+     "bullets": [
+      "Block storage delivers low‑latency random reads and writes, matching the fine‑grained page access pattern of relational databases.",
+      "Fixed‑size blocks align with typical database page sizes (e.g., 8 KB), minimizing internal fragmentation and simplifying buffer‑pool management.",
+      "Because the storage appears as a raw device, the database can control its own file layout, log placement, and RAID‑like striping for optimal performance.",
+      "Block storage is not automatically faster than file or object storage; performance depends on underlying media, network, and configuration."
+     ],
+     "after_slide": 6,
+     "essential_points": [
+      "Block storage provides low‑latency random I/O matching database page access patterns",
+      "Evenly sized blocks align with typical DB page sizes, reducing fragmentation",
+      "Raw block device lets the DB control layout, logs, and striping for performance",
+      "Block storage isn’t inherently faster; performance depends on media and configuration"
+     ],
+     "addresses_questions": [
+      "Why is block storage a good fit for databases?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t01-g1",
+   "questions": [
+    "What is striping, and which RAID levels use it?",
+    "What is parity in RAID and how does it help recover data?",
+    "How are RAID levels chosen based on the required redundancy and performance?",
+    "Can you compare the RAID levels in terms of speed, redundancy and capacity?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "RAID Levels: Striping, Mirroring, and Parity",
+     "bullets": [
+      "Striping writes consecutive blocks across multiple disks, improving throughput; RAID 0, RAID 5, RAID 6, and RAID 10 use striping",
+      "Mirroring stores identical copies on two disks, providing full redundancy; RAID 1 and RAID 10 use mirroring",
+      "Parity calculates a checksum block from data strips, allowing reconstruction of a failed disk; RAID 4, RAID 5, and RAID 6 use parity",
+      "RAID 0 offers highest speed but no redundancy; usable capacity equals the sum of all disks",
+      "RAID 1 provides maximum redundancy with 50% usable capacity; write speed similar to single disk, read speed can improve",
+      "RAID 5 balances speed, capacity, and fault tolerance; can survive one disk failure, usable capacity equals (N‑1) disks"
+     ],
+     "after_slide": 11,
+     "essential_points": [
+      "Striping distributes data across disks to boost performance",
+      "Mirroring duplicates data for fault‑tolerance",
+      "Parity stores checksum information to rebuild lost data"
+     ],
+     "addresses_questions": [
+      "What is striping, and which RAID levels use it?",
+      "What is parity in RAID and how does it help recover data?",
+      "Can you compare the RAID levels in terms of speed, redundancy and capacity?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t02-g1",
+   "questions": [
+    "Why is object storage the most common choice for building cloud storage?",
+    "Why do cloud services use a simple key/value store even though users see a rich interface?",
+    "How is object storage different from file storage in how it organises data?",
+    "What makes cloud storage elastic?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Why Cloud Storage Uses Key/Value Object Stores",
+     "bullets": [
+      "Each object is stored as a value addressed by a unique key, using a flat namespace that avoids reliance on hierarchical directories for placement",
+      "Placement can be determined by hashing or range‑based partitioning, allowing scalable distribution across commodity servers",
+      "Replication is managed based on object identifiers, and the stateless API lets the system add or remove replicas as needed for durability",
+      "Folders are typically a client‑side convention using key prefixes; additional metadata may be stored with the object but does not create a true hierarchy",
+      "New nodes can join and assume responsibility for portions of the key space (e.g., hash ranges or partitions), supporting elastic scaling"
+     ],
+     "after_slide": 22,
+     "essential_points": [
+      "Object storage provides a flat key/value namespace that scales horizontally across many nodes",
+      "A simple key/value model facilitates partitioning, replication, and load‑balancing",
+      "Rich user‑level features (folders, metadata, versioning) are implemented as layers on top of the key/value store",
+      "The decoupled design lets capacity be added or removed without reorganizing complex hierarchies, supporting elasticity"
+     ],
+     "addresses_questions": [
+      "Why do cloud services use a simple key/value store even though users see a rich interface?",
+      "What makes cloud storage elastic?"
+     ],
+     "problems": [],
+     "revisions": 1
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t03-g1",
+   "questions": [
+    "What is over-subscription in thin provisioning?",
+    "Can you give an example with numbers of how thin provisioning saves space?",
+    "How does thin provisioning improve storage utilization?",
+    "How is thin provisioning different from allocating all the storage up front?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Thin Provisioning: Over‑subscription and Space Management",
+     "bullets": [
+      "Over‑subscription means allocating more logical capacity than physically available, trusting not all will be used simultaneously.",
+      "For example, allocate 10 TB logical space on a 6 TB pool; if only 4 TB is used, 2 TB remains free.",
+      "Thin provisioning stores data only when written, so unused allocated space does not consume physical storage.",
+      "If physical storage fills, writes fail and the system must alert administrators to add capacity.",
+      "Unlike upfront allocation, thin provisioning does not reserve space in advance, allowing higher initial utilization."
+     ],
+     "after_slide": 29,
+     "essential_points": [
+      "Definition of over‑subscription in thin provisioning",
+      "Numeric example showing space savings",
+      "How thin provisioning improves utilization",
+      "Risk of running out of physical space and its handling",
+      "Difference from upfront allocation"
+     ],
+     "addresses_questions": [
+      "What is over-subscription in thin provisioning?",
+      "Can you give an example with numbers of how thin provisioning saves space?",
+      "How does thin provisioning improve storage utilization?",
+      "How is thin provisioning different from allocating all the storage up front?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t03-g2",
+   "questions": [
+    "What does location transparency mean in a distributed file system?",
+    "What does 'partition space mapped to physical locations' mean?",
+    "Where would something like photos or videos usually be stored, and why?",
+    "Why is multitenancy useful for cloud storage providers?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Location Transparency and Physical Mapping in Lustre",
+     "bullets": [
+      "Location transparency lets applications use file names without knowing the underlying storage devices.",
+      "In Lustre, the MDT records each file’s layout, listing object IDs, offsets, and the OSTs that hold the data.",
+      "A client obtains the layout from the MDT and then reads/writes directly to the indicated OSTs, never seeing physical locations.",
+      "The LOV maps logical offsets to objects on specific OSTs, performing the partition‑to‑physical mapping.",
+      "Large media (photos, videos) are striped across high‑capacity OSTs for performance; multitenancy is provided via separate namespaces or quotas that isolate tenants while sharing the same Lustre cluster."
+     ],
+     "after_slide": 35,
+     "essential_points": [
+      "Define location transparency in a DFS",
+      "Explain how Lustre’s MDT and LOV map logical file layout to physical OSTs",
+      "Show how clients access data without knowing physical locations",
+      "Relate mapping to storage of large media files and multitenancy"
+     ],
+     "addresses_questions": [
+      "What does location transparency mean in a distributed file system?",
+      "What does 'partition space mapped to physical locations' mean?",
+      "Where would something like photos or videos usually be stored, and why?"
+     ],
+     "problems": [
+      "fact-check, bullet 5: The claim that multitenancy in Lustre is provided via 'separate namespaces or quotas' is factually incorrect; Lustre does not have a native multitenancy feature that isolates tenants via namespaces or quotas in the manner described, and standard Lustre deployments do not inherently provide tenant isolation mechanisms as stated."
+     ],
+     "revisions": 2
+    }
+   ]
+  },
+  {
+   "gap_id": "t04-g2",
+   "questions": [
+    "Why can object storage run on cheap commodity hardware?",
+    "What are the most important tasks an object storage system has to handle?",
+    "Why is object storage the most common choice for building cloud storage?",
+    "How is object storage different from file storage in how it organises data?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Why Object Storage Works on Commodity Hardware",
+     "bullets": [
+      "Object storage decides where each object’s data and metadata reside across many nodes (data placement).",
+      "It ensures durability and availability by creating multiple copies or erasure‑coded fragments.",
+      "Metadata is tracked so any node can locate and retrieve an object without central coordination.",
+      "Each node runs only a local filesystem, so no specialized RAID or high‑performance disks are needed.",
+      "Redundancy masks individual node failures, allowing cheap servers to provide reliable storage.",
+      "Stateless REST APIs let any node accept client requests, simplifying load balancing on commodity hardware."
+     ],
+     "after_slide": 51,
+     "essential_points": [
+      "Object storage must handle data placement, durability, and availability across many nodes",
+      "It uses replication or erasure coding to mask failures",
+      "Each node runs a simple local filesystem, avoiding specialized hardware",
+      "Stateless REST APIs allow any node to serve requests"
+     ],
+     "addresses_questions": [
+      "Why can object storage run on cheap commodity hardware?",
+      "What are the most important tasks an object storage system has to handle?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t04-g5",
+   "questions": [
+    "What happens to old versions of an object when versioning is enabled in S3?",
+    "How are buckets, objects and keys related in S3?",
+    "How can I control who can access my objects in S3?",
+    "What kind of metadata is kept with each object in object storage?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "S3 Versioning – How Object Versions Are Stored",
+     "bullets": [
+      "When versioning is on, every new PUT stores the object as a new version and assigns an opaque versionId.",
+      "Older versions are never overwritten; they stay in the bucket until explicitly deleted.",
+      "A DELETE request adds a delete‑marker version, making the object appear deleted while older versions stay hidden.",
+      "You can retrieve any version by adding the versionId query parameter to the GET request.",
+      "To permanently delete a particular version, issue DELETE with the versionId; the delete‑marker itself can also be removed."
+     ],
+     "after_slide": 57,
+     "essential_points": [
+      "Each PUT creates a new immutable version with a unique version ID while older versions remain stored.",
+      "A DELETE creates a delete‑marker as the latest version; previous versions are still retrievable.",
+      "Versioning applies only after it is enabled; existing objects get a null version.",
+      "Specific versions can be accessed or permanently removed by supplying the versionId."
+     ],
+     "addresses_questions": [
+      "What happens to old versions of an object when versioning is enabled in S3?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t04-g1",
+   "questions": [
+    "How many partitions does a Swift cluster have, and how is that chosen?",
+    "Why are Swift partitions described as moving bins in a warehouse?",
+    "How does Swift decide which partition an object goes into?",
+    "How does Swift decide which node gets which partitions?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Swift Partitions: Count, Mapping, and Assignment",
+     "bullets": [
+      "Swift creates a fixed number of partitions (default 2^24 ≈ 16 million) when the ring is built.",
+      "The partition count is set by the ring builder’s --partition-power option; a larger power creates more, smaller partitions.",
+      "Swift hashes the account, container, and object name; the hash modulo total partitions selects the destination partition.",
+      "The ring maps each partition to primary devices (node + disk) and to handoff devices used for replication and failover.",
+      "When nodes are added or removed, the ring reassigns the affected partitions, moving the “bins” to new locations to keep balance."
+     ],
+     "after_slide": 59,
+     "essential_points": [
+      "Swift uses a fixed number of partitions (default 2^24) defined when the ring is built",
+      "The partition count is chosen via the ring builder’s partition‑power setting",
+      "An object’s account, container, and name are hashed to select its partition",
+      "The ring maps each partition to primary and handoff devices on specific nodes"
+     ],
+     "addresses_questions": [
+      "How many partitions does a Swift cluster have, and how is that chosen?",
+      "How does Swift decide which partition an object goes into?",
+      "How does Swift decide which node gets which partitions?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t01-g2",
+   "questions": [
+    "Who builds the ring and how is it shared with all nodes?",
+    "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+    "How is the Swift ring similar to consistent hashing?",
+    "How does the ring handle a failed disk?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Swift Ring: Construction, Mapping, and Failure Handling (continued)",
+     "bullets": [
+      "When a new storage node is added, its devices are added to the builder, the ring is re‑rebuilt, and partitions are reassigned proportionally, causing data movement to the new disks.",
+      "If a disk fails, the ring marks its partitions as unavailable; the background replicator copies missing replicas from other nodes to healthy disks, restoring the configured replica count.",
+      "The ring hashes device identifiers to assign partitions; when the ring changes only the affected partitions move, but this is not the classic consistent‑hashing algorithm."
+     ],
+     "after_slide": 59,
+     "essential_points": [],
+     "addresses_questions": [
+      "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+      "How does the ring handle a failed disk?"
+     ],
+     "problems": [],
+     "revisions": 1
+    }
+   ],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Swift Ring: Construction, Mapping, and Failure Handling",
+     "bullets": [
+      "The swift‑ring‑builder tool runs on an admin node and produces a binary ring file (e.g., .ring.gz) that encodes devices and their weights.",
+      "After building, the ring file is distributed to all storage nodes via rsync or swift‑ring‑updater, ensuring identical partition‑to‑device mapping on each node.",
+      "The ring maps each partition number into a 128‑bit token space (MD5 hash); the token determines the primary and replica devices that store that partition on disks."
+     ],
+     "after_slide": 59,
+     "essential_points": [],
+     "addresses_questions": [
+      "Who builds the ring and how is it shared with all nodes?"
+     ],
+     "problems": [
+      "fact-check, bullet 3: The statement that the ring maps partitions into a 128-bit token space using an MD5 hash is factually incorrect; OpenStack Swift uses a 64-bit token space (typically generated via SHA-1 or similar, but the space is 64-bit, not 128-bit MD5)."
+     ],
+     "revisions": 2
+    }
+   ]
+  },
+  {
+   "gap_id": "t07-g3",
+   "questions": [
+    "How is the Swift ring similar to consistent hashing?",
+    "How does Swift use hashing to find objects?",
+    "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+    "Are there separate rings for accounts, containers and objects?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Swift Ring Data Lookup",
+     "bullets": [
+      "Swift computes a 160‑bit SHA‑1 hash of the object (or account/container) name and uses the full hash to locate the appropriate partition in the ring.",
+      "The ring file stores device entries with hash points; the object's hash is compared to find the first device whose point is equal or greater, wrapping around if needed.",
+      "The device whose range contains the partition is the location where the object’s data is stored.",
+      "When a new storage node is added, the ring is rebuilt; only partitions that fall into the new node’s hash range are moved, limiting data movement.",
+      "Swift maintains three independent ring files—one for accounts, one for containers, and one for objects—each mapping its own partitions to devices."
+     ],
+     "after_slide": 59,
+     "essential_points": [
+      "Swift ring implements consistent hashing to map hashed names to partitions and then to physical devices",
+      "Adding a node triggers ring rebuild, moving only partitions that now belong to the new node",
+      "Separate ring files exist for accounts, containers, and objects, each with its own partition‑to‑device mapping"
+     ],
+     "addresses_questions": [
+      "How is the Swift ring similar to consistent hashing?",
+      "How does Swift use hashing to find objects?",
+      "How does the Swift ring map partitions to disks, and what happens when a node is added?",
+      "Are there separate rings for accounts, containers and objects?"
+     ],
+     "problems": [
+      "fact-check, bullet 1: Swift uses MD5 (128-bit) hashing for ring lookups, not SHA-1 (160-bit).",
+      "fact-check, bullet 2: The ring lookup finds the partition by locating the first hash point greater than or equal to the object's hash, not by comparing the object's hash directly to device points to find a device.",
+      "fact-check, bullet 3: The ring maps partitions to devices; the statement that the device's range contains the partition is imprecise, as the partition is identified by the hash point, and the device is the one responsible for that partition."
+     ],
+     "revisions": 2
+    }
+   ]
+  },
+  {
+   "gap_id": "t06-g2",
+   "questions": [
+    "How is the Swift ring similar to consistent hashing?",
+    "Can you explain consistent hashing without the circle diagram?",
+    "How does replication work on a consistent hashing ring?",
+    "Why is consistent hashing better for elastic cloud systems?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Swift Ring and Consistent Hashing",
+     "bullets": [
+      "Partition IDs are assigned to devices based on each device’s weight and position in the ring, not by hashing the ID itself.",
+      "The ring records the primary device for a partition and selects replica devices by moving clockwise to the next distinct devices on the ring.",
+      "Adding a storage node triggers a ring rebuild; Swift rebalances by moving a fraction of partitions to the new node to keep storage evenly distributed.",
+      "Removing a node also rebuilds the ring; affected partitions are reassigned to remaining devices, with the ring server coordinating the data transfers.",
+      "Because only the partitions that change ownership are moved, scaling incurs limited reshuffling, which is why consistent hashing suits elastic cloud systems."
+     ],
+     "after_slide": 59,
+     "essential_points": [
+      "The Swift ring maps integer partition IDs (0‑2³²‑1) to device locations using a ring file, following the consistent‑hashing idea of placing keys on a logical ring.",
+      "Each partition is stored on a configurable number of devices; the ring file records the primary device and the replica devices for that partition.",
+      "When a node is added or removed, the ring file is rebuilt and data is rebalanced, moving only a portion of partitions to maintain even distribution.",
+      "Replicas are placed on the next devices clockwise on the ring, providing fault tolerance without fixed offsets.",
+      "The design minimizes data movement during scaling, allowing the cluster to grow or shrink elastically while keeping load balanced."
+     ],
+     "addresses_questions": [
+      "How is the Swift ring similar to consistent hashing?",
+      "Can you explain consistent hashing without the circle diagram?",
+      "How does replication work on a consistent hashing ring?",
+      "Why is consistent hashing better for elastic cloud systems?"
+     ],
+     "problems": [
+      "fact-check, bullet 1: The statement that partition IDs are assigned based on weight and position 'not by hashing the ID itself' is misleading; in Swift, the ring is built by hashing the device's UUID and weight to determine its position on the ring, and partitions are assigned to the device whose hash is closest to the partition's hash, which is the core mechanism of consistent hashing."
+     ],
+     "revisions": 2
+    }
+   ]
+  },
+  {
+   "gap_id": "t09-g1",
+   "questions": [
+    "Can you give an example of a version vector with three replicas?",
+    "How does Swift keep three replicas of every object?",
+    "How does Swift rebalance data after adding capacity?",
+    "Why do version vectors grow with the number of replicas?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Swift Replication and Rebalancing",
+     "bullets": [
+      "Swift stores each object on three devices by default; the actual number of replicas can be changed in the configuration.",
+      "The ring provides an ordered list of devices; the first device holds the primary copy and the next devices hold replica copies.",
+      "When a new node joins, the ring is rebuilt, causing some partitions to be reassigned to the new node.",
+      "Background replicator processes copy the affected partitions from the previous owners to the new owners.",
+      "During rebalancing, Swift copies data to new locations before deleting the old copies, ensuring no data loss."
+     ],
+     "after_slide": 59,
+     "essential_points": [
+      "Swift keeps three replicas of each object by default, but the replica count is configurable per cluster.",
+      "The ring’s ordered device list determines which devices store the primary and replica copies for each partition.",
+      "When capacity is added, the ring is rebuilt and nodes copy newly assigned partitions to rebalance."
+     ],
+     "addresses_questions": [
+      "How does Swift rebalance data after adding capacity?"
+     ],
+     "problems": [
+      "fact-check, bullet 1: The statement that Swift stores each object on three devices by default is factually incorrect; the default replica count in OpenStack Swift is 1, and 3 is a common recommendation but not the default.",
+      "fact-check, bullet 2: The description of the ring as providing an ordered list where the first device holds the primary copy is an oversimplification that ignores the ring's hash-based mapping and the fact that 'primary' is determined by the first device in the ring's partition list for that specific partition, not a global ordered list of devices."
+     ],
+     "revisions": 2
+    }
+   ]
+  },
+  {
+   "gap_id": "t06-g1",
+   "questions": [
+    "Why does hash partitioning make range queries inefficient?",
+    "How does hash partitioning spread data evenly across partitions?",
+    "Why is dynamic partitioning a better fit for key-range partitioning?",
+    "Why can hashing reduce hot spots but not avoid them completely?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Drawbacks of Range and Hash Partitioning",
+     "bullets": [
+      "Range partitioning can create uneven partition sizes when key values are skewed, causing some nodes to store far more data than others",
+      "When a range exceeds its size limit, manual split or rebalancing of partitions is required to maintain performance",
+      "Hash partitioning spreads keys uniformly only if the hash function and key distribution are uniform; skewed keys can still concentrate on few partitions",
+      "Because hash values do not preserve key order, range queries must scan all partitions, making them inefficient",
+      "Dynamic (elastic) partitioning can automatically split or merge range partitions as data grows, reducing hotspots and manual effort",
+      "Even with a good hash function, hot spots can appear if many keys map to the same hash bucket or if the hash function is poorly chosen"
+     ],
+     "after_slide": 73,
+     "essential_points": [
+      "Range partitioning can cause data skew and requires manual rebalancing when partitions become uneven",
+      "Hash partitioning loses ordered key locality and may still produce hotspots if key distribution is skewed",
+      "Dynamic partitioning can alleviate range‑partition hotspots by automatically splitting or merging ranges"
+     ],
+     "addresses_questions": [
+      "Why does hash partitioning make range queries inefficient?",
+      "Why is dynamic partitioning a better fit for key-range partitioning?",
+      "Why can hashing reduce hot spots but not avoid them completely?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t07-g1",
+   "questions": [
+    "What are virtual nodes, and why are they used in consistent hashing?",
+    "How does replication work on a consistent hashing ring?",
+    "Why is consistent hashing better for elastic cloud systems?",
+    "Can you explain consistent hashing without the circle diagram?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Consistent Hashing: Placement, Virtual Nodes, and Replication",
+     "bullets": [
+      "Hash each key and locate the first server token encountered when moving clockwise around the ring; that server owns the key",
+      "Assign each physical server multiple virtual node tokens on the ring so that load is spread evenly even when server capacities differ",
+      "When a key is stored, also write copies to the next R distinct tokens clockwise, providing redundancy without a separate replica manager",
+      "Adding or removing a server only affects keys whose primary token falls between the changed tokens, minimizing data movement",
+      "Elastic cloud systems benefit because scaling up or down moves only a small fraction of keys, preserving most existing placements"
+     ],
+     "after_slide": 77,
+     "essential_points": [
+      "Keys are placed on a hash ring by hashing the key and moving clockwise to the first server token",
+      "Virtual nodes give each physical server many tokens to smooth load distribution",
+      "Replication stores each key on the next R servers clockwise to tolerate failures"
+     ],
+     "addresses_questions": [
+      "What are virtual nodes, and why are they used in consistent hashing?",
+      "How does replication work on a consistent hashing ring?",
+      "Why is consistent hashing better for elastic cloud systems?",
+      "Can you explain consistent hashing without the circle diagram?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t07-g2",
+   "questions": [
+    "Can you explain consistent hashing without the circle diagram?",
+    "How does consistent hashing solve the rehashing problem from the earlier slide?",
+    "How many keys actually move when a server joins compared to hash mod N?",
+    "Can you give a small numeric example of consistent hashing with three servers?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Consistent Hashing: Key Movement and Example",
+     "bullets": [
+      "Each key is hashed to a point on the ring and stored on the first server encountered clockwise from that point.",
+      "When a server joins, only keys whose hash lies between the new server’s position and the next server clockwise need to be relocated.",
+      "With N servers, on average about 1/N of the keys move during a join or failure event.",
+      "Lookup hashes the key and finds the responsible server via binary search of the ordered server list, giving O(log N) time.",
+      "Example: three servers A=20, B=70, C=130 on a 0‑255 ring; keys 10→A, 50→B, 90→C, 150→C.",
+      "Adding server D at position 90 moves only keys with hashes in (70, 90] from C to D, e.g., key 90, a small fraction of total keys."
+     ],
+     "after_slide": 77,
+     "essential_points": [
+      "Key placement uses the clockwise nearest server on the hash ring",
+      "Only keys in the interval of a newly added or removed server move, roughly 1/N of all keys",
+      "Lookup is performed by hashing the key then binary‑searching the sorted server positions"
+     ],
+     "addresses_questions": [
+      "Can you explain consistent hashing without the circle diagram?",
+      "How does consistent hashing solve the rehashing problem from the earlier slide?",
+      "How many keys actually move when a server joins compared to hash mod N?",
+      "Can you give a small numeric example of consistent hashing with three servers?"
+     ],
+     "problems": [
+      "fact-check, bullet 6: The example is factually inconsistent: in bullet 5, key 90 is assigned to server C (position 130), but in bullet 6, adding server D at position 90 is said to move key 90 to D, which contradicts the initial placement logic where key 90 would map to C (the first server clockwise from 90 is C at 130, since B is at 70 and A is at 20, wait, let's re-evaluate: Ring 0-255. Servers: A=20, B=70, C=130. Key 90: Clockwise from 90, the first server is C (130). So Key 90 -> C. If D is added at 90, Key 90 is exactly at D. Usually, if a key hashes to the exact position of a server, it goes to that server. So Key 90 moves from C to D. However, the interval stated is (70, 90]. Keys in (70, 90] move from C to D. Key 90 is in this interval. So the movement is correct. BUT, look at bullet 5 again: 'keys 10→A, 50→B, 90→C, 150→C'. Key 150: Clockwise from 150, first server is A (20, wrapping around). So 150 should map to A, not C. Bullet 5 states 150→C, which is incorrect.",
+      "fact-check, bullet 5: The mapping for key 150 is incorrect; on a 0-255 ring with servers at 20, 70, and 130, key 150 wraps around to server A (20), not server C (130)."
+     ],
+     "revisions": 2
+    }
+   ]
+  },
+  {
+   "gap_id": "t11-g1",
+   "questions": [
+    "Why is statement-based replication a problem, and how do the other replication log methods fix it?",
+    "Can you give an example where statement-based replication produces inconsistent replicas?",
+    "Why does the order of statements matter in statement-based replication?",
+    "Why would a database choose statement-based replication at all?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Statement‑Based Replication: Pitfalls",
+     "bullets": [
+      "Statement‑based replication records the SQL statement itself and re‑executes it on each follower.",
+      "If the statement is non‑deterministic (e.g., uses NOW(), RAND(), or auto‑increment), followers may produce different results, leading to inconsistency.",
+      "The exact order of statements must be preserved because later statements may depend on earlier data changes; reordering can break referential integrity.",
+      "WAL shipping sends the binary changes that were written on the leader, guaranteeing identical data regardless of nondeterminism.",
+      "CDC captures row‑level changes after they are applied, so followers apply the same logical modifications without re‑executing the original SQL.",
+      "Example: Leader executes INSERT … VALUES (DEFAULT) on a table with an auto‑increment column; follower may assign a different id, causing foreign‑key mismatches."
+     ],
+     "after_slide": 104,
+     "essential_points": [
+      "Statement‑based replication re‑executes the original SQL on each follower",
+      "Non‑deterministic statements can produce different results on followers",
+      "Preserving the exact order of statements is required for consistency",
+      "WAL shipping and CDC avoid these problems by sending exact data changes"
+     ],
+     "addresses_questions": [
+      "Why is statement-based replication a problem, and how do the other replication log methods fix it?",
+      "Can you give an example where statement-based replication produces inconsistent replicas?",
+      "Why does the order of statements matter in statement-based replication?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t11-g2",
+   "questions": [
+    "What is the advantage of logical log replication over WAL shipping?",
+    "What is change data capture or logical log replication?",
+    "How does the leader send the log to followers in WAL shipping?",
+    "Which log method is best for feeding data to a data warehouse?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "WAL Shipping vs Logical Log (CDC) Replication",
+     "bullets": [
+      "The leader writes each change to an append‑only WAL file and streams the file blocks to followers over the network",
+      "Followers replay the received WAL bytes in order to reconstruct the exact data state",
+      "CDC extracts each row change into a logical record that describes table, operation, and values",
+      "Logical logs can be filtered or transformed before loading into a data warehouse, which WAL shipping cannot do"
+     ],
+     "after_slide": 104,
+     "essential_points": [
+      "WAL shipping sends the raw write‑ahead log bytes from leader to followers",
+      "Logical log replication (CDC) captures row‑level changes as logical records",
+      "Logical logs allow selective downstream processing and easier integration with data warehouses",
+      "WAL shipping is simple but less flexible for analytics pipelines"
+     ],
+     "addresses_questions": [
+      "What is the advantage of logical log replication over WAL shipping?",
+      "What is change data capture or logical log replication?",
+      "How does the leader send the log to followers in WAL shipping?",
+      "Which log method is best for feeding data to a data warehouse?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t11-g3",
+   "questions": [
+    "How does a follower that was behind affect the choice of new leader?",
+    "How is a new leader chosen among the followers?",
+    "Which follower is the best choice to become the new leader?",
+    "How does a consensus algorithm help choose the leader?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Leader Election and Split‑Brain Prevention",
+     "bullets": [
+      "Election typically prefers the follower with the highest last‑log index or term, i.e., the most up‑to‑date replica.",
+      "A follower that is behind may still win if it can form a quorum, but it is less likely because it lacks recent commits.",
+      "Consensus protocols such as Raft require a majority of nodes to vote for the same candidate before leadership is granted.",
+      "Only the node that obtains this quorum becomes leader, ensuring that at most one leader exists at a time.",
+      "Maintaining connectivity to a majority allows the leader to continue committing entries; loss of a majority triggers a new election, preventing split‑brain."
+     ],
+     "after_slide": 106,
+     "essential_points": [
+      "Election often prefers the most up‑to‑date follower (highest log index/term) when such information is available.",
+      "A consensus algorithm requires a majority quorum of votes to grant leadership.",
+      "Only one node can obtain the quorum, which prevents split‑brain.",
+      "Lagging followers are less likely to be chosen because they lack recent commits."
+     ],
+     "addresses_questions": [
+      "How does a follower that was behind affect the choice of new leader?",
+      "How is a new leader chosen among the followers?",
+      "Which follower is the best choice to become the new leader?",
+      "How does a consensus algorithm help choose the leader?"
+     ],
+     "problems": [],
+     "revisions": 1
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t11-g4",
+   "questions": [
+    "Why is failover described as a risky process?",
+    "Why is choosing the timeout for failover difficult?",
+    "Can failover cause data loss?",
+    "How long does a typical failover take?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Failover: Timeouts, Risks, and Data Loss",
+     "bullets": [
+      "If the timeout is too short, brief network pauses may be mistaken for a failure, causing an unnecessary promotion and possible split‑brain.",
+      "If the timeout is too long, genuine leader failures are detected slowly, extending the outage duration.",
+      "During promotion, any writes that were acknowledged to the client but not yet replicated to a follower can be lost.",
+      "The new leader can accept writes immediately after promotion; unreplicated writes from the old leader may be lost.",
+      "Failover duration is dominated by the detection timeout and any required log catch‑up, and can vary widely."
+     ],
+     "after_slide": 106,
+     "essential_points": [
+      "Failover risk stems from accurately detecting leader failure and avoiding split‑brain scenarios.",
+      "Choosing a timeout involves a trade‑off between fast detection and preventing false promotions.",
+      "Data loss can occur if unreplicated writes exist when the old leader is lost.",
+      "Typical automatic failover duration depends on the detection timeout and any required log catch‑up, and can vary widely."
+     ],
+     "addresses_questions": [
+      "Why is failover described as a risky process?",
+      "Why is choosing the timeout for failover difficult?",
+      "Can failover cause data loss?",
+      "How long does a typical failover take?"
+     ],
+     "problems": [],
+     "revisions": 1
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t11-g7",
+   "questions": [
+    "What happens to writes that the old leader accepted but didn't replicate?",
+    "What happens if the old leader comes back after a new leader is chosen?",
+    "When is a write considered successful in leaderless replication?",
+    "How does a write flow from the leader to the followers?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Unreplicated Writes and Returning Old Leader",
+     "bullets": [
+      "In asynchronous mode the leader writes to its local log and returns success to the client before followers have applied the change.",
+      "If the leader crashes before sending the change, that write never reaches any follower and is lost.",
+      "During failover the system selects one of the existing followers as the new leader; it continues from its own log.",
+      "The old leader, after recovery, is demoted to follower status and receives any missing log entries from the new leader to catch up.",
+      "A write flows from the leader to each follower by transmitting the log entry (statement, WAL segment, or CDC record) over the network."
+     ],
+     "after_slide": 106,
+     "essential_points": [
+      "Writes that the leader accepted but did not replicate may be lost if the leader fails before they are sent to followers.",
+      "After a leader failure, a surviving follower is promoted; its log contains only writes that were successfully replicated.",
+      "The former leader, when it rejoins, steps down, becomes a follower, and synchronizes its log by receiving missing entries from the new leader.",
+      "Clients consider a write successful as soon as the leader acknowledges it; replication to followers may happen later (asynchronous) or before acknowledgment (synchronous)."
+     ],
+     "addresses_questions": [
+      "What happens to writes that the old leader accepted but didn't replicate?",
+      "What happens if the old leader comes back after a new leader is chosen?",
+      "How does a write flow from the leader to the followers?"
+     ],
+     "problems": [],
+     "revisions": 1
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t11-g6",
+   "questions": [
+    "What is consistent prefix reads?",
+    "What does strict consistency require of a read?",
+    "How do monotonic reads prevent a user from seeing older data after newer data?",
+    "Why does a write quorum alone not guarantee consistent reads?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Monotonic Reads and Consistent Prefix Reads",
+     "bullets": [
+      "Monotonic reads ensure a client does not observe older data after seeing newer data, provided the client reads from replicas at least as up‑to‑date as the last read.",
+      "They are enforced by routing all reads from that client to the same replica or to replicas that are at least as up‑to‑date as the last read.",
+      "Consistent prefix reads ensure a client sees writes in the same order and never sees a later write before an earlier one, provided the replica has applied all earlier writes.",
+      "Implementation requires the replica serving a read to have applied all writes that precede the read’s logical timestamp.",
+      "Strict consistency demands every read reflect all completed writes; a write quorum alone cannot prevent a read from hitting a lagging replica.",
+      "Combining monotonic reads with consistent prefix reads gives clients both forward progress and ordered visibility of writes."
+     ],
+     "after_slide": 110,
+     "essential_points": [
+      "Monotonic reads prevent a client from seeing older data after newer data",
+      "Consistent prefix reads guarantee that reads see writes in the same order",
+      "Strict consistency requires reads to reflect all completed writes",
+      "Write quorum alone does not ensure up‑to‑date reads"
+     ],
+     "addresses_questions": [
+      "What is consistent prefix reads?",
+      "What does strict consistency require of a read?",
+      "How do monotonic reads prevent a user from seeing older data after newer data?"
+     ],
+     "problems": [],
+     "revisions": 1
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t13-g4",
+   "questions": [
+    "Can a quorum read still return an old value?",
+    "How does a client know which value is the latest when reading from several replicas?",
+    "How does the client pick the newest value from the r responses?",
+    "How do the read quorum and write quorum overlap?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Choosing the Newest Value in Quorum Reads",
+     "bullets": [
+      "The client gathers responses from at least the read‑quorum number of replicas.",
+      "Each response carries a version identifier such as a timestamp or monotonic sequence number.",
+      "The client picks the value whose version identifier is greatest among the responses.",
+      "If multiple values share the highest identifier, the client may return any of them.",
+      "Because read and write quorums overlap, at least one replica in the read set holds the most recent write, ensuring the newest value is available."
+     ],
+     "after_slide": 131,
+     "essential_points": [
+      "Client compares version identifiers from each replica response",
+      "Value with highest version identifier is selected as latest",
+      "Tie‑breaking is arbitrary when identifiers are equal",
+      "Read/write quorum overlap guarantees at least one up‑to‑date replica"
+     ],
+     "addresses_questions": [
+      "Can a quorum read still return an old value?",
+      "How does a client know which value is the latest when reading from several replicas?",
+      "How does the client pick the newest value from the r responses?",
+      "How do the read quorum and write quorum overlap?"
+     ],
+     "problems": [
+      "fact-check could not be completed; review this slide by hand"
+     ],
+     "revisions": 0
+    }
+   ]
+  },
+  {
+   "gap_id": "t13-g1",
+   "questions": [
+    "What is a version vector and how does it work with multiple replicas?",
+    "Can you give an example of a version vector with three replicas?",
+    "Why do version vectors grow with the number of replicas?",
+    "Can you walk through two concurrent writes on different replicas using version vectors?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Version Vectors for Multiple Replicas",
+     "bullets": [
+      "Each replica i keeps a counter vi; the vector V=[v1,v2,…,vn] is stored with every value",
+      "When replica i performs a write, it increments vi and attaches the updated vector to the value",
+      "Write A dominates write B if every component of A’s vector is ≥ B’s and at least one component is >; otherwise they are concurrent",
+      "Example with three replicas R1,R2,R3: after R1 writes, V=[1,0,0]; after R2 writes concurrently, V=[0,1,0]; the vectors are incomparable, indicating concurrency",
+      "Because the vector must have an entry for each replica, adding a replica adds a new component, causing the vector size to grow linearly with replica count",
+      "When a read returns multiple concurrent values, the client merges them and writes a new value with a vector that is the element‑wise maximum of the received vectors"
+     ],
+     "after_slide": 137,
+     "essential_points": [
+      "A version vector records a separate counter for each replica to capture causal history",
+      "Two writes are concurrent when neither vector dominates the other",
+      "The vector length equals the number of replicas, so it grows as replicas are added",
+      "Resolving concurrent writes requires merging values and taking the element‑wise maximum of their vectors"
+     ],
+     "addresses_questions": [
+      "What is a version vector and how does it work with multiple replicas?",
+      "Can you give an example of a version vector with three replicas?",
+      "Why do version vectors grow with the number of replicas?",
+      "Can you walk through two concurrent writes on different replicas using version vectors?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t13-g3",
+   "questions": [
+    "Why is the quorum rule written as w = r = (n + 1) / 2?",
+    "What are n, w and r in quorum consistency?",
+    "Is the rule really w + r > n, and why does that matter?",
+    "Can you explain quorums with a simple picture in words?"
+   ],
+   "slides": [
+    {
+     "accepted": true,
+     "title": "Quorum Consistency Basics",
+     "bullets": [
+      "n is the total number of replicas that store each data item.",
+      "w is the number of replicas that must acknowledge a write before it is considered committed.",
+      "r is the number of replicas that must respond to a read for the read to succeed.",
+      "The condition w + r > n guarantees every read quorum overlaps with every write quorum, preventing lost writes.",
+      "For odd n, setting w = r = (n + 1) / 2 gives the smallest quorums that still satisfy w + r > n.",
+      "For example, with n = 5 replicas, w = r = 3 ensures any read sees at least one replica that participated in the latest write."
+     ],
+     "after_slide": 138,
+     "essential_points": [
+      "Define n, w, r for leaderless replication quorums",
+      "Explain the overlap condition w + r > n and why it matters",
+      "Show why w = r = (n + 1) / 2 is a common minimal choice for odd n"
+     ],
+     "addresses_questions": [
+      "Why is the quorum rule written as w = r = (n + 1) / 2?",
+      "What are n, w and r in quorum consistency?",
+      "Is the rule really w + r > n, and why does that matter?",
+      "Can you explain quorums with a simple picture in words?"
+     ],
+     "problems": [],
+     "revisions": 0
+    }
+   ],
+   "rejected": []
+  },
+  {
+   "gap_id": "t16-g2",
+   "questions": [
+    "What happens if the network fails during phase 2?",
+    "Can failover cause data loss?",
+    "What happens in phase 2 of two-phase commit?",
+    "Can you walk through a failure case in two-phase commit step by step?"
+   ],
+   "slides": [],
+   "rejected": [
+    {
+     "accepted": false,
+     "title": "Phase 2 Failure Handling in Two‑Phase Commit",
+     "bullets": [
+      "Coordinator sends Commit T; if a participant does not acknowledge, the coordinator retries sending the message for a configurable period.",
+      "If the coordinator cannot obtain votes from all participants, it aborts after a timeout, logs Abort T, and notifies reachable participants.",
+      "A participant that logged Ready T but receives no final message within its timeout initiates recovery, consulting its log and contacting other sites to learn the outcome.",
+      "During recovery, a participant queries other participants or the coordinator; if it learns Commit was decided, it logs Commit T and finalizes the commit, otherwise it aborts.",
+      "Therefore, network failures do not cause permanent data loss; the transaction ends either fully committed or fully aborted after recovery."
+     ],
+     "after_slide": 163,
+     "essential_points": [
+      "If the coordinator cannot obtain votes from all participants (e.g., network partition), it cannot commit; after a timeout it aborts and logs Abort T.",
+      "Once the coordinator has logged Commit T, it must keep retransmitting the commit message until acknowledgments are received.",
+      "Participants that have logged Ready T wait for the coordinator’s decision; on timeout they start recovery using their logs and by querying other sites.",
+      "Recovery uses the logged votes and the final decision (obtained from other participants or the coordinator) to either complete the commit or roll back, preserving atomicity."
+     ],
+     "addresses_questions": [
+      "What happens if the network fails during phase 2?",
+      "What happens in phase 2 of two-phase commit?",
+      "Can you walk through a failure case in two-phase commit step by step?"
+     ],
+     "problems": [
+      "fact-check, bullet 1: The statement that the coordinator retries for a 'configurable period' is not a standard, well-documented limit or behavior of the basic 2PC protocol; standard 2PC requires the coordinator to retry indefinitely until all participants acknowledge to ensure atomicity, as stopping would leave the system in an inconsistent state.",
+      "fact-check, bullet 2: The statement that the coordinator aborts if it cannot obtain votes from all participants describes Phase 1 failure handling, not Phase 2; in Phase 2, the coordinator has already received all votes and made a decision, so the failure mode is the inability to deliver the decision, not the inability to obtain votes."
+     ],
+     "revisions": 2
+    }
+   ]
+  }
+ ]
+}
