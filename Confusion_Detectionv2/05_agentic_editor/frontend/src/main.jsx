@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { ArrowDownToLine, ArrowRight, Check, CheckCircle2, ChevronDown, CircleDashed, ChevronLeft, ChevronRight, CircleAlert, Clock3, FileText, Layers3, Loader2, Maximize2, Play, Search, ShieldCheck, SlidersHorizontal, Square, Terminal, X, Monitor, Sun, Moon } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Check, CheckCircle2, ChevronDown, CircleDashed, ChevronLeft, ChevronRight, CircleAlert, Clock3, FileText, Layers3, Loader2, Maximize2, Pencil, Play, Search, ShieldCheck, SlidersHorizontal, Square, Terminal, X, Monitor, Sun, Moon } from 'lucide-react';
 import '@fontsource-variable/inter';
 import './styles.css';
 
@@ -12,17 +12,26 @@ const reviewNotes = item => [...(item?.problems || []), ...(item?.notes || []).m
 const questionKey = q => { let h = 0; for (const c of q) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 const textKey = edit => { let h = 0; for (const c of `${edit.title}\n${(edit.bullets || []).join('\n')}`) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 
-// A reviewer's correction of a suggestion's wording, one bullet per line. Plain checks run again on save.
+// A reviewer's correction of a suggestion's wording, one bullet per line. On save the
+// plain checks run again and the fact-check model checks the new wording (a few seconds).
 function EditText({ edit, busy, onSave }) {
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState(edit.title || '');
   const [text, setText] = useState((edit.bullets || []).join('\n'));
   const adding = edit.operation === 'insert_slide_after';
-  if (!open) return <button className="button ghost" disabled={busy} onClick={() => { setTitle(edit.title || ''); setText((edit.bullets || []).join('\n')); setOpen(true); }}>Edit text</button>;
-  return <form className="edit-text" aria-label="Edit suggestion text" onSubmit={async e => { e.preventDefault(); if (await onSave(edit, adding ? title : edit.title, text.split('\n').map(b => b.trim()).filter(Boolean)) !== false) setOpen(false); }}>
-    {adding && <label>Title<input value={title} maxLength={120} onChange={e => setTitle(e.target.value)}/></label>}
-    <label>Bullets, one per line<textarea rows={Math.max(4, text.split('\n').length + 1)} value={text} onChange={e => setText(e.target.value)}/></label>
-    <div className="row"><button type="button" className="button ghost" onClick={() => setOpen(false)}>Cancel</button><button type="submit" className="button primary" disabled={busy}>Save text</button></div>
+  if (!open) return <button className="button secondary edit-text-button" disabled={busy} onClick={() => { setTitle(edit.title || ''); setText((edit.bullets || []).join('\n')); setOpen(true); }}><Pencil size={14}/>Edit text</button>;
+  async function submit(e) {
+    e.preventDefault();
+    setSaving(true);
+    try { if (await onSave(edit, adding ? title : edit.title, text.split('\n').map(b => b.trim()).filter(Boolean)) !== false) setOpen(false); }
+    finally { setSaving(false); }
+  }
+  return <form className="edit-text" aria-label="Edit suggestion text" aria-busy={saving} onSubmit={submit}>
+    {adding && <label>Title<input value={title} maxLength={120} disabled={saving} onChange={e => setTitle(e.target.value)}/></label>}
+    <label>Bullets, one per line<textarea rows={Math.max(4, text.split('\n').length + 1)} value={text} disabled={saving} onChange={e => setText(e.target.value)}/></label>
+    <div className="row"><button type="button" className="button ghost" disabled={saving} onClick={() => setOpen(false)}>Cancel</button><button type="submit" className="button primary" disabled={busy || saving}>{saving ? <><Loader2 size={14} className="spin"/>Fact-checking…</> : 'Save and fact-check'}</button></div>
+    {saving && <p className="muted small" role="status">Checking the new wording against the deck and the reference documents. This takes a few seconds.</p>}
   </form>;
 }
 
@@ -257,7 +266,7 @@ function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, run
     const location = adding ? `New slide after original slide ${edit.after_slide_id + 1}` : `Changes on original slide ${edit.after_slide_id + 1}`;
     return <section className={`question-change ${edit.decision === 'approved' ? 'approved-change' : ''}`} key={edit.id} aria-label={`Change for question: ${edit.title || location}`}>
       <div className="question-change-header"><div><strong>{location}</strong><p>{edit.title || 'Additional explanation'}</p></div><Badge tone={edit.decision === 'approved' ? 'success' : edit.decision === 'rejected' ? 'neutral' : 'warning'}>{edit.decision === 'approved' ? 'Approved for export' : edit.decision === 'rejected' ? 'Set aside' : 'Needs approval'}</Badge></div>
-      <div className="question-change-body"><SlideImage src={`/api/proposals/${edit.id}/image?v=${textKey(edit)}`} title={edit.title || location} fallback={<div className="text-slide"><h3>{edit.title}</h3><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul></div>}/><div className="question-change-text"><h4>What changes</h4><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>{reviewNotes(edit).length > 0 && <details><summary>Review notes ({reviewNotes(edit).length})</summary><ul>{reviewNotes(edit).map((problem, i) => <li key={i}>{problem}</li>)}</ul></details>}<CheckedSources sources={edit.sources}/>{edit.edited_by_reviewer && <p className="edited-flag">Text edited by the reviewer</p>}<EditText edit={edit} busy={busy} onSave={onEditText}/></div></div>
+      <div className="question-change-body"><SlideImage src={`/api/proposals/${edit.id}/image?v=${textKey(edit)}`} title={edit.title || location} fallback={<div className="text-slide"><h3>{edit.title}</h3><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul></div>}/><div className="question-change-text"><h4>What changes</h4><ul>{edit.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>{reviewNotes(edit).length > 0 && <details><summary>Review notes ({reviewNotes(edit).length})</summary><ul>{reviewNotes(edit).map((problem, i) => <li key={i}>{problem}</li>)}</ul></details>}<CheckedSources sources={edit.sources}/>{edit.edited_by_reviewer && <p className="edited-flag">Text edited by the reviewer · {edit.fact_checked ? (edit.problems?.length ? 'the fact-check found a problem' : 'fact-checked, no blocking finding') : 'not re-checked by the model'}</p>}<EditText edit={edit} busy={busy} onSave={onEditText}/></div></div>
       <div className="card-foot"><button className="button secondary" onClick={() => onSelect(edit)}>View in topic slide order <ArrowRight size={14}/></button><div className="row">{edit.decision !== 'pending' && <button className="button ghost" disabled={busy} onClick={() => onDecide(edit, 'pending')}>Clear decision</button>}<button className="button primary" disabled={busy || edit.decision === 'approved'} onClick={() => onDecide(edit, 'approved')}><Check size={14}/>{edit.decision === 'approved' ? 'Approved' : 'Approve this change'}</button></div></div>
     </section>;
   }
@@ -391,7 +400,11 @@ function App() {
     try {
       const updated = await api(`/proposals/${proposal.id}/text`, { method: 'POST', body: JSON.stringify({ title, bullets }) });
       setProposals(old => old.map(p => p.id === proposal.id ? { ...p, ...updated } : p));
-      setNotice('Text saved. The plain checks passed; the new wording was not re-checked by the model.');
+      if (updated.fact_checked && updated.problems?.length) {
+        setError(`Text saved, but the fact-check found a problem: ${updated.problems[0]}${proposal.decision === 'approved' ? ' The change is no longer approved; correct it and approve it again.' : ''}`);
+      } else {
+        setNotice(updated.fact_checked ? 'Text saved and fact-checked: no blocking finding.' : 'Text saved. The plain checks passed; the model was not available, so the new wording was not fact-checked.');
+      }
       return true;
     } catch (e) { setError(e.message); return false; }
   }

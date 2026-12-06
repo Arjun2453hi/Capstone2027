@@ -15,10 +15,15 @@ is never written to.
 2. **Check** (`src/checker.py`, plain code): anchor inside the topic,
    length limits, no advice-to-the-instructor, cited questions must be
    the topic's own, ≤ 80% word overlap with the anchor slide.
-3. **Fact-check** (`src/verifier.py`, second LLM call): the slides around
-   the insertion point + the proposed slide → contradictions, wrong
-   statements, invented numbers. Any finding, or a failed call, blocks
-   automatic acceptance.
+3. **Fact-check** (`src/verifier.py`, second LLM call, ideally a model from
+   another family -- `OPENROUTER_VERIFIER_MODEL_NAME` /
+   `EDITOR_VERIFIER_MODEL_NAME`): the slides around the insertion point,
+   reference passages (`src/references.py`, the deck's 66 trusted documents:
+   man pages, Docker/Kubernetes/storage docs, Wikipedia) and the proposed
+   slide → contradictions, wrong statements, invented numbers. A wrong
+   statement, an unanswered cited question or a failed call blocks
+   automatic acceptance; coverage, unverified and minor findings are
+   advisory notes.
 4. **Apply** (`src/applier.py`, python-pptx, no LLM): new slide after its
    anchor, header (banner, orange title, rule) copied from the nearest
    standard slide, inserted into both copies of the duplicated lecture
@@ -29,13 +34,17 @@ structured fields, and tested code writes the file.
 
 ## Running
 
+    python 05_agentic_editor/serve.py --port 8765   # the Lecture Workspace (React + FastAPI), the demo
     python 05_agentic_editor/run_editor.py --topic-ids 6 12 20 --plan-only
     python 05_agentic_editor/run_editor.py --apply-plan 05_agentic_editor/output/edit_plan.json
-    streamlit run 05_agentic_editor/app.py        # the live demo
 
-The editor model defaults to `openai/gpt-oss-120b`
-(`GROQ_EDITOR_MODEL_NAME` overrides it), separate from the pipeline-wide
-`GROQ_MODEL_NAME`.
+`app.py` (Streamlit) is the earlier demo, kept but no longer the main UI.
+See README.md for the workspace and DEMO.md for the demo script.
+
+Provider: OpenRouter when `OPENROUTER_API_KEY` is set, else Groq
+(`LLM_PROVIDER` forces one). The writer defaults to `openai/gpt-oss-120b`
+(`OPENROUTER_EDITOR_MODEL_NAME` / `GROQ_EDITOR_MODEL_NAME` override it);
+the fact-check model is set separately (above).
 
 ## Self-correction (`src/revise.py`)
 
@@ -63,13 +72,34 @@ less on the 8k tokens/minute limit.
   own namespace technology"; namespaces are a Linux kernel feature. A
   correct slide contradicting it was blocked for contradicting the deck.
 
-## Pre-checked results for the demo
+## Lecture Workspace (`serve.py`, `src/web_api.py`, `frontend/`)
 
-`output/reviewed_suggestions.json` holds the final run's suggestions and
-repairs after reading every one. The demo loads it by default (instant,
-no API key or rate limit); its sidebar switch generates live instead.
-`output/cc-unit2-slides.edited.pptx` is the deck with all of them
-applied: 288 -> 311 slides, 5 broken originals hidden.
+FastAPI serves the built React app and a local API; state (proposals,
+decisions, runs, events) is SQLite in `decks/<deck>/editor/workspace/`.
+Writes need the `X-Workspace-Token` from `GET /api/workspace`; the CSP
+allows no inline scripts. Live runs go through a one-worker queue
+(`MAX_CONCURRENT_RUNS`, `MAX_QUEUED_RUNS`); nothing reaches a deck until a
+person approves it and exports (`POST /api/apply`), always to a copy.
+
+A reviewer can correct a suggestion's wording (`POST
+/api/proposals/{id}/text`): the plain checks run again, then the
+fact-check model on the new wording. A blocking finding sets an approved
+change back to pending; without model access the text is saved and marked
+not re-checked (`fact_checked: false`).
+
+Frontend checks, with the server running: `npm run test:e2e` (smoke),
+`npm run demo-check` (the DEMO.md flow, every number against the API),
+`npm run a11y` (axe WCAG A/AA, both themes).
+
+## Current reviewed state (cc-unit2)
+
+15 approved slides cover all 11 topics with gaps (19 questions); 13 drafts
+are set aside, several because the fact-check caught an error. All 15
+approved slides were re-fact-checked with their final wording: no blocking
+finding. `decks/cc-unit2/editor/final_change_log.json` lists them; the
+export is 288 -> 312 slides (the duplicated containers lecture gets its
+slides in both copies). `output/reviewed_suggestions.json` is the older
+pre-checked set the Streamlit demo loads.
 
 ## Adding to existing slides
 

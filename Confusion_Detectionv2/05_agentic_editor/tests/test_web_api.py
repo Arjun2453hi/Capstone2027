@@ -287,19 +287,64 @@ def test_teacher_question_ids_match_the_evaluation_splits():
         assert question_id(q) == eval_question_id(q)
 
 
-def test_a_reviewer_can_correct_a_suggestions_wording_and_plain_checks_run_again(client):
-    row = next(p for p in client.get("/api/proposals").json() if p["operation"] == "insert_slide_after")
-    before = client.get(f"/api/proposals/{row['id']}/image").content
-    bullets = row["bullets"][:-1] + ["A corrected final point, worded precisely for students."]
-    saved = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": bullets})
-    assert saved.status_code == 200, saved.text
-    body = saved.json()
-    assert body["bullets"] == bullets and body["edited_by_reviewer"] and body["original"]["bullets"] == row["bullets"]
-    assert any("edited by the reviewer" in n for n in body["notes"]) and body["accepted"] and body["problems"] == []
-    stored = next(p for p in client.get("/api/proposals").json() if p["id"] == row["id"])
-    assert stored["bullets"] == bullets and stored["decision"] == row["decision"]  # the decision is kept
-    assert client.get(f"/api/proposals/{row['id']}/image").content != before  # the preview shows the new text
+def _fact_check_client(tmp_path, reply):
+    calls = []
+    class FactCheck:
+        model = "test-fixture"
+        max_tokens = 1500
+        def generate(self, system, user):
+            calls.append(user)
+            return reply
+    app = create_app(state_dir=tmp_path, generator_factory=FactCheck, deck_id=TEST_DECK, include_saved=True)
+    return app, calls
 
-    # The plain checks still apply to the reviewer's text.
-    too_short = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": ["Too short"]})
-    assert too_short.status_code == 422
+
+def test_a_reviewer_edit_is_checked_again_by_code_and_by_the_fact_check_model(tmp_path):
+    app, calls = _fact_check_client(tmp_path, '{"problems": []}')
+    with TestClient(app) as client:
+        client.headers["x-workspace-token"] = client.get("/api/workspace").json()["token"]
+        row = next(p for p in client.get("/api/proposals").json() if p["operation"] == "insert_slide_after")
+        before = client.get(f"/api/proposals/{row['id']}/image").content
+        bullets = row["bullets"][:-1] + ["A corrected final point, worded precisely for students."]
+        saved = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": bullets})
+        assert saved.status_code == 200, saved.text
+        body = saved.json()
+        assert body["bullets"] == bullets and body["edited_by_reviewer"] and body["original"]["bullets"] == row["bullets"]
+        assert body["fact_checked"] and body["accepted"] and body["problems"] == []
+        assert any("re-checked by the fact-check model" in n for n in body["notes"])
+        assert len(calls) == 1 and "A corrected final point" in calls[0]  # the model saw the new wording
+        stored = next(p for p in client.get("/api/proposals").json() if p["id"] == row["id"])
+        assert stored["bullets"] == bullets and stored["decision"] == row["decision"]  # a clean check keeps the decision
+        assert client.get(f"/api/proposals/{row['id']}/image").content != before  # the preview shows the new text
+
+        # The plain checks still apply to the reviewer's text, before any model call.
+        too_short = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": ["Too short"]})
+        assert too_short.status_code == 422 and len(calls) == 1
+
+
+def test_a_reviewer_edit_that_fails_the_fact_check_is_no_longer_approved(tmp_path):
+    finding = '{"problems": [{"where": 2, "issue": "Namespaces are a Linux kernel feature, not a Docker one."}]}'
+    app, _ = _fact_check_client(tmp_path, finding)
+    with TestClient(app) as client:
+        client.headers["x-workspace-token"] = client.get("/api/workspace").json()["token"]
+        row = next(p for p in client.get("/api/proposals").json() if p["operation"] == "insert_slide_after")
+        client.post(f"/api/proposals/{row['id']}/decision", json={"decision": "approved"})
+        bullets = row["bullets"][:-1] + ["Docker developed its own namespace technology for containers."]
+        body = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": bullets}).json()
+        assert body["fact_checked"] and not body["accepted"] and "Linux kernel feature" in body["problems"][0]
+        assert body["decision"] == "pending"
+        stored = next(p for p in client.get("/api/proposals").json() if p["id"] == row["id"])
+        assert stored["decision"] == "pending" and stored["bullets"] == bullets  # the text is kept for the reviewer to fix
+
+
+def test_a_reviewer_edit_without_model_access_says_it_was_not_re_checked(tmp_path, monkeypatch):
+    from ..src import web_api
+    app = create_app(state_dir=tmp_path, deck_id=TEST_DECK, include_saved=True)
+    monkeypatch.setattr(web_api, "has_credentials", lambda: False)
+    with TestClient(app) as client:
+        client.headers["x-workspace-token"] = client.get("/api/workspace").json()["token"]
+        row = next(p for p in client.get("/api/proposals").json() if p["operation"] == "insert_slide_after")
+        bullets = row["bullets"][:-1] + ["A corrected final point, worded precisely for students."]
+        body = client.post(f"/api/proposals/{row['id']}/text", json={"title": row["title"], "bullets": bullets}).json()
+        assert not body["fact_checked"] and body["accepted"]
+        assert any("not re-checked by the model" in n for n in body["notes"])

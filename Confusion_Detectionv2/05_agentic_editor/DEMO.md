@@ -101,6 +101,10 @@ steps 1–11 need no model calls.
   change needs an explicit approval, and every bullet is fact-checked
   against references first. All 15 approved slides were re-checked with
   their final wording: no blocking finding.
+- **What if the teacher rewrites a slide's wording?** **Edit text** →
+  **Save and fact-check**: the code checks and the fact-check model run on
+  the new wording (about 10 seconds). If it finds an error, the change is no
+  longer approved until it is fixed.
 - **Why two models?** A checker from another model family does not share
   the writer's blind spots.
 - **What is not done?** Rewriting an existing slide's own text (slide 245

@@ -34,7 +34,7 @@ from . import _upstream, applier, checker, display, evaluation, layout_check, pd
 from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
 from .planner import EditPlanner, GroqEditGenerator, editor_model_name, skip_reason, verifier_generator, verifier_model_name, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
-from .verifier import EditVerifier
+from .verifier import EditVerifier, attach_findings
 from . import workspace_store
 from .workspace_store import EvidenceCache, WorkspaceStore
 
@@ -363,9 +363,12 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
     @app.post("/api/proposals/{key}/text")
     def edit_text(key: str, body: ProposalText):
         """A reviewer's correction of a suggestion's wording. The plain-code
-        checks run again on the new text; the fact-check's findings described
-        the old text, so they are kept as notes, and the slide is marked as
-        edited by the reviewer (not re-checked by the model)."""
+        checks run again on the new text, then the fact-check model checks it
+        against the deck and the references, as it checks a generated slide.
+        A blocking finding returns an approved slide to "pending", so wording
+        that failed the fact-check is never exported without a new decision.
+        Without model access the text is saved with a note that it was not
+        re-checked."""
         with mutation_lock:
             row = find_proposal(key)
             if row.get("operation") not in ("insert_slide_after", "append_bullets"):
@@ -377,15 +380,35 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
             checked = checker.check_edits(others + [edit], dossiers, deck, room)[-1]
             if not checked.accepted:
                 raise HTTPException(422, "; ".join(checked.problems))
+        # The model call runs outside the lock: it takes seconds and other
+        # reviewers' decisions must not wait for it.
+        fact_checked = False
+        if generator_factory is not None or has_credentials():
+            try:
+                verifier = EditVerifier(verifier_generator(factory(), 1500), references=refs)
+                attach_findings(verifier, checked, dossiers[row["topic_id"]], deck)
+                fact_checked = True
+            except Exception as exc:
+                checked.notes.append(f"The fact-check could not run ({safe_run_error(exc)}).")
+        with mutation_lock:
+            row = find_proposal(key)
             payload = {k: v for k, v in row.items() if k not in ("id", "source", "decision")}
             original = payload.get("original") or {"title": row["title"], "bullets": row["bullets"]}
-            old_findings = [f"(before the edit) {p}" for p in row.get("problems", [])]
-            payload.update(title=edit.title, bullets=edit.bullets, accepted=True, problems=[], original=original,
-                           edited_by_reviewer=True,
-                           notes=checked.notes + old_findings + ["Text edited by the reviewer; the new wording was not re-checked by the model."])
+            note = ("Text edited by the reviewer, then re-checked by the fact-check model." if fact_checked
+                    else "Text edited by the reviewer; the new wording was not re-checked by the model.")
+            payload.update(title=edit.title, bullets=edit.bullets, accepted=not checked.problems,
+                           problems=checked.problems, original=original, edited_by_reviewer=True,
+                           fact_checked=fact_checked, sources=checked.sources or row.get("sources", []),
+                           notes=checked.notes + ([] if fact_checked else
+                                  [f"(before the edit) {p}" for p in row.get("problems", [])]) + [note])
             store.update_payload(key, payload)
-            store.event("workspace", "proposal_edited", proposal_id=key)
-        return {"id": key, **payload}
+            decision = row["decision"]
+            if checked.problems and decision == "approved":
+                decision = "pending"
+                store.decide(key, decision)
+            store.event("workspace", "proposal_edited", proposal_id=key, fact_checked=fact_checked,
+                        blocked=bool(checked.problems))
+        return {"id": key, **payload, "decision": decision}
 
     @app.post("/api/proposals/{key}/decision")
     def decision(key: str, body: Decision):

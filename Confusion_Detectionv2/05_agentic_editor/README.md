@@ -3,7 +3,9 @@
 The main editor is the **Lecture Workspace**, a React app backed by a local
 FastAPI server. It includes topic search, real source/proposed slide
 previews, explicit approvals, PowerPoint exports, layout repairs,
-evaluations and durable run history. Groq remains the model provider.
+evaluations and durable run history. Models are called through OpenRouter
+(or Groq): a writer model drafts slides and a fact-check model from another
+family checks them against the deck and 66 reference documents.
 
 ## Start the React workspace
 
@@ -18,11 +20,13 @@ cd ../..
 .venv\Scripts\python 05_agentic_editor/serve.py
 ```
 
-Open **http://127.0.0.1:8000**. Saved suggestions work without an API key.
-For live generation, set `GROQ_API_KEY` in the project's server `.env`;
+Open **http://127.0.0.1:8000** (`--port 8765` picks another port; the demo
+uses 8765). Saved suggestions work without an API key. For live generation
+and fact-checking, set `OPENROUTER_API_KEY` (or `GROQ_API_KEY`) in the
+project's server `.env`;
 the key never enters the React client. Generation runs in a one-worker
 queue, with progress and cancellation in Activity. Nothing is applied
-until you approve changes and click **Export deck**. Export links include
+until you approve changes and click **Download approved deck**. Export links include
 the edited PowerPoint and a change log. The original deck is preserved.
 
 Node 20.19+ or 22.12+ is required for the Vite build; Node is not needed
@@ -32,10 +36,10 @@ Development: start the Python server, then run `npm run dev` in
 
 Use `--state-dir path/to/workspace` to open a separate local workspace.
 Local proposals, approvals, run checkpoints and exports live under
-`.cache/editor-workspace/` and survive restarts. A changed source deck
+`decks/<deck>/editor/workspace/` and survive restarts. A changed source deck
 requires a fresh workspace directory to avoid carrying approvals over
 to a different presentation. A failed or interrupted job does not
-automatically repeat Groq calls. Pending tasks and run history are visible
+automatically repeat model calls. Pending tasks and run history are visible
 in Activity. The server binds only to loopback and is for one local
 workspace; the request token is not multi-user authentication.
 
@@ -57,6 +61,20 @@ different installed browser. `EDITOR_URL` overrides the test server URL.
 The browser test checks previews, approval/reset, tabs, evaluation form
 download/upload, Activity and desktop/mobile overflow. It makes no model
 calls. Screenshots are saved under `.cache/editor-ui/`.
+
+```
+npm run demo-check   # the DEMO.md flow, every number checked against the API
+npm run a11y         # axe-core WCAG A/AA audit, light and dark, plus keyboard checks
+```
+
+## Reviewer edits
+
+**Edit text** on a suggestion lets the reviewer correct its wording. Saving
+re-runs the plain-code checks, then the fact-check model on the new wording
+(about 10 seconds). A blocking finding returns an approved change to
+pending, so wording that failed the fact-check is not exported without a new
+decision. Without model access the text is saved and marked "not re-checked
+by the model".
 
 ## Legacy Streamlit demo
 

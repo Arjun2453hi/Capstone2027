@@ -376,6 +376,7 @@ svg { flex-shrink: 0; }
 .edit-text label { display: grid; gap: 4px; font-size: 13px; color: var(--text-3); }
 .edit-text input, .edit-text textarea { font: inherit; font-size: 14px; color: inherit; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); width: 100%; box-sizing: border-box; }
 .edit-text textarea { resize: vertical; line-height: 1.45; }
+.edit-text-button { margin-top: 14px; height: 32px; }
 .edited-flag { margin: 8px 0 0; font-size: 12px; color: var(--text-3); font-style: italic; }
 
 
