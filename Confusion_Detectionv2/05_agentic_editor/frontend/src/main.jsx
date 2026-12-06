@@ -27,6 +27,23 @@ function EditText({ edit, busy, onSave }) {
 }
 
 // The trusted reference documents the fact-check judged a change against, so a reviewer can check a claim in one click.
+function inline(text) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : part);
+}
+
+function ReportText({ text }) {
+  const blocks = [];
+  for (const line of (text || '').split('\n')) {
+    const bullet = line.match(/^\s*[*-]\s+(.*)$/);
+    const heading = line.match(/^\s*#{1,4}\s+(.*)$/);
+    if (bullet) { const last = blocks.at(-1); if (last?.type === 'list') last.items.push(bullet[1]); else blocks.push({ type: 'list', items: [bullet[1]] }); }
+    else if (heading) blocks.push({ type: 'heading', text: heading[1] });
+    else if (line.trim()) { const last = blocks.at(-1); if (last?.type === 'p') last.text += ` ${line.trim()}`; else blocks.push({ type: 'p', text: line.trim() }); }
+    else blocks.push({ type: 'break' });
+  }
+  return blocks.filter(b => b.type !== 'break').map((b, i) => b.type === 'list' ? <ul key={i}>{b.items.map((item, j) => <li key={j}>{inline(item)}</li>)}</ul> : b.type === 'heading' ? <h4 key={i}>{inline(b.text)}</h4> : <p key={i}>{inline(b.text)}</p>);
+}
+
 function CheckedSources({ sources }) {
   if (!sources?.length) return null;
   return <div className="checked-sources"><strong>Checked against</strong><ul>{sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer noopener">{s.name.replace(/^(wiki|man|k8s)-/, '').replaceAll('-', ' ')}</a></li>)}</ul></div>;
@@ -79,7 +96,7 @@ function deckProgress(workspace, proposals) {
   // A topic is addressed by an approved change in its own slides, or in the other copy of a
   // duplicated lecture (every change is inserted into both copies).
   const addressed = t => approved.some(p => p.topic_id === t.id) || [...t.slide_ids, ...(t.mirror_slide_ids || [])].some(id => anchors.has(id));
-  return { gaps: gaps.length, fixed: gaps.filter(addressed).length, slides: approved.length, answered: answered.size, questions: workspace.question_count };
+  return { addressed, gaps: gaps.length, fixed: gaps.filter(addressed).length, slides: approved.length, answered: answered.size, questions: workspace.question_count };
 }
 
 function ProgressBar({ value, max, tone = 'accent', label }) {
@@ -211,7 +228,7 @@ function TeacherLabel({ question, label, onChange }) {
   </label>;
 }
 
-function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, running, onGenerate, onDecide, onEditText, onSelect, onAssess, assessing }) {
+function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, running, onGenerate, onDecide, onEditText, onSelect, onAssess, assessing, fromCopy = [] }) {
   const [filter, setFilter] = useState('all');
   const [openQuestions, setOpenQuestions] = useState(() => new Set());
   const toggleQuestion = q => setOpenQuestions(prev => { const next = new Set(prev); next.has(q) ? next.delete(q) : next.add(q); return next; });
@@ -258,7 +275,7 @@ function QuestionChanges({ topic, candidates, busy, liveAvailable, eligible, run
         </article>;
       }
       return <article className="card question-change-card" key={question} aria-label={question}><TeacherLabel question={question} label={labels[question]} onChange={saveLabel}/><div className="question-card-heading"><h3>{question}</h3><Badge tone={needsChange ? 'warning' : verdict === 'covered' ? 'success' : 'neutral'}>{needsChange ? 'Change needed: Yes' : verdict === 'covered' ? 'Change needed: No' : verdict === 'off_topic' ? 'Change needed: No — outside scope' : 'Change needed: Not assessed'}</Badge></div>{verdict && <p className="question-verdict">{assessment?.reason || `Gap report: ${GAP[verdict]?.label || verdict}`}</p>}
-        {preferred.length && needsChange ? <>{renderEdit(preferred[0])}{preferred.length > 1 && <details className="change-alternatives"><summary>Other proposed changes / versions ({preferred.length - 1})</summary>{preferred.slice(1).map(renderEdit)}</details>}</> : <div className="question-no-change"><p>{needsChange ? 'The gap report identifies a problem, but no slide change has been generated for this question yet.' : verdict === 'covered' ? 'The gap report says the existing slides cover this question. No change is required.' : verdict === 'off_topic' ? 'No slide change is proposed for this question.' : 'The saved report does not contain an individual verdict for this question.'}</p>{needsChange && <button className="button secondary" disabled={busy || running || !liveAvailable || !eligible} onClick={() => onGenerate(question)}>{running ? <Loader2 className="spin" size={14}/> : <Play size={14}/>}Generate change for this question</button>}</div>}
+        {preferred.length && needsChange ? <>{preferred[0].decision === 'rejected' && <p className="question-set-aside">No change for this question is approved: every draft below was set aside.{fromCopy.length ? ` The ${fromCopy.length === 1 ? 'approved slide' : `${fromCopy.length} approved slides`} from the repeated copy of this lecture ${fromCopy.length === 1 ? 'is' : 'are'} still inserted here: ${fromCopy.map(p => `“${p.title}”`).join(', ')}.` : ''}</p>}{renderEdit(preferred[0])}{preferred.length > 1 && <details className="change-alternatives"><summary>Other proposed changes / versions ({preferred.length - 1})</summary>{preferred.slice(1).map(renderEdit)}</details>}</> : <div className="question-no-change"><p>{needsChange && fromCopy.length ? `This lecture appears twice in the deck. The ${fromCopy.length === 1 ? 'approved slide' : `${fromCopy.length} approved slides`} for its other copy ${fromCopy.length === 1 ? 'is' : 'are'} also inserted here: ${fromCopy.map(p => `“${p.title}”`).join(', ')}.` : needsChange ? 'The gap report identifies a problem, but no slide change has been generated for this question yet.' : verdict === 'covered' ? 'The gap report says the existing slides cover this question. No change is required.' : verdict === 'off_topic' ? 'No slide change is proposed for this question.' : 'The saved report does not contain an individual verdict for this question.'}</p>{needsChange && <button className="button secondary" disabled={busy || running || !liveAvailable || !eligible} onClick={() => onGenerate(question)}>{running ? <Loader2 className="spin" size={14}/> : <Play size={14}/>}Generate change for this question</button>}</div>}
       </article>;
     })}
     {!visible.length && <div className="card"><Empty icon={CheckCircle2} title="No individually identified changes yet"><p>Open all questions to see the saved assessments, or generate suggestions for this topic.</p></Empty></div>}
@@ -464,7 +481,7 @@ function App() {
             return <button className={`topic-item gap-${t.gap_type} ${topicId === t.id ? 'selected' : ''}`} key={t.id} aria-current={topicId === t.id ? 'true' : undefined} onClick={() => setTopicId(t.id)}>
               <span className="topic-title">{t.title}</span>
               <span className="topic-meta">{t.slide_ids.length ? `Slides ${t.slide_ids[0] + 1}–${t.slide_ids.at(-1) + 1}` : 'No slide range'} · {t.question_count} {t.question_count === 1 ? 'question' : 'questions'}</span>
-              <span className="topic-tags"><GapBadge type={t.gap_type}/>{approvedCount > 0 && <Badge tone="success"><Check size={11}/>{approvedCount}/{topicProposals.length} changes approved</Badge>}</span>
+              <span className="topic-tags"><GapBadge type={t.gap_type}/>{approvedCount > 0 ? <Badge tone="success"><Check size={11}/>{approvedCount} approved</Badge> : t.eligible && progress.addressed(t) && <Badge tone="success" title="This lecture appears twice in the deck; the approved slides are added to both copies."><Check size={11}/>Fixed in repeated copy</Badge>}</span>
             </button>;
           })}</div>
         </aside>
@@ -482,7 +499,7 @@ function App() {
           {currentRun && <div className="run-banner"><Loader2 className="spin" size={15}/><span>{currentRun.message}</span><button className="link" onClick={() => { setActiveRunId(currentRun.id); setPage('activity'); }}>View activity <ArrowRight size={13}/></button></div>}
           {!topic ? <div className="card loading-card"><Loader2 className="spin muted"/>Loading topic</div> : <>
             <UpdatedDeck key={`deck-${topicId}`} topic={topic} candidates={candidates} canExport={draft.length > 0} busy={busy} onExport={() => act(exportDraft)} onSelect={edit => setSelectedSlideKey(`proposal-${edit.id}`)}/>
-            <QuestionChanges key={topicId} topic={topic} candidates={candidates} busy={busy} liveAvailable={workspace.live_available} eligible={selectedTopic?.eligible} running={!!currentRun} onAssess={() => act(() => startRun('assessment', topicId))} assessing={currentRun?.kind === 'assessment'} onGenerate={question => act(() => startRun('gap', topicId, question))} onDecide={(edit, decision) => act(() => decide(edit, decision))} onEditText={editText} onSelect={edit => { setSelectedSlideKey(`proposal-${edit.id}`); requestAnimationFrame(() => document.getElementById('topic-slide-order')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}/>
+            <QuestionChanges key={topicId} topic={topic} candidates={candidates} fromCopy={approved.filter(p => p.topic_id !== topicId && (selectedTopic?.mirror_slide_ids || []).includes(p.after_slide_id))} busy={busy} liveAvailable={workspace.live_available} eligible={selectedTopic?.eligible} running={!!currentRun} onAssess={() => act(() => startRun('assessment', topicId))} assessing={currentRun?.kind === 'assessment'} onGenerate={question => act(() => startRun('gap', topicId, question))} onDecide={(edit, decision) => act(() => decide(edit, decision))} onEditText={editText} onSelect={edit => { setSelectedSlideKey(`proposal-${edit.id}`); requestAnimationFrame(() => document.getElementById('topic-slide-order')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}/>
             <section id="topic-slide-order" className="card slide-browser" aria-label="Topic slides">
               <div className="card-head"><div><h2>Topic slide order</h2><p>{topic.slides.length} original slides · {candidates.filter(p => p.operation === 'insert_slide_after').length} new slide proposals · {candidates.filter(p => p.decision === 'approved').length} approved changes</p></div><div className="row"><button className="button ghost" aria-pressed={showAllSlides} onClick={() => setShowAllSlides(value => !value)}>{showAllSlides ? 'Compact view' : 'Show all slides'}</button><IconButton title="Previous slide" disabled={slideIndex <= 0} onClick={() => setSelectedSlideKey(slideEntries[slideIndex - 1].key)}><ChevronLeft size={18}/></IconButton><span className="small muted">{slideIndex + 1} / {slideEntries.length}</span><IconButton title="Next slide" disabled={slideIndex < 0 || slideIndex >= slideEntries.length - 1} onClick={() => setSelectedSlideKey(slideEntries[slideIndex + 1].key)}><ChevronRight size={18}/></IconButton></div></div>
               <div className={`slide-strip ${showAllSlides ? 'show-all' : ''}`} role="group" aria-label="Select a topic slide">{slideEntries.map((entry, index) => {
@@ -503,7 +520,7 @@ function App() {
             </div>
             <section className="card evidence"><div className="tabs" role="tablist">{[['report', 'Gap report'], ['source', 'Slide text'], ['content', 'Suggested text']].map(([key, label, count]) => <button role="tab" aria-selected={tab === key} className={tab === key ? 'selected' : ''} key={key} onClick={() => setTab(key)}>{label}{count != null && <span className="tab-count">{count}</span>}</button>)}</div>
               <div className="tab-content" role="tabpanel">
-                {tab === 'report' && <div className="prose" tabIndex={0} role="region" aria-label="Gap report">{topic.report.report_text}</div>}
+                {tab === 'report' && <div className="prose" tabIndex={0} role="region" aria-label="Gap report"><ReportText text={topic.report.report_text}/></div>}
                 {tab === 'source' && <div className="prose" tabIndex={0} role="region" aria-label="Original slide text">{sourceSlide?.text || 'No extractable text on this slide.'}</div>}
                 {tab === 'content' && (current ? <div className="prose" tabIndex={0} role="region" aria-label="Suggested slide text"><h3>{current.title}</h3><ul>{current.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul></div> : <p className="hint">No suggestion selected.</p>)}
               </div>
@@ -515,7 +532,7 @@ function App() {
       {page === 'evaluation' && <main id="main-content" tabIndex={-1} className="page">
         <PageHeader title="Evaluation" description="Automatic results for the saved suggestions, and a form for independent human review. Makes no model calls."><button className="button secondary" onClick={() => act(async () => saveJson('editor-review.json', await api('/evaluation/template')))}><ArrowDownToLine size={15}/>Review form</button><a className="button secondary" href="/api/labels.csv" download><ArrowDownToLine size={15}/>Teacher labels (CSV)</a></PageHeader>
         {metrics ? <>
-          <div className="stats-grid"><Metric label="Passed all checks" value={percent(metrics.automatic.recorded_pass_rate)} detail={`${fraction(metrics.automatic.recorded_pass_rate)} saved suggestions`}/><Metric label="Revised after review" value={percent(metrics.automatic.revised_proposal_rate)} detail={fraction(metrics.automatic.revised_proposal_rate)}/><Metric label="Usable (human review)" value={percent(metrics.human?.usable_rate_among_reviewed)} detail={metrics.human ? `${fraction(metrics.human.usable_rate_among_reviewed)} fully reviewed` : 'Needs an independent review'}/><Metric label="Question coverage change" value={metrics.human?.coverage.improvement_percentage_points == null ? 'Not measured' : `${metrics.human.coverage.improvement_percentage_points.toFixed(1)} pp`} detail={metrics.human ? `${fraction(metrics.human.coverage.paired_review_completion)} questions reviewed` : 'Needs before/after review'}/></div>
+          <div className="stats-grid"><Metric label="Passed all checks" value={percent(metrics.automatic.recorded_pass_rate)} detail={`${fraction(metrics.automatic.recorded_pass_rate)} saved suggestions had no blocking finding`}/><Metric label="Self-corrected by the model" value={percent(metrics.automatic.revised_proposal_rate)} detail={fraction(metrics.automatic.revised_proposal_rate)}/><Metric label="Usable (human review)" value={percent(metrics.human?.usable_rate_among_reviewed)} detail={metrics.human ? `${fraction(metrics.human.usable_rate_among_reviewed)} fully reviewed` : 'Needs an independent review'}/><Metric label="Question coverage change" value={metrics.human?.coverage.improvement_percentage_points == null ? 'Not measured' : `${metrics.human.coverage.improvement_percentage_points.toFixed(1)} pp`} detail={metrics.human ? `${fraction(metrics.human.coverage.paired_review_completion)} questions reviewed` : 'Needs before/after review'}/></div>
           <section className="card"><div className="card-head"><div><h2>Human review</h2><p>Judge each suggestion on the actual original and edited decks, including blocked ones.</p></div></div>
             <div className="criteria">{[['Correct', 'Every statement checks out against a trusted reference.'], ['Fulfils its purpose', 'Resolves the confusion identified in the gap report.'], ['Readable', 'Clear wording and a clean rendered slide.'], ['Useful', 'Adds missing explanation without duplicating the deck.']].map(([title, text]) => <div key={title}><h3>{title}</h3><p>{text}</p></div>)}</div>
             <div className="card-foot"><span><strong>{metrics.human?.reviewer ? `Reviewed by ${metrics.human.reviewer}` : 'No review loaded'}</strong><small>Download the form, set each criterion to true or false, and upload it. Leave unreviewed fields as null.</small></span><input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e => { const file = e.target.files?.[0]; if (file) act(async () => { if (file.size > 1_000_000) throw new Error('Review form exceeds 1 MB'); const form = JSON.parse(await file.text()); setMetrics(await api('/evaluation', { method: 'POST', body: JSON.stringify(form) })); setNotice('Review loaded. Scores updated.'); }); e.target.value = ''; }}/><button className="button primary" onClick={() => fileInput.current.click()}>Upload review</button></div>
@@ -538,7 +555,7 @@ function App() {
             {['running', 'queued'].includes(run.status) && <IconButton title="Cancel run" disabled={busy} onClick={() => act(async () => { const data = await api(`/runs/${run.id}/cancel`, { method: 'POST' }); setNotice(data.message); })}><Square size={14}/></IconButton>}
           </div>{activeRunId === run.id && <RunDetails key={run.id} runId={run.id} onClose={() => setActiveRunId(null)}/>}</React.Fragment>) : <Empty icon={Clock3} title="No runs yet"><p>Suggestion and export runs will be listed here.</p></Empty>}
         </section>
-        <details className="card policy-details"><summary>Execution limits <ChevronDown size={15}/></summary><div className="policy-grid">{[['Provider', workspace.provider || 'Groq'], ['Model', workspace.model], ['Concurrent live runs', '1'], ['Queued or active tasks', '4 maximum'], ['Model calls per run', workspace.policy.max_calls], ['Run deadline', `${workspace.policy.deadline_seconds}s`], ['Request timeout', `${workspace.policy.request_timeout_seconds}s`], ['Prompt + output budget', `${workspace.policy.max_request_tokens.toLocaleString()} tokens`], ['Retries per call', workspace.policy.max_attempts - 1], ['Evidence', 'Relevant slide excerpts, rebuilt per task'], ['Durable state', 'Local SQLite checkpoints and approvals'], ['History', '100 recent runs · 150 events per run']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></details>
+        <details className="card policy-details"><summary>Execution limits <ChevronDown size={15}/></summary><div className="policy-grid">{[['Provider', workspace.provider || 'Groq'], ['Model', workspace.model], ['Concurrent live runs', workspace.policy.concurrent_runs], ['Queued or active tasks', `${workspace.policy.queue_limit} maximum`], ['Model calls per run', workspace.policy.max_calls], ['Run deadline', `${workspace.policy.deadline_seconds}s`], ['Request timeout', `${workspace.policy.request_timeout_seconds}s`], ['Prompt + output budget', `${workspace.policy.max_request_tokens.toLocaleString()} tokens`], ['Retries per call', workspace.policy.max_attempts - 1], ['Evidence', 'Relevant slide excerpts, rebuilt per task'], ['Durable state', 'Local SQLite checkpoints and approvals'], ['History', `${workspace.policy.history_runs} recent runs · ${workspace.policy.history_events} events per run`]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></details>
       </main>}
     </div>
   </div>;

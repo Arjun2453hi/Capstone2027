@@ -35,7 +35,12 @@ from .harness import HarnessPolicy, HarnessStopped, RequestRuntime
 from .planner import EditPlanner, GroqEditGenerator, editor_model_name, skip_reason, verifier_generator, verifier_model_name, with_max_tokens
 from .schema import CheckedEdit, SlideEdit
 from .verifier import EditVerifier
+from . import workspace_store
 from .workspace_store import EvidenceCache, WorkspaceStore
+
+# One live model run at a time (rate limits), and at most this many queued or active.
+MAX_CONCURRENT_RUNS = 1
+MAX_QUEUED_RUNS = 4
 
 PROJECT = Path(__file__).resolve().parents[2]
 EDITOR = PROJECT / "05_agentic_editor"
@@ -142,7 +147,7 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
     cache = EvidenceCache()
     render_lock = threading.Lock()
     mutation_lock = threading.Lock()
-    executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="editor-run")
+    executor = ThreadPoolExecutor(max_workers=MAX_CONCURRENT_RUNS, thread_name_prefix="editor-run")
     cancellations = {}
     token = secrets.token_urlsafe(32)
     factory = generator_factory or GroqEditGenerator
@@ -308,7 +313,8 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
                 "model": editor_model_name(), "provider": provider_label(),
                 "fact_check_model": verifier_model_name() or editor_model_name(),
                 "grounded": refs is not None,
-                "policy": asdict(policy)}
+                "policy": {**asdict(policy), "concurrent_runs": MAX_CONCURRENT_RUNS, "queue_limit": MAX_QUEUED_RUNS,
+                           "history_runs": workspace_store.HISTORY_RUNS, "history_events": workspace_store.HISTORY_EVENTS}}
 
     @app.get("/api/topics/{topic_id}")
     def topic(topic_id: int):
@@ -423,7 +429,7 @@ def create_app(state_dir=None, generator_factory=None, deck_id=None, include_sav
         elif body.question is not None:
             raise HTTPException(422, "Question targeting is only available for gap changes")
         with mutation_lock:
-            if len(cancellations) >= 4:
+            if len(cancellations) >= MAX_QUEUED_RUNS:
                 raise HTTPException(429, "The local run queue is full")
             if any(r["status"] in ("queued", "running") and r.get("kind") == body.kind and r.get("target_id") == body.target_id for r in store.runs()):
                 raise HTTPException(409, "This task is already queued or running")

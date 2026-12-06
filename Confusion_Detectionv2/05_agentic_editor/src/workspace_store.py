@@ -11,6 +11,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
+# Kept history, also shown in the UI: recent runs, and events per run.
+HISTORY_RUNS = 100
+HISTORY_EVENTS = 150
+
 
 def proposal_id(item):
     return hashlib.sha256(json.dumps(item, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
@@ -84,7 +88,7 @@ class WorkspaceStore:
             db.execute("INSERT INTO runs VALUES (?,?,?)", (key, json.dumps(run), time.time()))
             # Keep bounded history, but never evict active tasks.
             rows = db.execute("SELECT id,payload FROM runs ORDER BY updated DESC").fetchall()
-            for row in rows[100:]:
+            for row in rows[HISTORY_RUNS:]:
                 if json.loads(row["payload"])["status"] not in ("queued", "running"):
                     db.execute("DELETE FROM events WHERE run_id=?", (row["id"],))
                     db.execute("DELETE FROM runs WHERE id=?", (row["id"],))
@@ -105,7 +109,7 @@ class WorkspaceStore:
         with self.lock, self.connect() as db:
             payload = {"event": event, "at": time.time(), **fields}
             db.execute("INSERT INTO events(run_id,payload) VALUES (?,?)", (key, json.dumps(payload)))
-            db.execute("DELETE FROM events WHERE run_id=? AND seq NOT IN (SELECT seq FROM events WHERE run_id=? ORDER BY seq DESC LIMIT 150)", (key, key))
+            db.execute(f"DELETE FROM events WHERE run_id=? AND seq NOT IN (SELECT seq FROM events WHERE run_id=? ORDER BY seq DESC LIMIT {HISTORY_EVENTS})", (key, key))
 
     def events(self, key):
         with self.lock, self.connect() as db:
