@@ -1,0 +1,5981 @@
+{
+ "version": 1,
+ "proposals": [
+  {
+   "id": "11414b67e0c0d29896b3af9f",
+   "source": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "decision": "approved",
+   "updated": 1796541007.491293,
+   "payload": {
+    "topic_id": 20,
+    "after_slide_id": 260,
+    "title": "Automation Examples That Remove Manual Bottlenecks",
+    "bullets": [
+     "Use IaC tools (e.g., Terraform, CloudFormation) to provision dev, test and prod environments from code, so environments are reproducible without manual setup.",
+     "Run database migrations with version-controlled tools such as Flyway or Liquibase in the release stage, keeping the schema in step with the code.",
+     "Scan container images with tools such as Trivy or Clair in the build stage, to catch known vulnerabilities before deployment.",
+     "Gate the pipeline with automated unit, integration and security tests, so code advances only after passing and far fewer manual approvals are needed.",
+     "Configure the pipeline to redeploy the previous image when health checks fail: a fast way back, though it does not fix the cause."
+    ],
+    "addresses_questions": [
+     "How do you actually automate wherever possible in a CI/CD pipeline?",
+     "What does 'eliminate manual bottlenecks' actually mean in practice for a CD pipeline?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "IaC makes environment provisioning reproducible, removing manual machine‑provisioning steps.",
+     "Automated migrations keep database schema aligned across environments.",
+     "Image scanning detects vulnerabilities early in the build pipeline.",
+     "Automated test gating eliminates manual approval bottlenecks in CI/CD.",
+     "Automated rollback redeploys the last known good image when health checks fail."
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, coverage: The essential point says automated migrations keep the schema aligned across environments, but bullet 2 only says the schema stays 'in step with the code' and never mentions consistency across dev, test and prod.",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-continuous-integration",
+      "url": "https://en.wikipedia.org/wiki/Continuous_integration"
+     },
+     {
+      "name": "wiki-continuous-delivery",
+      "url": "https://en.wikipedia.org/wiki/Continuous_delivery"
+     },
+     {
+      "name": "wiki-devops",
+      "url": "https://en.wikipedia.org/wiki/DevOps"
+     }
+    ],
+    "revisions": 1,
+    "original": {
+     "title": "Automation Examples to Eliminate Manual Bottlenecks",
+     "bullets": [
+      "Use IaC tools (e.g., Terraform, CloudFormation) to provision dev, test, and prod environments from code, making environments reproducible and removing manual provisioning steps.",
+      "Run database migrations with version‑controlled tools such as Flyway or Liquibase during the build or release stage, keeping schema aligned without manual updates.",
+      "Scan container images with Trivy or Clair in the build stage to detect vulnerabilities early before deployment.",
+      "Gate the pipeline with automated unit, integration, and security tests so code advances only after passing, eliminating manual approval bottlenecks.",
+      "Configure the pipeline to redeploy the previous container image when health checks fail, providing a fast recovery path but not guaranteeing success."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "2619157433a9cb877e68ad9a",
+   "source": "da63d7372ce94374bd8efb68e6e08a80",
+   "decision": "rejected",
+   "updated": 1796458278.547043,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 90,
+    "title": "Trap‑and‑Emulate Syscall Flow (Ring Diagram)",
+    "bullets": [
+     "The interrupt vector points to a VMM‑controlled handler; the CPU automatically switches to ring 0 and pushes the guest’s CS, EIP, and flags.",
+     "The VMM records the guest’s register file, stack pointer, and other CPU state before processing the system call.",
+     "On 32‑bit guests with ring deprivileging, the VMM runs the kernel in ring 1 so privileged instructions trap; on x86‑64 the kernel runs in ring 3 using VT‑x.",
+     "The guest kernel performs the requested service and executes IRET, which returns to ring 3 without trapping because IRET is not privileged.",
+     "Finally, the VMM restores the saved user registers and resumes the guest application at the instruction following the original interrupt."
+    ],
+    "addresses_questions": [
+     "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Guest application in ring 3 executes a software interrupt (e.g., int 0x80) to request a system call.",
+     "The CPU hardware invokes the IDT entry installed by the VMM, causing a transition to ring 0 where the VMM handler runs.",
+     "The VMM saves the guest state and forwards the request to the guest kernel, which on 32‑bit x86 may run in ring 1 (or in ring 3 on x86‑64).",
+     "After the guest kernel finishes, the VMM restores the saved registers and returns control to the guest application in ring 3; IRET executes normally because it is not privileged."
+    ],
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 3: With VT-x the guest kernel runs in ring 0 of VMX non-root mode, not ring 3. Running the kernel in ring 3 on x86-64 is a software ring-deprivileging workaround for when VT-x is not used, so attributing it to VT-x is wrong (R1 describes deprivileging as running the guest above ring 0 with no hardware assist).",
+     "fact-check, bullet 4: IRET is sensitive and its behaviour depends on the current privilege level, which is the kind of x86 problem the deck raises with push/pushf/popf (slides 102-103). Saying it is harmless 'because IRET is not privileged' hides this. If it returns to ring 3 without trapping, the VMM never regains control, which contradicts bullet 5.",
+     "fact-check, bullet 5: The VMM cannot restore the saved registers and resume the guest application if the guest kernel's IRET returns straight to ring 3 without trapping, as bullet 4 says. The two bullets are inconsistent, and the return path in a real VMM involves a trap or VMM-mediated return.",
+     "fact-check, unanswered question: What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example? -- The slide has no ring diagram, only text. Its step-by-step flow is internally contradictory (IRET returns untrapped yet the VMM restores state) and has a wrong ring/VT-x claim, so it does not correctly answer the question."
+    ],
+    "notes": [
+     "bullet 1 says 'automatically' with no condition: say when it holds, or soften it",
+     "fact-check, minor: bullet 1: When the interrupt changes privilege level, the CPU also pushes SS and ESP, so 'CS, EIP, and flags' is incomplete. The IDT, which the VMM installs, is not named explicitly.",
+     "fact-check, coverage: No bullet says the guest application in ring 3 executes a software interrupt such as int 0x80 to request the system call.",
+     "fact-check, coverage: No bullet says the VMM forwards the request to the guest kernel after saving state; bullet 4 only says the guest kernel performs the service."
+    ],
+    "sources": [
+     {
+      "name": "wiki-x86-virtualization",
+      "url": "https://en.wikipedia.org/wiki/X86_virtualization"
+     },
+     {
+      "name": "wiki-popek-goldberg",
+      "url": "https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements"
+     }
+    ],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "2cf9b28c9690e02d75c2e890",
+   "source": "6f786f4663e742c990d3f9e4b2b32a37",
+   "decision": "approved",
+   "updated": 1796541051.544748,
+   "payload": {
+    "topic_id": 8,
+    "after_slide_id": 132,
+    "title": "Docker Improves Application Portability",
+    "bullets": [
+     "An image packages the application code, runtime, libraries and configuration into a single, immutable artifact.",
+     "Docker Engine runs containers as isolated processes that share the host's kernel; on macOS and Windows, Docker Desktop runs Linux containers inside a lightweight Linux VM.",
+     "So an image runs unchanged wherever a matching kernel is available (natively on Linux, or through Docker Desktop's VM) and the CPU architecture also matches.",
+     "Docker Desktop's VM supplies a Linux kernel but not a different CPU architecture: images built for amd64 need a multi-architecture build or emulation to run on arm64."
+    ],
+    "addresses_questions": [
+     "How does Docker improve application portability?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "fragmented_context",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Docker images bundle the application code, runtime, libraries, and configuration into a single immutable artifact",
+     "Containers share the host kernel; Docker Engine provides isolation without a guest OS",
+     "Portability works across hosts with compatible OS type and CPU architecture",
+     "On macOS/Windows Docker Desktop runs a lightweight Linux VM to provide a Linux kernel for Linux containers"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-docker",
+      "url": "https://en.wikipedia.org/wiki/Docker_(software)"
+     },
+     {
+      "name": "docker-overview",
+      "url": "https://docs.docker.com/get-started/docker-overview/"
+     }
+    ],
+    "revisions": 2,
+    "original": {
+     "title": "Docker Improves Application Portability",
+     "bullets": [
+      "An image packages the application code, runtime, libraries, and configuration into a single, immutable artifact",
+      "Docker Engine runs containers as isolated processes sharing the host kernel; on macOS/Windows Docker Desktop provides a lightweight Linux VM for Linux containers",
+      "Because containers share the host kernel, an image runs unchanged only on hosts with a compatible OS type (Linux or Windows) and CPU architecture",
+      "Docker Desktop’s Linux VM supplies a Linux kernel for Linux containers but does not resolve CPU‑architecture mismatches; multi‑arch images or emulation are needed"
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "2d499d5b368ad273c3a260ca",
+   "source": "da63d7372ce94374bd8efb68e6e08a80",
+   "decision": "approved",
+   "updated": 1796540961.7044961,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 103,
+    "title": "Worked Example: PUSHF Non‑Virtualizable Instruction",
+    "bullets": [
+     "The deprivileged guest kernel executes PUSHF, which copies the FLAGS register onto its stack without causing a trap.",
+     "PUSHF is sensitive but not privileged, so the VMM does not get control: the guest reads the real interrupt flag (IF), and POPF silently ignores the guest's attempt to change IF.",
+     "This breaks the Popek–Goldberg requirement that every sensitive instruction be privileged, so classic x86 (before VT-x and AMD-V) cannot be virtualized by pure trap-and-emulate.",
+     "VMMs work around it with binary translation, paravirtualization, or hardware-assisted virtualization (Intel VT-x, AMD-V), which gives the guest kernel its own ring 0 in a separate guest mode."
+    ],
+    "addresses_questions": [
+     "Why was the x86 pushf/popf instruction a problem for virtualization?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "PUSHF in ring 3 does not trap and writes FLAGS to stack",
+     "This violates Popek‑Goldberg requirement that all sensitive instructions be privileged",
+     "VMM must emulate or translate PUSHF to maintain isolation"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, coverage: The essential point that the VMM must emulate or translate PUSHF to maintain isolation is only implied by the general list of workarounds in bullet 4; the bullets never say PUSHF specifically must be translated or emulated, or that this is needed to hide the real flags from the guest.",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-x86-virtualization",
+      "url": "https://en.wikipedia.org/wiki/X86_virtualization"
+     },
+     {
+      "name": "wiki-popek-goldberg",
+      "url": "https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements"
+     },
+     {
+      "name": "wiki-xen",
+      "url": "https://en.wikipedia.org/wiki/Xen"
+     }
+    ],
+    "revisions": 1,
+    "original": {
+     "title": "Worked Example: PUSHF Non‑Virtualizable Instruction",
+     "bullets": [
+      "In ring 3 the guest executes PUSHF, which reads the current FLAGS register and pushes its value onto the guest’s stack without generating a trap.",
+      "Because PUSHF is sensitive but not privileged, the VMM cannot trap it; the instruction only reveals FLAGS, while the related POPF can silently ignore privileged flag changes.",
+      "This behavior violates the Popek‑Goldberg theorem that all sensitive instructions must be privileged, preventing pure trap‑and‑emulate virtualization of x86.",
+      "Therefore a VMM must handle PUSHF by emulation, binary translation, hardware‑assisted trapping, or paravirtualization to keep the guest’s view of FLAGS isolated."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "331b5ce8a63ce819c4c663b0",
+   "source": "c73d023435be44ceb66d3b3d03854241",
+   "decision": "rejected",
+   "updated": 1796540560.930411,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 103,
+    "title": "Worked Example: PUSHF Non‑Virtualizable Instruction – Ring Diagram Walkthrough",
+    "bullets": [
+     "Guest code in ring 3 executes PUSHF; the CPU pushes the current EFLAGS onto the user stack and continues without a VM‑exit",
+     "Because PUSHF is not privileged, the VMM cannot intercept the operation, allowing the guest to read or modify flag bits directly",
+     "This behavior violates Popek‑Goldberg’s requirement that all sensitive instructions be privileged, breaking isolation guarantees",
+     "Modern VMMs handle PUSHF by binary‑translating it to a VMM‑controlled sequence that saves flags in a shadow copy rather than the real EFLAGS"
+    ],
+    "addresses_questions": [
+     "Why doesn't the original x86 architecture satisfy the Popek-Goldberg requirements?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "PUSHF is a sensitive‑but‑unprivileged instruction that does not cause a trap in ring 3",
+     "Executing PUSHF in ring 3 writes EFLAGS to the guest stack without VMM intervention",
+     "Classic trap‑and‑emulate cannot fully virtualize x86 because such instructions bypass the VMM"
+    ],
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 2: PUSHF only reads EFLAGS and pushes it onto the stack; it cannot modify flag bits. The silent-ignore problem with modifying flags (the interrupt bit) belongs to POPF, as slide 103 says.",
+     "fact-check, bullet 3: The conclusion 'breaking isolation guarantees' does not follow. A sensitive but unprivileged instruction breaks the trap-and-emulate construction and the equivalence/fidelity property, not isolation as such."
+    ],
+    "notes": [
+     "bullet 3 says 'guarantees' with no condition: say when it holds, or soften it",
+     "fact-check, minor: bullet 4: 'Modern VMMs' overgeneralizes. Binary translation was the early software technique (e.g. VMware), while modern VMMs mostly use hardware assist (VT-x/AMD-V) or paravirtualization. The 'shadow copy of flags' detail is also asserted without a source.",
+     "fact-check, minor: bullet 1: 'VM-exit' is VT-x terminology. In the deprivileged-guest (ring 3 guest OS, no hardware assist) scenario of slides 98-103 there is no VM-exit, only a missing trap. The bullet also does not say that the code is the guest OS kernel running in ring 3.",
+     "fact-check, minor: title: The title promises a ring diagram walkthrough, but the bullets contain no ring diagram or step-by-step trace of the rings.",
+     "fact-check, coverage: The slide never states explicitly that classic trap-and-emulate cannot fully virtualize x86 because such instructions bypass the VMM. It only says the Popek-Goldberg requirement is violated."
+    ],
+    "sources": [
+     {
+      "name": "wiki-x86-virtualization",
+      "url": "https://en.wikipedia.org/wiki/X86_virtualization"
+     },
+     {
+      "name": "wiki-xen",
+      "url": "https://en.wikipedia.org/wiki/Xen"
+     },
+     {
+      "name": "wiki-popek-goldberg",
+      "url": "https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements"
+     }
+    ],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "34202f46a661acffa248c8df",
+   "source": "3d8013cd25364662820a76923832ca41",
+   "decision": "rejected",
+   "updated": 1796458278.513481,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 103,
+    "title": "Worked Example: PUSHF/POPF Break Popek‑Goldberg",
+    "bullets": [
+     "In ring 3 the guest executes PUSHF, which reads %eflags and pushes it onto the stack without trapping because it is sensitive but not privileged.",
+     "The guest then executes POPF; in ring 3 POPF silently ignores changes to the interrupt‑enable flag, so the VMM cannot detect the guest’s attempt to modify flags.",
+     "Since neither PUSHF nor POPF trap, the VMM cannot enforce isolation, violating the Popek‑Goldberg rule that all sensitive instructions be privileged.",
+     "x86 also includes other non‑privileged sensitive instructions such as SGDT, SIDT, SLDT, SMSW, LAR, LSL, VERR, VERW, CALL, JMP, INT, RET, STR, which block full virtualization without hardware support.",
+     "The VMM must intercept these via binary translation or hardware extensions to emulate their effect and preserve the equivalence property."
+    ],
+    "addresses_questions": [
+     "Why was the x86 pushf/popf instruction a problem for virtualization?",
+     "Why doesn't the original x86 architecture satisfy the Popek-Goldberg requirements?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "accepted": true,
+    "problems": [],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "38cd1502417f6fd3cff05708",
+   "source": "d122da84cf2a4014b59ed134fc23c18f",
+   "decision": "rejected",
+   "updated": 1796458532.018198,
+   "payload": {
+    "topic_id": 11,
+    "after_slide_id": 158,
+    "title": "pivot_root vs chroot in container setup",
+    "bullets": [
+     "chroot changes the apparent root only for the calling process and its descendants; the original root remains mounted and can be accessed via other paths or file descriptors.",
+     "pivot_root moves the old root to a put_old directory under the new root; the caller must subsequently unmount put_old (e.g., with umount2) to fully detach the old filesystem.",
+     "When performed inside a new mount namespace with propagation set to private, pivot_root isolates the container’s filesystem from the host, but steps like unmounting put_old are required for complete separation.",
+     "pivot_root lets container init systems replace a temporary root (e.g., initramfs) with the final rootfs and then discard the old root, something chroot cannot safely achieve.",
+     "new_root and put_old must be separate mount points; if they are on the same mount, a bind‑mount of new_root is required before calling pivot_root."
+    ],
+    "addresses_questions": [
+     "Why is pivot_root often used instead of chroot?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.78,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "pivot_root swaps the current root filesystem with a new directory, moving the old root to a put_old location.",
+     "It changes the root and current working directory for every process in the mount namespace, not just the caller.",
+     "After pivot_root the old root can be unmounted, allowing full cleanup of the host filesystem from the container.",
+     "Used together with a private mount namespace, it gives containers an isolated filesystem view."
+    ],
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 4: contradicts R4: the rootfs (initial ramfs) cannot be pivot_root()ed, and the recommended method there is switch_root, which deletes the rootfs contents and overmounts it. An initrd works, but initramfs does not. The claim that chroot 'cannot safely achieve' this is also overstated.",
+     "fact-check, bullet 5: contradicts R1 and R4: new_root and put_old may be the same directory. The real restriction is that they must not be on the same mount as the current root (EBUSY otherwise). new_root must be a mount point, so a bind mount is needed only when it is not one. The bullet states the rules incorrectly.",
+     "fact-check, unanswered question: Why is pivot_root often used instead of chroot? -- No bullet states the reason. Bullet 1 only describes chroot's weakness, and bullet 4's attempted contrast is inaccurate. The slide does not explain that pivot_root actually moves the old root so it can be unmounted, whereas chroot only changes a process's view of the root."
+    ],
+    "notes": [
+     "fact-check, minor: bullet 2: Unmounting put_old is the usual follow-up step, not something pivot_root requires; R3 shows pivot_root(\".\", \".\") followed by umount2(\".\", MNT_DETACH), and the slide's 'must' is too strong.",
+     "fact-check, coverage: The slide never says that pivot_root changes the root and current working directory of every process or thread in the mount namespace that points to the old root, not just the caller (R1, R2). This is an essential point."
+    ],
+    "sources": [
+     {
+      "name": "man-pivot-root",
+      "url": "https://man7.org/linux/man-pages/man2/pivot_root.2.html"
+     }
+    ],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "44e535f1dfe078301e2c53e2",
+   "source": "9300f13fe37243398eaa6f45d193a012",
+   "decision": "approved",
+   "updated": 1796540968.6240141,
+   "payload": {
+    "topic_id": 12,
+    "after_slide_id": 174,
+    "title": "Concrete cgroup hierarchy example (cgroup v1)",
+    "bullets": [
+     "As root, cd /sys/fs/cgroup/memory (the cgroup v1 memory controller); create the parent and turn on hierarchical accounting first: mkdir myapp, then echo 1 > myapp/memory.use_hierarchy.",
+     "Then create the children: mkdir -p myapp/web/worker (cgroup v2 hosts use one unified tree and memory.max instead).",
+     "Set limits in memory.limit_in_bytes: 209715200 (200 MiB) for myapp, 157286400 (150 MiB) for myapp/web/worker.",
+     "Move a shell into the worker group and start the program from it: echo $$ > myapp/web/worker/tasks, then run myapp_worker.",
+     "The tightest limit on the path applies: the worker gets at most 150 MiB, and all of myapp's groups together at most 200 MiB.",
+     "A forked child stays in its parent's cgroup, so it counts against the same limits unless it is moved."
+    ],
+    "addresses_questions": [
+     "What would an actual cgroup resource-limit example look like in practice?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.87,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-cgroups",
+      "url": "https://en.wikipedia.org/wiki/Cgroups"
+     },
+     {
+      "name": "man-cgroups",
+      "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html"
+     }
+    ],
+    "revisions": 2,
+    "original": {
+     "title": "Concrete cgroup hierarchy example (continued)",
+     "bullets": [
+      "Create the cgroup hierarchy (mkdir -p /sys/fs/cgroup/memory/myapp/web/worker) – this uses the cgroup‑v1 memory controller.",
+      "Set the parent memory limit to 200 MiB: echo 209715200 > /sys/fs/cgroup/memory/myapp/memory.limit_in_bytes.",
+      "Set the worker cgroup limit to 150 MiB: echo 157286400 > /sys/fs/cgroup/memory/myapp/web/worker/memory.limit_in_bytes.",
+      "Start a process in the worker cgroup (echo $$ > /sys/fs/cgroup/memory/myapp/web/worker/tasks && myapp_worker); the kernel enforces the most restrictive limits from this cgroup and its ancestors.",
+      "A forked child stays in the same cgroup, inheriting those limits unless it is moved to another cgroup."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "49f6fcfd6fbb6a7af8823dd5",
+   "source": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "decision": "approved",
+   "updated": 1796541038.170634,
+   "payload": {
+    "topic_id": 11,
+    "after_slide_id": 158,
+    "title": "Mount Namespace Creation with clone(CLONE_NEWNS)",
+    "bullets": [
+     "clone with CLONE_NEWNS creates a new mount namespace for the child, while the parent stays in its original namespace.",
+     "Right after clone, the child's mount table is a copy of the parent's; from then on, mounts stay private to each namespace when propagation is private, the usual setup for containers.",
+     "The child's root filesystem is unchanged by clone itself; only mounting over '/' or calling chroot/pivot_root changes the root it sees.",
+     "For example, the child runs `mount --make-rprivate /` and then `mount -t tmpfs tmpfs /tmp`: only the child sees the new /tmp, and the parent's view is unchanged."
+    ],
+    "addresses_questions": [
+     "Can you walk through what actually happens step by step when a process calls clone() with CLONE_NEWNS to create a new mount namespace?",
+     "How exactly does the child process's view of the filesystem change right after CLONE_NEWNS is used?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.78,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "clone with CLONE_NEWNS creates a separate mount namespace for the child",
+     "the child initially inherits the parent’s mount table",
+     "Mount changes in one namespace do not affect the other unless mounts are shared",
+     "The root filesystem stays unchanged after clone unless the child mounts over '/' or uses chroot/pivot_root"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "man-mount-namespaces",
+      "url": "https://man7.org/linux/man-pages/man7/mount_namespaces.7.html"
+     },
+     {
+      "name": "man-namespaces",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+     },
+     {
+      "name": "wiki-linux-namespaces",
+      "url": "https://en.wikipedia.org/wiki/Linux_namespaces"
+     }
+    ],
+    "revisions": 1,
+    "original": {
+     "title": "Mount Namespace Creation with clone(CLONE_NEWNS)",
+     "bullets": [
+      "clone with CLONE_NEWNS creates a new mount namespace for the child while the parent remains in its original namespace",
+      "Immediately after clone the child receives a copy of the parent’s mount table; subsequent mounts in either namespace are isolated unless the mount is marked shared",
+      "The child’s root filesystem stays the same after clone; only a mount over '/' or a chroot/pivot_root changes the root view",
+      "For example, parent mounts /mnt/data; child runs `mount --make-rprivate /` then `mount -t tmpfs tmpfs /tmp`. Only the child sees /tmp, the parent’s view is unchanged"
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "5220e41a71426913e876db8a",
+   "source": "744ef42fac4d4ec1a1279b1a188906fb",
+   "decision": "approved",
+   "updated": 1796541030.590158,
+   "payload": {
+    "topic_id": 14,
+    "after_slide_id": 183,
+    "title": "The namespaces Docker uses",
+    "bullets": [
+     "A Linux namespace gives a group of processes its own view of one kind of system resource; Docker uses them so containers that share one kernel stay isolated.",
+     "By default every container gets its own PID, mount (MNT), network (NET), IPC and UTS namespace.",
+     "PID: its own process IDs, starting at 1; the host can see the container's processes, but the container cannot see the host's.",
+     "MNT: its own mounts and root filesystem. NET: its own interfaces, IP addresses, ports and routes. IPC: its own System V IPC objects and message queues. UTS: its own hostname.",
+     "Also: a private cgroup namespace by default on cgroup v2 hosts (Docker 20.10+), and a USER namespace mapping container root to an unprivileged host user, only with rootless mode or userns-remap."
+    ],
+    "addresses_questions": [
+     "What are the main types of namespaces Docker uses?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "fragmented_context",
+    "report_confidence": 0.9,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Docker leverages Linux namespaces to isolate resources while sharing the host kernel.",
+     "By default Docker creates PID, UTS, MNT, IPC, and NET namespaces for each container.",
+     "USER and CGROUP namespaces are optional and depend on kernel version and Docker configuration."
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-linux-namespaces",
+      "url": "https://en.wikipedia.org/wiki/Linux_namespaces"
+     },
+     {
+      "name": "man-namespaces",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+     }
+    ],
+    "revisions": 2,
+    "original": {
+     "title": "Docker Namespace Types",
+     "bullets": [
+      "PID namespace gives the container its own process‑ID space; host sees all container processes, but containers cannot see host processes.",
+      "UTS namespace provides a separate hostname and domain name, isolating system identity.",
+      "MNT namespace gives an independent mount‑point hierarchy, isolating filesystem mounts.",
+      "IPC namespace isolates System V IPC objects and POSIX message queues between containers.",
+      "NET namespace isolates network devices, stacks, ports, and IP addresses, giving each container its own network view.",
+      "USER namespace (optional) maps container root UID to an unprivileged host UID; enabled via rootless mode or daemon userns‑remap. CGROUP namespace (optional) isolates cgroup hierarchies on supported kernels."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "5d1a242dd5be2d7b3fb8c97a",
+   "source": "90752e9b41464f66a2adcab41816fa21",
+   "decision": "rejected",
+   "updated": 1796458857.106396,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 103,
+    "title": "Worked Example: x86 PUSHF Non‑Virtualizable Instruction",
+    "bullets": [
+     "Guest OS running in Ring 3 executes PUSHF, pushing the current %eflags value onto its stack.",
+     "Because PUSHF is not privileged, the CPU does not generate a trap; the value reflects user‑mode flags only.",
+     "When the guest later executes POPF, the CPU silently ignores changes to privileged bits such as the interrupt‑enable flag (IF).",
+     "The VMM cannot detect this via a trap, so it must provide an emulation path, e.g., via binary translation or a hypercall that substitutes the instruction.",
+     "Without emulation, a guest could infer the privilege level or manipulate interrupt handling, potentially breaking the isolation that virtualization seeks to provide.",
+     "When a guest app in Ring 3 makes a syscall, the CPU traps to the VMM, which emulates the kernel’s service before returning control to the guest."
+    ],
+    "addresses_questions": [
+     "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "PUSHF does not trap when executed in Ring 3",
+     "POPF in Ring 3 silently ignores privileged flag changes",
+     "VMM must emulate or replace these instructions to maintain isolation"
+    ],
+    "accepted": false,
+    "problems": [
+     "repeats 'Worked Example: PUSHF Non‑Virtualizable Instruction' (topic 6), planned for the same place in the deck (53% shared content words)"
+    ],
+    "notes": [],
+    "sources": [],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "65905cd16a11a2466948ca4f",
+   "source": "f601c0dc708047be87e52595908d6abb",
+   "decision": "approved",
+   "updated": 1796541022.91932,
+   "payload": {
+    "topic_id": 21,
+    "after_slide_id": 276,
+    "title": "Orchestration tools compared",
+    "bullets": [
+     "Docker Swarm: built into Docker and quick to set up with the Docker CLI; fewer scheduling, networking and ecosystem features than Kubernetes.",
+     "Kubernetes: open source and runs on any cloud or on-premises; very flexible (pluggable networking, large ecosystem) but more complex to install and operate.",
+     "Amazon ECS: AWS's managed service, running containers on EC2 instances or serverless on Fargate and using AWS IAM; simple on AWS but tied to it.",
+     "Google Container Engine, now Google Kubernetes Engine (GKE): managed Kubernetes on Google Cloud, so Kubernetes skills carry over, but the service is Google-specific.",
+     "Choosing: Swarm for small, simple clusters; Kubernetes when you need portability or advanced features; ECS or GKE when you want the cloud provider to run the cluster."
+    ],
+    "addresses_questions": [
+     "Which container orchestration tool should I pick and why, based on their tradeoffs?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.7,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Comparison criteria such as setup complexity, scalability, networking model, cloud integration, and typical use cases",
+     "Each tool’s primary strength and limitation",
+     "Guidance on selecting a tool based on workload size and cloud environment"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, coverage: Scalability is listed as a comparison criterion, but no bullet compares the tools' scalability (for example, cluster size limits or autoscaling).",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-docker",
+      "url": "https://en.wikipedia.org/wiki/Docker_(software)"
+     },
+     {
+      "name": "wiki-kubernetes",
+      "url": "https://en.wikipedia.org/wiki/Kubernetes"
+     },
+     {
+      "name": "wiki-xen",
+      "url": "https://en.wikipedia.org/wiki/Xen"
+     }
+    ],
+    "revisions": 0,
+    "original": {
+     "title": "Orchestration Tool Comparison",
+     "bullets": [
+      "Docker Swarm offers simple setup and native Docker CLI, but has limited scalability and fewer advanced scheduling features than Kubernetes.",
+      "Kubernetes provides extensive scalability, rich networking via CNI plugins, and a large ecosystem, though it requires more complex installation and management.",
+      "Amazon ECS integrates tightly with AWS services, uses AWS IAM for permissions, and offers easy scaling on EC2 or Fargate, but is less portable to other clouds.",
+      "Google Kubernetes Engine (GKE) delivers managed Kubernetes with automatic upgrades and integrated Google Cloud services, yet incurs GCP‑specific pricing and may lock you to Google’s ecosystem.",
+      "Choose Docker Swarm for small teams needing quick local clusters; pick Kubernetes for large, multi‑cloud deployments requiring advanced features; use ECS for AWS‑centric workloads; use GKE for Google Cloud‑native workloads."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "7b6047a443bde7624299fb45",
+   "source": "d6880da72d494617b96672740fe0daab",
+   "decision": "approved",
+   "updated": 1796540995.4924228,
+   "payload": {
+    "topic_id": 9,
+    "after_slide_id": 134,
+    "title": "Container Kernel Sharing",
+    "bullets": [
+     "A container is a set of ordinary host processes, isolated by kernel namespaces and limited by cgroups, all running on the host's kernel.",
+     "It has no kernel of its own, so it needs a kernel of the same OS type: Linux containers need a Linux kernel.",
+     "Sharing the kernel makes containers lightweight and fast to start, but isolation relies on kernel mechanisms rather than hardware virtualization.",
+     "What a container does not share is its view of the system: it gets its own root filesystem from its image and, by default, its own network stack and process tree.",
+     "Because the kernel is shared, a kernel bug or a container granted extra privileges can affect the host and every other container on it."
+    ],
+    "addresses_questions": [
+     "What do containers share with the host OS?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "fragmented_context",
+    "report_confidence": 0.9,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Containers run as isolated user‑space processes but use the host’s kernel",
+     "Kernel sharing means containers must match the host OS type",
+     "Sharing the kernel gives lightweight isolation compared to VMs"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "docker-overview",
+      "url": "https://docs.docker.com/get-started/docker-overview/"
+     },
+     {
+      "name": "wiki-os-level-virtualization",
+      "url": "https://en.wikipedia.org/wiki/OS-level_virtualization"
+     },
+     {
+      "name": "wiki-virtualization",
+      "url": "https://en.wikipedia.org/wiki/Virtualization"
+     }
+    ],
+    "revisions": 0,
+    "original": {
+     "title": "Container Kernel Sharing",
+     "bullets": [
+      "Containers are ordinary processes that run in isolated user‑space namespaces while using the host operating system’s kernel.",
+      "They do not include a separate kernel, so they must match the host OS type (e.g., Linux containers need a Linux kernel).",
+      "Sharing the kernel makes containers lightweight and fast to start, but isolation is limited to kernel‑level mechanisms rather than hardware virtualization.",
+      "The host kernel enforces resource limits and isolation for each container via cgroups and namespaces.",
+      "Because the kernel is shared, a container cannot run a different kernel version than the host."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "8106fa52db5f697b8abee70c",
+   "source": "c73d023435be44ceb66d3b3d03854241",
+   "decision": "rejected",
+   "updated": 1796540560.937205,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 90,
+    "title": "Trap‑and‑Emulate Syscall Flow (Ring Diagram)",
+    "bullets": [
+     "INT 0x80 from the guest app triggers a trap; the CPU looks up the IDT entry that points to the VMM’s handler in ring 0.",
+     "The CPU automatically pushes RIP, CS, and RFLAGS; the VMM records the remaining registers in the VMCS rather than on its own stack.",
+     "The VMM switches to the guest kernel’s ring 1 context, letting the kernel’s syscall code run on the guest’s kernel stack.",
+     "When the kernel returns, the VMM restores the saved state and performs an IRET‑like operation to return to the original ring 3 application."
+    ],
+    "addresses_questions": [
+     "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Guest application runs in ring 3; the INT 0x80 vector is owned by the VMM, which resides in ring 0.",
+     "On the trap, hardware saves RIP, CS, and RFLAGS; the VMM saves the remaining guest registers in the VMCS while staying in ring 0.",
+     "Control then passes to the guest OS kernel, running in a de‑privileged ring 1, which handles the syscall using its own kernel‑stack layout.",
+     "After the kernel finishes, the VMM restores the saved registers and uses an IRET‑like return to resume the guest app in ring 3."
+    ],
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 1: INT 0x80 is a Linux software-interrupt syscall mechanism. In a classic trap-and-emulate VMM with ring deprivileging, the IDT is the one the VMM installed, which is fine, but the bullet presents this as the standard flow without noting that the guest's own IDT is virtualized; more importantly the INT instruction is not itself a 'trap' to a VMM unless the VMM owns the IDT, and the deck does not describe this.",
+     "fact-check, bullet 2: The VMCS belongs to Intel VT-x hardware-assisted virtualization, not to classic ring-deprivileging trap-and-emulate (the model slide 90 and R1 describe). Saying the VMM records registers in the VMCS 'rather than on its own stack' mixes two different mechanisms. Also, the 'CPU automatically pushes RIP, CS, RFLAGS' is x86-32 style, and in 64-bit mode it also pushes SS and RSP, so the list is incomplete.",
+     "fact-check, bullet 3: Running the guest kernel in ring 1 is only one 32-bit x86 deprivileging approach. In x86-64 long mode rings 1 and 2 are effectively unusable, so guest kernels are put in ring 3, which contradicts the claim as a general fact. The bullet also says 'the guest's kernel stack' without explaining the stack switch, so it is misleading.",
+     "fact-check, unanswered question: What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example? -- The slide has no actual ring diagram, and its mixture of VMCS (VT-x) with ring-1 deprivileging gives an inconsistent flow, so it does not accurately answer the question."
+    ],
+    "notes": [
+     "bullet 2 says 'automatically' with no condition: say when it holds, or soften it",
+     "fact-check, minor: bullet 4: 'IRET-like operation' is vague. The VMM emulates the return and resumes the app in ring 3, but the bullet does not say that the guest kernel's own IRET/SYSRET is itself a sensitive/privileged operation that traps to the VMM.",
+     "fact-check, coverage: The essential point 'the VMM stays in ring 0 and the guest kernel handles the syscall using its own kernel-stack layout' is stated only loosely. Bullet 3 mentions the kernel stack but not the stack layout, and the VMCS statement does not match the ring-deprivileging model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-x86-virtualization",
+      "url": "https://en.wikipedia.org/wiki/X86_virtualization"
+     },
+     {
+      "name": "wiki-popek-goldberg",
+      "url": "https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements"
+     }
+    ],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "83fc5a943066a30e58f66775",
+   "source": "d122da84cf2a4014b59ed134fc23c18f",
+   "decision": "approved",
+   "updated": 1796540976.5470662,
+   "payload": {
+    "topic_id": 11,
+    "after_slide_id": 168,
+    "title": "Why containers use pivot_root instead of chroot",
+    "bullets": [
+     "chroot only changes the root directory seen by one process and its children; the old root stays mounted, so a privileged process can escape back to it.",
+     "pivot_root, run inside the container's own mount namespace, makes new_root the root mount and moves the old root to put_old, a directory at or under new_root.",
+     "It also switches the root and working directory of every process in that namespace that was using the old root, not just the caller.",
+     "The runtime then calls chdir(\"/\") and unmounts put_old (for example with umount2 and MNT_DETACH), so the host's filesystem is no longer reachable from inside the container.",
+     "That is why runtimes prefer pivot_root: after chroot the host root is still mounted and reachable; after pivot_root and the unmount, it is gone from the namespace."
+    ],
+    "addresses_questions": [
+     "Why is pivot_root often used instead of chroot?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.78,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "pivot_root changes the root filesystem for all processes in the mount namespace, moving the previous root to a put_old directory.",
+     "The old root remains accessible at put_old until it is unmounted (e.g., with umount2 -MNT_DETACH), which blocks chroot‑escape techniques.",
+     "The call does not automatically change the current working directory; a chdir(\"/\") is needed if the cwd was on the old root."
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, coverage: The slide never says that pivot_root does not change the caller's current working directory unless it is on the old root, and so must be followed by chdir(\"/\"). Bullet 4 only says the runtime calls chdir(\"/\"), and bullet 3 could be read as implying that the caller's cwd is always switched.",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "man-pivot-root",
+      "url": "https://man7.org/linux/man-pages/man2/pivot_root.2.html"
+     }
+    ],
+    "revisions": 2,
+    "original": {
+     "title": "Filesystem root – pivot_root vs chroot",
+     "bullets": [
+      "pivot_root(new_root, put_old) requires CAP_SYS_ADMIN and that new_root and put_old are distinct mount points, with put_old under new_root.",
+      "After the call, the old root is mounted at put_old; it must be unmounted to fully hide the previous filesystem.",
+      "If the process’s cwd is on the old root, it is changed to new_root; otherwise, explicitly call chdir(\"/\") after pivot_root."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "88b4da322ebf0d6e5ec2b218",
+   "source": "4de1b29976524bdb87e9919efaa9421c",
+   "decision": "approved",
+   "updated": 1796540981.224916,
+   "payload": {
+    "topic_id": 19,
+    "after_slide_id": 254,
+    "title": "Why Dev and Ops goals conflicted",
+    "bullets": [
+     "Development teams were typically rewarded for delivering new features quickly and often.",
+     "Operations teams were typically rewarded for uptime and reliability, so every change looked like a risk to stability and was resisted or kept small.",
+     "These measures pulled in opposite directions: developers pushed for frequent change while operations resisted it, so each side's success looked like a problem to the other.",
+     "Separate teams with hand-offs between them often added delays, and blame when a release failed.",
+     "DevOps addresses this by giving both groups shared goals, shared tools and joint responsibility for releasing and running the software."
+    ],
+    "addresses_questions": [
+     "Why do development and operations teams historically have conflicting goals?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Developers prioritize delivering new features quickly",
+     "Operations prioritize service stability and availability",
+     "Different success metrics create tension because incentives reward speed versus reliability",
+     "DevOps practices aim to align incentives and reduce friction between the teams"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, minor: bullet 2: Says operations resisted changes or 'kept small', which is muddled: small changes are what DevOps promotes (slide 259), so 'kept small' as a form of resistance is confusing; also 'typically rewarded for uptime' is a generalization the deck and references do not state.",
+     "fact-check, minor: bullet 3: 'each side's success looked like a problem to the other' is overstated as a general fact; the deck only says goals and incentives often conflicted.",
+     "fact-check, minor: bullet 4: The claim that hand-offs 'often added delays, and blame' is not supported by the deck or the references; it is plausible but unverified, though the deck's conversation slide does show finger-pointing.",
+     "fact-check, minor: bullet 5: 'Shared goals, shared tools and joint responsibility' is not exactly the deck's description (automation of processes between dev and IT); R4 gives shared ownership, workflow automation and rapid feedback as the characteristic principles, so 'shared tools' is imprecise.",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-continuous-deployment",
+      "url": "https://en.wikipedia.org/wiki/Continuous_deployment"
+     },
+     {
+      "name": "wiki-continuous-delivery",
+      "url": "https://en.wikipedia.org/wiki/Continuous_delivery"
+     },
+     {
+      "name": "wiki-devops",
+      "url": "https://en.wikipedia.org/wiki/DevOps"
+     }
+    ],
+    "revisions": 2,
+    "original": {
+     "title": "Historical Goals and Incentives of Development vs Operations",
+     "bullets": [
+      "Developers are measured by delivery speed or frequency of releases, encouraging rapid feature rollout",
+      "Operations are measured by service uptime, reliability, and scalability, encouraging cautious changes",
+      "When incentives are not aligned, speed‑focused goals can lead to instability and stability‑focused goals can slow delivery, so conflicts tend to arise",
+      "Historically, separate responsibilities and hand‑off points caused delays and misaligned expectations between the groups"
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "8e7d4ce638c5ca681c41534a",
+   "source": "dfd38e2d8a234df0931ebfc622772c2e",
+   "decision": "approved",
+   "updated": 1796541045.1284869,
+   "payload": {
+    "topic_id": 10,
+    "after_slide_id": 146,
+    "title": "How Docker combines layers at runtime",
+    "bullets": [
+     "Each Dockerfile instruction that changes files (RUN, COPY, ADD) adds a read-only layer; images built on the same base share those layers.",
+     "The overlay2 driver creates one OverlayFS mount: lowerdir lists the read-only layers in order and upperdir is the container's writable layer.",
+     "OverlayFS merges all the layers into a single view; where a path exists in several layers, the container sees the upper layer's file.",
+     "When the container changes a file, copy-on-write first copies it into the writable layer, leaving the image layers unchanged."
+    ],
+    "addresses_questions": [
+     "How do image layers work in Docker?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "fragmented_context",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Docker builds an image as a stack of read‑only layers, one created per Dockerfile instruction; identical layers are cached and shared across images",
+     "At runtime Docker uses a storage driver (e.g., overlay2) that creates a single OverlayFS mount whose lowerdir list contains all read‑only layers",
+     "The container receives a thin writable layer (upperdir) on top of the read‑only stack",
+     "OverlayFS implements copy‑on‑write, so modifications are written only to the writable layer while lower layers stay unchanged",
+     "The merged view appears to the container as a single coherent filesystem"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, coverage: The essential point that identical layers are cached (the build cache) is not stated. Bullet 1 only says images on the same base share layers.",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "docker-overview",
+      "url": "https://docs.docker.com/get-started/docker-overview/"
+     },
+     {
+      "name": "wiki-overlayfs",
+      "url": "https://en.wikipedia.org/wiki/OverlayFS"
+     },
+     {
+      "name": "wiki-union-mount",
+      "url": "https://en.wikipedia.org/wiki/Union_mount"
+     }
+    ],
+    "revisions": 1,
+    "original": {
+     "title": "How Docker combines layers at runtime",
+     "bullets": [
+      "Each Dockerfile instruction adds a new read‑only layer; Docker reuses cached layers so multiple images share common base layers",
+      "overlay2 creates one OverlayFS mount where lowerdir lists all read‑only layers in order and upperdir is the container’s writable layer",
+      "Upper layers shadow identical file paths in lower layers, making the newest version visible to the container",
+      "When a file is changed, copy‑on‑write copies it into the writable layer before modification, leaving lower layers unchanged"
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "92a96f7d74b748967f4fdf95",
+   "source": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "decision": "approved",
+   "updated": 1796541017.458564,
+   "payload": {
+    "topic_id": 11,
+    "after_slide_id": 162,
+    "title": "UTS Namespace Isolation",
+    "bullets": [
+     "Each UTS namespace has its own hostname and NIS domain name, separate from every other UTS namespace.",
+     "Changing the hostname in one UTS namespace does not change the hostname seen in any other, including the namespace that created it.",
+     "A process with CAP_SYS_ADMIN calls unshare(CLONE_NEWUTS) to move into a new UTS namespace, which starts with a copy of the caller's hostname."
+    ],
+    "addresses_questions": [
+     "If a nested namespace changes its hostname, does the parent namespace ever see that change?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.78,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Each UTS namespace has its own hostname and NIS domain name, isolated from other namespaces",
+     "Changing the hostname in one UTS namespace does not affect any other UTS namespace",
+     "A new UTS namespace created with unshare(CLONE_NEWUTS) inherits the caller’s hostname and requires CAP_SYS_ADMIN"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "fact-check, minor: bullet 3: The CAP_SYS_ADMIN requirement is stated without qualification. R3 notes that unshare() does not require it in the original namespace when combined with CLONE_NEWUSER, so it should be worded as the normal case.",
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "man-uts-namespaces",
+      "url": "https://man7.org/linux/man-pages/man7/uts_namespaces.7.html"
+     },
+     {
+      "name": "wiki-linux-namespaces",
+      "url": "https://en.wikipedia.org/wiki/Linux_namespaces"
+     },
+     {
+      "name": "man-unshare",
+      "url": "https://man7.org/linux/man-pages/man2/unshare.2.html"
+     }
+    ],
+    "revisions": 1,
+    "original": {
+     "title": "UTS Namespace Isolation",
+     "bullets": [
+      "Each UTS namespace maintains an independent hostname and NIS domain name, isolated from all other UTS namespaces.",
+      "Changing the hostname in one UTS namespace does not alter the hostname visible in any other UTS namespace, including the creator’s.",
+      "unshare(CLONE_NEWUTS) moves the calling process into a new UTS namespace; the new namespace starts with a copy of the caller’s hostname and requires CAP_SYS_ADMIN."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "a31ad85ed65e55977c540c1c",
+   "source": "4da855cb287f4a10b0648112f3475cff",
+   "decision": "rejected",
+   "updated": 1796458649.644205,
+   "payload": {
+    "topic_id": 16,
+    "after_slide_id": 228,
+    "title": "Managing VETH Pairs and Namespace Assignment",
+    "bullets": [
+     "Create and assign in one step: ip link add vethA netns nsA type veth peer name vethB netns nsB",
+     "To move an existing endpoint: ip link set vethB netns nsB after creating the pair without netns",
+     "Inside each namespace configure address and bring up: ip netns exec nsA ip addr add 10.0.0.1/24 dev vethA; ip netns exec nsA ip link set vethA up"
+    ],
+    "addresses_questions": [
+     "What are the actual commands to create a VETH pair and attach each end to a different namespace?",
+     "Can you give a concrete example of setting up a VETH device between two containers?",
+     "What's the exact procedure for moving one end of a veth pair into a namespace?",
+     "How do you configure a veth pair step by step to let two namespaces talk to each other?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.65,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Create a veth pair and place each end in a specific network namespace",
+     "Move an existing veth endpoint into another namespace when needed",
+     "Inspect the pair and verify connectivity"
+    ],
+    "accepted": false,
+    "problems": [
+     "repeats 'Configuring a veth pair between two namespaces' (topic 11), planned for the same place in the deck (52% shared content words)"
+    ],
+    "notes": [],
+    "sources": [],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "a6053a97a432367f11344432",
+   "source": "90752e9b41464f66a2adcab41816fa21",
+   "decision": "approved",
+   "updated": 1796550375.053417,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 98,
+    "title": "A guest system call under trap-and-emulate",
+    "bullets": [
+     "A guest app in ring 3 makes a system call, e.g. to read a key from the keyboard; the hardware trap goes to the VMM in ring 0, not to the guest OS.",
+     "The VMM saves the trap state and vectors control to the guest OS's own interrupt handler, which also runs deprivileged in ring 3.",
+     "The guest OS executes the privileged instruction inb to read the key; it traps to the VMM, which executes the real inb and places the result where the guest OS expects it.",
+     "The guest OS finishes and returns to the app with a privileged return such as sysexit; that traps too, and the VMM resumes the guest app in user mode.",
+     "So one guest system call costs several extra trips through the VMM, a large overhead for system-call-heavy workloads under pure trap-and-emulate."
+    ],
+    "addresses_questions": [
+     "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "A guest‑app syscall causes a trap that transfers control from Ring 3 to the VMM in Ring 0.",
+     "The VMM saves the hardware‑generated trap frame and forwards the request to the guest OS’s virtual system‑call handler.",
+     "After handling, the VMM restores state and resumes the guest application in Ring 3."
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-x86-virtualization",
+      "url": "https://en.wikipedia.org/wiki/X86_virtualization"
+     },
+     {
+      "name": "wiki-xen",
+      "url": "https://en.wikipedia.org/wiki/Xen"
+     },
+     {
+      "name": "wiki-kvm",
+      "url": "https://en.wikipedia.org/wiki/Kernel-based_Virtual_Machine"
+     },
+     {
+      "name": "wiki-popek-goldberg",
+      "url": "https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements"
+     },
+     {
+      "name": "wiki-hypervisor",
+      "url": "https://en.wikipedia.org/wiki/Hypervisor"
+     },
+     {
+      "name": "wiki-virtualization",
+      "url": "https://en.wikipedia.org/wiki/Virtualization"
+     },
+     {
+      "name": "wiki-slat",
+      "url": "https://en.wikipedia.org/wiki/Second_Level_Address_Translation"
+     }
+    ],
+    "revisions": 2,
+    "original": {
+     "title": "Trap‑and‑Emulate Syscall Flow (Ring Diagram)",
+     "bullets": [
+      "Guest application in Ring 3 executes a software interrupt (int 0x80) or the syscall instruction.",
+      "Because the guest OS runs in a de‑privileged ring, the CPU generates a trap and switches to the VMM running in Ring 0.",
+      "The hardware automatically pushes a trap frame (RIP, CS, RFLAGS, SS, RSP) onto the VMM stack.",
+      "The VMM records the trap information and emulates the requested system call by invoking the guest OS’s virtual handler.",
+      "When the guest OS handler finishes, it executes an iret (or sysret) which traps back to the VMM.",
+      "The VMM restores the saved registers and resumes the guest application in Ring 3, returning the syscall result."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "d4c6784a5fcc637f65ca81db",
+   "source": "4da855cb287f4a10b0648112f3475cff",
+   "decision": "rejected",
+   "updated": 1796458649.636117,
+   "payload": {
+    "topic_id": 16,
+    "after_slide_id": 219,
+    "title": "Effect of unshare() on Namespace Hierarchy",
+    "bullets": [
+     "Before unshare, the process shares the same mount namespace as its parent, seeing an identical mount table",
+     "Calling unshare(CLONE_NEWNS) creates a new mount namespace whose mount list is a copy of the caller’s previous namespace",
+     "Mounts performed in the new namespace do not affect the parent’s namespace by default",
+     "All other namespaces (PID, UTS, NET, etc.) stay shared unless the process also unshares them"
+    ],
+    "addresses_questions": [
+     "What does the namespace hierarchy look like before and after a process calls unshare()?",
+     "Can you walk through what actually happens step by step when a process calls clone() with CLONE_NEWNS to create a new mount namespace?",
+     "How exactly does the child process's view of the filesystem change right after CLONE_NEWNS is used?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.65,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "unshare with CLONE_NEWNS creates a new mount namespace for the calling process",
+     "the parent’s mount namespace remains unchanged and does not see mounts made in the child",
+     "other namespace types are inherited unless explicitly unshared"
+    ],
+    "accepted": false,
+    "problems": [
+     "repeats 'Mount Namespace Creation with clone(CLONE_NEWNS)' (topic 11): it already appears in this section (counting the duplicated lecture's other copy) and answers the same student question (\"How exactly does the child process's view of the filesystem \")"
+    ],
+    "notes": [],
+    "sources": [],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "d6e90905d11119665298ef9a",
+   "source": "90edaa44972c4a9b81a4a40e1187eb72",
+   "decision": "rejected",
+   "updated": 1796458649.652452,
+   "payload": {
+    "topic_id": 18,
+    "after_slide_id": 244,
+    "title": "Linux Namespaces and Docker",
+    "bullets": [
+     "A Linux namespace is a kernel mechanism that gives a set of processes a private view of specific system resources.",
+     "Docker creates five default namespaces—mount, PID, network, IPC, UTS—and a private cgroup namespace on cgroup‑v2 hosts; a user namespace appears only in rootless mode or with userns‑remap.",
+     "Combining these namespaces isolates mounts, processes, networking, IPC, hostname/domain, and resource usage, giving containers lightweight kernel‑level isolation stronger than plain processes but less than full VMs."
+    ],
+    "addresses_questions": [
+     "What are the main types of namespaces Docker uses?",
+     "What is a Linux namespace and why does Docker use them?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "fragmented_context",
+    "report_confidence": 0.93,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Define a Linux namespace as a kernel isolation mechanism",
+     "List Docker’s five default namespaces and the optional user namespace",
+     "Explain why Docker combines these namespaces for container isolation"
+    ],
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 3: Namespaces do not isolate resource usage. They control what a process can see, while cgroups limit how much CPU, memory or I/O it can use (R1). Only the view of the cgroup hierarchy is namespaced, so listing 'resource usage' among the things the namespaces isolate is misleading."
+    ],
+    "notes": [],
+    "sources": [
+     {
+      "name": "wiki-linux-namespaces",
+      "url": "https://en.wikipedia.org/wiki/Linux_namespaces"
+     },
+     {
+      "name": "man-namespaces",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+     }
+    ],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "df786de178dc206a3ad1c2c1",
+   "source": "9300f13fe37243398eaa6f45d193a012",
+   "decision": "rejected",
+   "updated": 1796458435.145217,
+   "payload": {
+    "topic_id": 12,
+    "after_slide_id": 174,
+    "title": "Concrete cgroup hierarchy example",
+    "bullets": [
+     "Enable hierarchical memory accounting before creating sub‑cgroups: echo 1 > /sys/fs/cgroup/memory/myapp/memory.use_hierarchy",
+     "Create the cgroup directories for the application, its web tier, and a worker: mkdir -p /sys/fs/cgroup/cpu/myapp/web/worker && mkdir -p /sys/fs/cgroup/memory/myapp/web/worker",
+     "Set CPU quota for the parent to one CPU (100000 µs per period) and for the web tier to half a CPU: echo 100000 > /sys/fs/cgroup/cpu/myapp/cpu.cfs_quota_us && echo 50000 > /sys/fs/cgroup/cpu/myapp/web/cpu.cfs_quota_us",
+     "Assign a memory limit of 200 MiB to the parent and 100 MiB to the web tier: echo $((200*1024*1024)) > /sys/fs/cgroup/memory/myapp/memory.limit_in_bytes && echo $((100*1024*1024)) > /sys/fs/cgroup/memory/myapp/web/memory.limit_in_bytes",
+     "Processes started in the parent cgroup inherit that cgroup, so child processes automatically share the same limits."
+    ],
+    "addresses_questions": [
+     "Can you give a concrete example of a cgroup hierarchy and how limits are applied within it?",
+     "How are cgroups structured hierarchically?",
+     "What would an actual cgroup resource-limit example look like in practice?",
+     "Does a child process inherit its parent's cgroup?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.87,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [],
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 1: The step is out of order: it writes to /sys/fs/cgroup/memory/myapp/memory.use_hierarchy before step 2 creates the myapp directory, so the echo would fail with 'No such file or directory'. The directory must exist first, and use_hierarchy must be set before any children are created."
+    ],
+    "notes": [
+     "bullet 5 says 'automatically' with no condition: say when it holds, or soften it",
+     "fact-check, minor: bullet 3: '100000 µs per period' assumes the default cpu.cfs_period_us of 100000 µs, which the example never sets or states. The quota of 100000 means one CPU only because of that default.",
+     "fact-check, minor: bullet 5: The example never moves any process into a cgroup (for example by writing a PID to tasks or cgroup.procs), so no process is actually limited. 'Share the same limits' is also imprecise: the group's limit is shared in aggregate, not given to each process separately."
+    ],
+    "sources": [
+     {
+      "name": "wiki-cgroups",
+      "url": "https://en.wikipedia.org/wiki/Cgroups"
+     },
+     {
+      "name": "man-cgroups",
+      "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html"
+     }
+    ],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "e2a188c40d6635596198f059",
+   "source": "56fed1b66caa4ec394477219a6e5bd5c",
+   "decision": "approved",
+   "updated": 1796541011.591417,
+   "payload": {
+    "topic_id": 11,
+    "after_slide_id": 167,
+    "title": "Configuring a veth pair between two namespaces",
+    "bullets": [
+     "Create the pair: ip link add veth0 type veth peer name veth1",
+     "Create two network namespaces: ip netns add nsA, then ip netns add nsB",
+     "Move one end into each: ip link set veth0 netns nsA, then ip link set veth1 netns nsB",
+     "In nsA, give veth0 an address and bring it up: ip netns exec nsA ip addr add 10.0.0.1/24 dev veth0, then ip netns exec nsA ip link set veth0 up",
+     "Do the same for veth1 in nsB with 10.0.0.2/24, then test the link: ip netns exec nsA ping -c 3 10.0.0.2"
+    ],
+    "addresses_questions": [
+     "How do you configure a veth pair step by step to let two namespaces talk to each other?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.78,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Create a veth pair with ip link add",
+     "Move each end into its own network namespace",
+     "Assign IP addresses and bring interfaces up inside each namespace",
+     "Verify connectivity with ping"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "man-veth",
+      "url": "https://man7.org/linux/man-pages/man4/veth.4.html"
+     }
+    ],
+    "revisions": 0,
+    "original": {
+     "title": "Configuring a veth pair between two namespaces",
+     "bullets": [
+      "Create the pair: ip link add veth0 type veth peer name veth1",
+      "Create namespaces: ip netns add nsA and ip netns add nsB",
+      "Move ends: ip link set veth0 netns nsA and ip link set veth1 netns nsB",
+      "Inside nsA assign 10.0.0.1/24 to veth0 and set it up with ip netns exec nsA ip addr add 10.0.0.1/24 dev veth0 && ip netns exec nsA ip link set veth0 up",
+      "Inside nsB assign 10.0.0.2/24 to veth1 and set it up similarly, then test connectivity with ip netns exec nsA ping -c 3 10.0.0.2"
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "e32d7216cb36387049bd2404",
+   "source": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "decision": "approved",
+   "updated": 1796541000.307797,
+   "payload": {
+    "topic_id": 20,
+    "after_slide_id": 260,
+    "title": "Rationale Behind CD Principles and Test Trustworthiness",
+    "bullets": [
+     "Treating every build as a releasable artifact encourages small, incremental changes and fast feedback, which lowers the risk of each release.",
+     "Removing manual bottlenecks shortens hand-off delays and reduces the chance of human error in repeated steps.",
+     "Automating tasks throughout the pipeline makes them fast and repeatable, and frees engineers for higher-value work.",
+     "Trustworthy tests are fast and deterministic, and run in reproducible, production-like environments, so a result means the same every time.",
+     "Tests earn trust when they fail only for real defects and give clear, actionable results; a flaky suite, or one that passes even when the code is broken, cannot be trusted."
+    ],
+    "addresses_questions": [
+     "What's the reasoning behind each of the four continuous delivery principles?",
+     "Can you explain what makes automated tests 'trustworthy' in continuous delivery?",
+     "Why exactly does 'every build is a potential release' matter in continuous delivery?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "essential_points": [
+     "Every build is treated as a potentially releasable artifact, enabling frequent small releases and early feedback",
+     "Eliminating manual bottlenecks reduces waiting time and handoffs, keeping the flow smooth",
+     "Automating wherever possible creates fast, repeatable actions that free engineers for higher‑value work",
+     "Trustworthy automated tests provide reliable, fast feedback by being deterministic, fast, and run in reproducible, production‑like environments"
+    ],
+    "accepted": true,
+    "problems": [],
+    "notes": [
+     "Text edited by the reviewer, then re-checked by the fact-check model."
+    ],
+    "sources": [
+     {
+      "name": "wiki-continuous-delivery",
+      "url": "https://en.wikipedia.org/wiki/Continuous_delivery"
+     },
+     {
+      "name": "wiki-continuous-integration",
+      "url": "https://en.wikipedia.org/wiki/Continuous_integration"
+     }
+    ],
+    "revisions": 1,
+    "original": {
+     "title": "Rationale Behind CD Principles and Test Trustworthiness",
+     "bullets": [
+      "Treating each build as a releasable artifact encourages small incremental changes and lets teams get rapid feedback, lowering release risk.",
+      "Reducing manual bottlenecks shortens handoff delays and minimizes opportunities for human error in repeatable steps.",
+      "Automating tasks throughout the pipeline makes actions fast, repeatable, and frees engineers to focus on higher‑value problems.",
+      "Trustworthy tests are reliable, fast, and deterministic, running in reproducible, production‑like environments to give confidence before promotion.",
+      "Confidence grows when tests consistently pass, have low false‑positive rates, and provide clear, actionable results that support rapid delivery decisions."
+     ]
+    },
+    "edited_by_reviewer": true,
+    "fact_checked": true
+   }
+  },
+  {
+   "id": "f203ae2d07736ffdb75fff2c",
+   "source": "3d8013cd25364662820a76923832ca41",
+   "decision": "rejected",
+   "updated": 1796458278.5235431,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 90,
+    "title": "Trap‑and‑Emulate Syscall Flow (Ring Diagram)",
+    "bullets": [
+     "Guest application in ring 3 executes a syscall instruction such as int 0x80, which is a software interrupt.",
+     "CPU stays in non‑root mode; the guest OS’s syscall handler runs at virtual ring 0, with no VMM involvement until a privileged instruction triggers a VM‑exit.",
+     "When the guest kernel later executes a privileged instruction, the CPU traps to the VMM (root mode), which emulates the instruction and returns to the guest kernel."
+    ],
+    "addresses_questions": [
+     "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?",
+     "How does trap-and-emulate virtualization work?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "accepted": true,
+    "problems": [],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "f41cd9a72c40561db37d76b8",
+   "source": "937888599e2d42af82261b42efeb4528",
+   "decision": "rejected",
+   "updated": 1796458278.5394182,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 90,
+    "title": "Trap‑and‑Emulate Syscall Flow – Detailed Ring Diagram",
+    "bullets": [
+     "Guest application (ring 3) executes a syscall instruction (e.g., int 0x80), causing a hardware trap to the guest OS kernel (ring 0) inside the VM.",
+     "The guest kernel handles the syscall; if it invokes a privileged or sensitive instruction, the CPU generates a VM‑exit to the VMM.",
+     "The VMM emulates the privileged operation, updates guest state, and resumes the guest kernel, which finally returns control to the user application at ring 3."
+    ],
+    "addresses_questions": [
+     "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "accepted": true,
+    "problems": [],
+    "revisions": 2
+   }
+  },
+  {
+   "id": "f7975599beead75f8b58d0b5",
+   "source": "937888599e2d42af82261b42efeb4528",
+   "decision": "rejected",
+   "updated": 1796458278.531904,
+   "payload": {
+    "topic_id": 6,
+    "after_slide_id": 103,
+    "title": "Worked Example: POPF Failure on x86",
+    "bullets": [
+     "In the trap‑and‑emulate model, a guest OS running in ring 0 executes POPF to restore the flags register from its stack.",
+     "POPF is control‑sensitive and should trap in non‑privileged mode, but early x86 does not, so the CPU silently ignores changes to the interrupt‑enable flag (IF) and other privileged bits.",
+     "Because no trap occurs, the VMM cannot enforce isolation; the guest could alter interrupt handling, violating the Popek‑Goldberg equivalence property.",
+     "The VMM therefore intercepts POPF (and similar instructions) via binary translation or hardware‑assisted virtualization, emulating the instruction and restoring safe flag values.",
+     "Together with the other 16 (or more) sensitive‑but‑unprivileged x86 instructions (e.g., SGDT, SIDT, SLDT, SMSW, PUSH, POP, CALL, JMP, INT), these prevent the original x86 from meeting Popek‑Goldberg requirements."
+    ],
+    "addresses_questions": [
+     "Why was the x86 pushf/popf instruction a problem for virtualization?",
+     "Why doesn't the original x86 architecture satisfy the Popek-Goldberg requirements?"
+    ],
+    "operation": "insert_slide_after",
+    "gap_type": "shallow_coverage",
+    "report_confidence": 0.85,
+    "source_text": null,
+    "keep_pictures": true,
+    "accepted": false,
+    "problems": [
+     "fact-check, bullet 1: It incorrectly states that the guest OS runs in ring 0, whereas in the trap‑and‑emulate model the guest runs in a non‑privileged ring (e.g., ring 1 or ring 3)."
+    ],
+    "revisions": 2
+   }
+  }
+ ],
+ "runs": [
+  {
+   "id": "937888599e2d42af82261b42efeb4528",
+   "updated": 1795505764.7273889,
+   "payload": {
+    "id": "937888599e2d42af82261b42efeb4528",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1795505472.698945,
+    "target_id": 6,
+    "message": "1 of 2 proposals passed review",
+    "proposal_ids": [
+     "f41cd9a72c40561db37d76b8",
+     "f7975599beead75f8b58d0b5"
+    ],
+    "telemetry": {
+     "calls": 11,
+     "estimated_reserved_tokens": 64457,
+     "actual_tokens": 40346,
+     "responses_with_usage": 11,
+     "elapsed_seconds": 292.025,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 8000,
+      "max_run_estimated_tokens": 80000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "3d8013cd25364662820a76923832ca41",
+   "updated": 1796291297.337198,
+   "payload": {
+    "id": "3d8013cd25364662820a76923832ca41",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796291077.75299,
+    "target_id": 6,
+    "question": null,
+    "message": "2 of 2 proposals passed review",
+    "proposal_ids": [
+     "f203ae2d07736ffdb75fff2c",
+     "34202f46a661acffa248c8df"
+    ],
+    "telemetry": {
+     "calls": 11,
+     "estimated_reserved_tokens": 63109,
+     "actual_tokens": 38843,
+     "responses_with_usage": 11,
+     "elapsed_seconds": 219.575,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 8000,
+      "max_run_estimated_tokens": 80000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "da63d7372ce94374bd8efb68e6e08a80",
+   "updated": 1796458000.856329,
+   "payload": {
+    "id": "da63d7372ce94374bd8efb68e6e08a80",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796457922.0360289,
+    "target_id": 6,
+    "question": null,
+    "message": "1 of 2 proposals passed review",
+    "proposal_ids": [
+     "2619157433a9cb877e68ad9a",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "telemetry": {
+     "calls": 4,
+     "estimated_reserved_tokens": 48239,
+     "actual_tokens": 22598,
+     "responses_with_usage": 4,
+     "elapsed_seconds": 78.81,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "updated": 1796458059.826275,
+   "payload": {
+    "id": "6f786f4663e742c990d3f9e4b2b32a37",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458025.0529358,
+    "target_id": 8,
+    "question": null,
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890"
+    ],
+    "telemetry": {
+     "calls": 3,
+     "estimated_reserved_tokens": 33710,
+     "actual_tokens": 12570,
+     "responses_with_usage": 3,
+     "elapsed_seconds": 34.763,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "d6880da72d494617b96672740fe0daab",
+   "updated": 1796458070.45631,
+   "payload": {
+    "id": "d6880da72d494617b96672740fe0daab",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458061.446891,
+    "target_id": 9,
+    "question": null,
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "7b6047a443bde7624299fb45"
+    ],
+    "telemetry": {
+     "calls": 1,
+     "estimated_reserved_tokens": 11234,
+     "actual_tokens": 4256,
+     "responses_with_usage": 1,
+     "elapsed_seconds": 9.005,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "updated": 1796458095.195149,
+   "payload": {
+    "id": "dfd38e2d8a234df0931ebfc622772c2e",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458073.211327,
+    "target_id": 10,
+    "question": null,
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "8e7d4ce638c5ca681c41534a"
+    ],
+    "telemetry": {
+     "calls": 2,
+     "estimated_reserved_tokens": 20725,
+     "actual_tokens": 7671,
+     "responses_with_usage": 2,
+     "elapsed_seconds": 21.98,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "updated": 1796458330.104357,
+   "payload": {
+    "id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458278.6446688,
+    "target_id": 11,
+    "question": null,
+    "message": "2 of 2 proposals passed review",
+    "proposal_ids": [
+     "49f6fcfd6fbb6a7af8823dd5",
+     "92a96f7d74b748967f4fdf95"
+    ],
+    "telemetry": {
+     "calls": 3,
+     "estimated_reserved_tokens": 35892,
+     "actual_tokens": 15595,
+     "responses_with_usage": 3,
+     "elapsed_seconds": 51.456,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "9300f13fe37243398eaa6f45d193a012",
+   "updated": 1796458411.569642,
+   "payload": {
+    "id": "9300f13fe37243398eaa6f45d193a012",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458336.373507,
+    "target_id": 12,
+    "question": null,
+    "message": "1 of 2 proposals passed review",
+    "proposal_ids": [
+     "df786de178dc206a3ad1c2c1",
+     "44e535f1dfe078301e2c53e2"
+    ],
+    "telemetry": {
+     "calls": 4,
+     "estimated_reserved_tokens": 46400,
+     "actual_tokens": 21946,
+     "responses_with_usage": 4,
+     "elapsed_seconds": 75.189,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "updated": 1796458452.2692711,
+   "payload": {
+    "id": "56fed1b66caa4ec394477219a6e5bd5c",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458444.231138,
+    "target_id": 11,
+    "question": "How do you configure a veth pair step by step to let two namespaces talk to each other?",
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "e2a188c40d6635596198f059"
+    ],
+    "telemetry": {
+     "calls": 1,
+     "estimated_reserved_tokens": 11638,
+     "actual_tokens": 4530,
+     "responses_with_usage": 1,
+     "elapsed_seconds": 8.029,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "d122da84cf2a4014b59ed134fc23c18f",
+   "updated": 1796458510.333179,
+   "payload": {
+    "id": "d122da84cf2a4014b59ed134fc23c18f",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458455.51614,
+    "target_id": 11,
+    "question": "Why is pivot_root often used instead of chroot?",
+    "message": "0 of 2 proposals passed review",
+    "proposal_ids": [
+     "38cd1502417f6fd3cff05708",
+     "83fc5a943066a30e58f66775"
+    ],
+    "telemetry": {
+     "calls": 5,
+     "estimated_reserved_tokens": 54980,
+     "actual_tokens": 24496,
+     "responses_with_usage": 5,
+     "elapsed_seconds": 54.812,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "updated": 1796458570.344358,
+   "payload": {
+    "id": "744ef42fac4d4ec1a1279b1a188906fb",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458536.52074,
+    "target_id": 14,
+    "question": null,
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "5220e41a71426913e876db8a"
+    ],
+    "telemetry": {
+     "calls": 3,
+     "estimated_reserved_tokens": 37056,
+     "actual_tokens": 15774,
+     "responses_with_usage": 3,
+     "elapsed_seconds": 33.819,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "4da855cb287f4a10b0648112f3475cff",
+   "updated": 1796458598.0000598,
+   "payload": {
+    "id": "4da855cb287f4a10b0648112f3475cff",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458572.9872482,
+    "target_id": 16,
+    "question": null,
+    "message": "0 of 2 proposals passed review",
+    "proposal_ids": [
+     "d4c6784a5fcc637f65ca81db",
+     "a31ad85ed65e55977c540c1c"
+    ],
+    "telemetry": {
+     "calls": 5,
+     "estimated_reserved_tokens": 58988,
+     "actual_tokens": 26303,
+     "responses_with_usage": 5,
+     "elapsed_seconds": 25.007,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "updated": 1796458629.732494,
+   "payload": {
+    "id": "90edaa44972c4a9b81a4a40e1187eb72",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458600.5507672,
+    "target_id": 18,
+    "question": null,
+    "message": "0 of 1 proposals passed review",
+    "proposal_ids": [
+     "d6e90905d11119665298ef9a"
+    ],
+    "telemetry": {
+     "calls": 3,
+     "estimated_reserved_tokens": 32076,
+     "actual_tokens": 12696,
+     "responses_with_usage": 3,
+     "elapsed_seconds": 29.175,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "4de1b29976524bdb87e9919efaa9421c",
+   "updated": 1796458670.3874419,
+   "payload": {
+    "id": "4de1b29976524bdb87e9919efaa9421c",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458649.740469,
+    "target_id": 19,
+    "question": null,
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "88b4da322ebf0d6e5ec2b218"
+    ],
+    "telemetry": {
+     "calls": 3,
+     "estimated_reserved_tokens": 32099,
+     "actual_tokens": 10757,
+     "responses_with_usage": 3,
+     "elapsed_seconds": 20.643,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "updated": 1796458716.750489,
+   "payload": {
+    "id": "e23cd94ca04f409cb1a48edd414e1bfc",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458676.070019,
+    "target_id": 20,
+    "question": null,
+    "message": "2 of 2 proposals passed review",
+    "proposal_ids": [
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404"
+    ],
+    "telemetry": {
+     "calls": 3,
+     "estimated_reserved_tokens": 37586,
+     "actual_tokens": 16243,
+     "responses_with_usage": 3,
+     "elapsed_seconds": 40.673,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "f601c0dc708047be87e52595908d6abb",
+   "updated": 1796458736.530009,
+   "payload": {
+    "id": "f601c0dc708047be87e52595908d6abb",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458724.206113,
+    "target_id": 21,
+    "question": null,
+    "message": "1 of 1 proposals passed review",
+    "proposal_ids": [
+     "65905cd16a11a2466948ca4f"
+    ],
+    "telemetry": {
+     "calls": 1,
+     "estimated_reserved_tokens": 12964,
+     "actual_tokens": 5221,
+     "responses_with_usage": 1,
+     "elapsed_seconds": 12.316,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "90752e9b41464f66a2adcab41816fa21",
+   "updated": 1796458837.766572,
+   "payload": {
+    "id": "90752e9b41464f66a2adcab41816fa21",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796458780.859735,
+    "target_id": 6,
+    "question": "What exactly happens on the ring diagram when a guest app makes a syscall in the trap-and-emulate example?",
+    "message": "0 of 2 proposals passed review",
+    "proposal_ids": [
+     "a6053a97a432367f11344432",
+     "5d1a242dd5be2d7b3fb8c97a"
+    ],
+    "telemetry": {
+     "calls": 5,
+     "estimated_reserved_tokens": 58032,
+     "actual_tokens": 26961,
+     "responses_with_usage": 5,
+     "elapsed_seconds": 56.936,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "2fd28a26f02541009663865d08520a1b",
+   "updated": 1796458867.8510358,
+   "payload": {
+    "id": "2fd28a26f02541009663865d08520a1b",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796458866.665288,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "a6053a97a432367f11344432",
+     "65905cd16a11a2466948ca4f",
+     "e32d7216cb36387049bd2404",
+     "11414b67e0c0d29896b3af9f",
+     "88b4da322ebf0d6e5ec2b218",
+     "5220e41a71426913e876db8a",
+     "83fc5a943066a30e58f66775",
+     "e2a188c40d6635596198f059",
+     "44e535f1dfe078301e2c53e2",
+     "92a96f7d74b748967f4fdf95",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "8e7d4ce638c5ca681c41534a",
+     "7b6047a443bde7624299fb45",
+     "2cf9b28c9690e02d75c2e890",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  },
+  {
+   "id": "04d6ad2c88424131844842ddb0501cae",
+   "updated": 1796458930.4755461,
+   "payload": {
+    "id": "04d6ad2c88424131844842ddb0501cae",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796458929.307144,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "11414b67e0c0d29896b3af9f",
+     "44e535f1dfe078301e2c53e2",
+     "e2a188c40d6635596198f059",
+     "92a96f7d74b748967f4fdf95",
+     "a6053a97a432367f11344432",
+     "65905cd16a11a2466948ca4f",
+     "e32d7216cb36387049bd2404",
+     "88b4da322ebf0d6e5ec2b218",
+     "5220e41a71426913e876db8a",
+     "83fc5a943066a30e58f66775",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "8e7d4ce638c5ca681c41534a",
+     "7b6047a443bde7624299fb45",
+     "2cf9b28c9690e02d75c2e890",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  },
+  {
+   "id": "c73d023435be44ceb66d3b3d03854241",
+   "updated": 1796462164.714541,
+   "payload": {
+    "id": "c73d023435be44ceb66d3b3d03854241",
+    "kind": "gap",
+    "status": "completed",
+    "created_at": 1796462102.404416,
+    "target_id": 6,
+    "question": null,
+    "message": "0 of 2 proposals passed review",
+    "proposal_ids": [
+     "8106fa52db5f697b8abee70c",
+     "331b5ce8a63ce819c4c663b0"
+    ],
+    "telemetry": {
+     "calls": 5,
+     "estimated_reserved_tokens": 59177,
+     "actual_tokens": 26518,
+     "responses_with_usage": 5,
+     "elapsed_seconds": 62.304,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "aa4c7d1fefbc41f8b2c40f936956dc5d",
+   "updated": 1796462293.427219,
+   "payload": {
+    "id": "aa4c7d1fefbc41f8b2c40f936956dc5d",
+    "kind": "assessment",
+    "status": "completed",
+    "created_at": 1796462290.790657,
+    "target_id": 10,
+    "question": null,
+    "message": "Assessed all 1 questions",
+    "telemetry": {
+     "calls": 1,
+     "estimated_reserved_tokens": 4476,
+     "actual_tokens": 1351,
+     "responses_with_usage": 1,
+     "elapsed_seconds": 2.631,
+     "policy": {
+      "max_calls": 18,
+      "max_request_tokens": 32000,
+      "max_run_estimated_tokens": 200000,
+      "max_output_bytes": 48000,
+      "max_attempts": 2,
+      "request_timeout_seconds": 45,
+      "deadline_seconds": 360,
+      "max_retry_delay_seconds": 30,
+      "failure_threshold": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "e8379eb517d3436c85f6f771988f2b2d",
+   "updated": 1796540912.801435,
+   "payload": {
+    "id": "e8379eb517d3436c85f6f771988f2b2d",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796540911.6414359,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "2d499d5b368ad273c3a260ca",
+     "44e535f1dfe078301e2c53e2",
+     "83fc5a943066a30e58f66775",
+     "88b4da322ebf0d6e5ec2b218",
+     "a6053a97a432367f11344432",
+     "7b6047a443bde7624299fb45",
+     "e32d7216cb36387049bd2404",
+     "11414b67e0c0d29896b3af9f",
+     "e2a188c40d6635596198f059",
+     "92a96f7d74b748967f4fdf95",
+     "65905cd16a11a2466948ca4f",
+     "5220e41a71426913e876db8a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "8e7d4ce638c5ca681c41534a",
+     "2cf9b28c9690e02d75c2e890"
+    ]
+   }
+  },
+  {
+   "id": "4ce9dab734144a78a4bcdf7e4b799619",
+   "updated": 1796541134.563594,
+   "payload": {
+    "id": "4ce9dab734144a78a4bcdf7e4b799619",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796541133.4222798,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  },
+  {
+   "id": "07d771309aa1445bb1700f7e5280c5a7",
+   "updated": 1796541145.361949,
+   "payload": {
+    "id": "07d771309aa1445bb1700f7e5280c5a7",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796541144.204729,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  },
+  {
+   "id": "8861a57c8f644cf5bbacb06865f40f02",
+   "updated": 1796541210.488445,
+   "payload": {
+    "id": "8861a57c8f644cf5bbacb06865f40f02",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796541209.324695,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  },
+  {
+   "id": "b31e7f1b34f34877bd0db6c3c503c284",
+   "updated": 1796541299.713964,
+   "payload": {
+    "id": "b31e7f1b34f34877bd0db6c3c503c284",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796541298.567721,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  },
+  {
+   "id": "8b8dde55df0e429983704a657fcfafbd",
+   "updated": 1796550478.021751,
+   "payload": {
+    "id": "8b8dde55df0e429983704a657fcfafbd",
+    "kind": "export",
+    "status": "completed",
+    "created_at": 1796550476.8258328,
+    "message": "Exported 15 approved edits",
+    "proposal_ids": [
+     "a6053a97a432367f11344432",
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ]
+   }
+  }
+ ],
+ "events": [
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "stage",
+    "at": 1795505473.419879,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505473.4237041,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 7089
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505475.8960268,
+    "call": 1,
+    "latency_seconds": 2.47,
+    "actual_total_tokens": 3561
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "stage",
+    "at": 1795505475.919206,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505475.924497,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 4862
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505479.437527,
+    "call": 2,
+    "latency_seconds": 3.51,
+    "actual_total_tokens": 3639
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505479.445388,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 4903
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505493.3562958,
+    "call": 3,
+    "latency_seconds": 13.909,
+    "actual_total_tokens": 3908
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "initial_review",
+    "at": 1795505493.362562,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "stage",
+    "at": 1795505493.366869,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505493.370381,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 7063
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505525.415539,
+    "call": 4,
+    "latency_seconds": 32.043,
+    "actual_total_tokens": 3742
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505525.430212,
+    "attempt": 1,
+    "call": 5,
+    "estimated_reserved_tokens": 4897
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505550.7225978,
+    "call": 5,
+    "latency_seconds": 25.29,
+    "actual_total_tokens": 3270
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505550.73154,
+    "attempt": 1,
+    "call": 6,
+    "estimated_reserved_tokens": 7143
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505583.909107,
+    "call": 6,
+    "latency_seconds": 33.176,
+    "actual_total_tokens": 4451
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505583.929143,
+    "attempt": 1,
+    "call": 7,
+    "estimated_reserved_tokens": 4995
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505609.671639,
+    "call": 7,
+    "latency_seconds": 25.738,
+    "actual_total_tokens": 3880
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "revision_review",
+    "at": 1795505609.676898,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "stage",
+    "at": 1795505609.680716,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505609.683964,
+    "attempt": 1,
+    "call": 8,
+    "estimated_reserved_tokens": 6952
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505641.311363,
+    "call": 8,
+    "latency_seconds": 31.626,
+    "actual_total_tokens": 3274
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505641.3241758,
+    "attempt": 1,
+    "call": 9,
+    "estimated_reserved_tokens": 4822
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505664.197749,
+    "call": 9,
+    "latency_seconds": 22.871,
+    "actual_total_tokens": 3144
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505664.2033138,
+    "attempt": 1,
+    "call": 10,
+    "estimated_reserved_tokens": 6776
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505691.489126,
+    "call": 10,
+    "latency_seconds": 27.284,
+    "actual_total_tokens": 3818
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_request",
+    "at": 1795505691.505353,
+    "attempt": 1,
+    "call": 11,
+    "estimated_reserved_tokens": 4955
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "model_response",
+    "at": 1795505764.719378,
+    "call": 11,
+    "latency_seconds": 73.211,
+    "actual_total_tokens": 3659
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "revision_review",
+    "at": 1795505764.7225559,
+    "round": 2,
+    "proposed": 2,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "937888599e2d42af82261b42efeb4528",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1795505764.728725,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "stage",
+    "at": 1796291078.2317052,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291078.2358289,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 7089
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291081.7161899,
+    "call": 1,
+    "latency_seconds": 3.478,
+    "actual_total_tokens": 4164
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "stage",
+    "at": 1796291081.7385118,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291081.7447062,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 4811
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_failure",
+    "at": 1796291085.288219,
+    "call": 2,
+    "error": "ValueError: Model response was truncated"
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "retry_wait",
+    "at": 1796291085.2928379,
+    "seconds": 2.0
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291087.300967,
+    "attempt": 2,
+    "call": 3,
+    "estimated_reserved_tokens": 4811
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291107.99675,
+    "call": 3,
+    "latency_seconds": 20.69,
+    "actual_total_tokens": 3267
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291108.002605,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 4845
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291133.472843,
+    "call": 4,
+    "latency_seconds": 25.468,
+    "actual_total_tokens": 3319
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796291133.480586,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "stage",
+    "at": 1796291133.4847538,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291133.4884741,
+    "attempt": 1,
+    "call": 5,
+    "estimated_reserved_tokens": 6814
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291160.208446,
+    "call": 5,
+    "latency_seconds": 26.718,
+    "actual_total_tokens": 3483
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291160.2225769,
+    "attempt": 1,
+    "call": 6,
+    "estimated_reserved_tokens": 4800
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291184.631205,
+    "call": 6,
+    "latency_seconds": 24.406,
+    "actual_total_tokens": 3524
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291184.636949,
+    "attempt": 1,
+    "call": 7,
+    "estimated_reserved_tokens": 6838
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291214.823828,
+    "call": 7,
+    "latency_seconds": 30.184,
+    "actual_total_tokens": 3847
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796291214.840638,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "stage",
+    "at": 1796291214.848334,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291214.8529868,
+    "attempt": 1,
+    "call": 8,
+    "estimated_reserved_tokens": 6565
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291236.842047,
+    "call": 8,
+    "latency_seconds": 21.986,
+    "actual_total_tokens": 3435
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291236.862292,
+    "attempt": 1,
+    "call": 9,
+    "estimated_reserved_tokens": 4817
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291258.143471,
+    "call": 9,
+    "latency_seconds": 21.278,
+    "actual_total_tokens": 3032
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291258.1486359,
+    "attempt": 1,
+    "call": 10,
+    "estimated_reserved_tokens": 6738
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291271.861942,
+    "call": 10,
+    "latency_seconds": 13.711,
+    "actual_total_tokens": 3594
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_request",
+    "at": 1796291271.880606,
+    "attempt": 1,
+    "call": 11,
+    "estimated_reserved_tokens": 4981
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "model_response",
+    "at": 1796291297.3256981,
+    "call": 11,
+    "latency_seconds": 25.442,
+    "actual_total_tokens": 3463
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796291297.332033,
+    "round": 2,
+    "proposed": 2,
+    "passed": 2
+   }
+  },
+  {
+   "run_id": "3d8013cd25364662820a76923832ca41",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796291297.3384562,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796454362.367312,
+    "question": "What is normalization in database design?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796454369.996662,
+    "question": "What is normalization in database design?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796454386.4040499,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796454386.581894,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "stage",
+    "at": 1796457924.1694531,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_request",
+    "at": 1796457924.71962,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 13217
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_response",
+    "at": 1796457928.606379,
+    "call": 1,
+    "latency_seconds": 3.876,
+    "actual_total_tokens": 6307
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "stage",
+    "at": 1796457928.629015,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796457951.567668,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "stage",
+    "at": 1796457951.582753,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_request",
+    "at": 1796457951.691333,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 11623
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_response",
+    "at": 1796457955.815742,
+    "call": 2,
+    "latency_seconds": 4.118,
+    "actual_total_tokens": 5463
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_request",
+    "at": 1796457968.918059,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11724
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_response",
+    "at": 1796457971.908,
+    "call": 3,
+    "latency_seconds": 2.982,
+    "actual_total_tokens": 5102
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796457981.9180522,
+    "round": 1,
+    "proposed": 2,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "stage",
+    "at": 1796457981.9259782,
+    "message": "Revision round 2: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_request",
+    "at": 1796457982.0581388,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 11675
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "model_response",
+    "at": 1796457986.557724,
+    "call": 4,
+    "latency_seconds": 4.493,
+    "actual_total_tokens": 5726
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458000.845301,
+    "round": 2,
+    "proposed": 2,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "da63d7372ce94374bd8efb68e6e08a80",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458000.853277,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "stage",
+    "at": 1796458026.199938,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458026.448906,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 11394
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458028.2144551,
+    "call": 1,
+    "latency_seconds": 1.757,
+    "actual_total_tokens": 3844
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "stage",
+    "at": 1796458028.223833,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458036.440887,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "stage",
+    "at": 1796458036.4483242,
+    "message": "Revision round 1: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458036.5485492,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 11463
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458038.9801779,
+    "call": 2,
+    "latency_seconds": 2.425,
+    "actual_total_tokens": 4224
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458047.7737548,
+    "round": 1,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "stage",
+    "at": 1796458047.780858,
+    "message": "Revision round 2: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458047.870733,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 10853
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458052.397438,
+    "call": 3,
+    "latency_seconds": 4.52,
+    "actual_total_tokens": 4502
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458059.8138509,
+    "round": 2,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "6f786f4663e742c990d3f9e4b2b32a37",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458059.823331,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "d6880da72d494617b96672740fe0daab",
+   "payload": {
+    "event": "stage",
+    "at": 1796458062.313376,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "d6880da72d494617b96672740fe0daab",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458062.481149,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 11234
+   }
+  },
+  {
+   "run_id": "d6880da72d494617b96672740fe0daab",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458064.207542,
+    "call": 1,
+    "latency_seconds": 1.721,
+    "actual_total_tokens": 4256
+   }
+  },
+  {
+   "run_id": "d6880da72d494617b96672740fe0daab",
+   "payload": {
+    "event": "stage",
+    "at": 1796458064.2163641,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "d6880da72d494617b96672740fe0daab",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458070.445442,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "d6880da72d494617b96672740fe0daab",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458070.4537861,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "stage",
+    "at": 1796458074.942981,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458075.043647,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 9863
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458076.722005,
+    "call": 1,
+    "latency_seconds": 1.673,
+    "actual_total_tokens": 3395
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "stage",
+    "at": 1796458076.729812,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458084.970046,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "stage",
+    "at": 1796458084.9791281,
+    "message": "Revision round 1: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458085.06907,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 10862
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458088.6579578,
+    "call": 2,
+    "latency_seconds": 3.585,
+    "actual_total_tokens": 4276
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458095.184973,
+    "round": 1,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "dfd38e2d8a234df0931ebfc622772c2e",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458095.1921558,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458272.7900171,
+    "proposal_id": "2d499d5b368ad273c3a260ca"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458272.802708,
+    "proposal_id": "2d499d5b368ad273c3a260ca",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458272.8124769,
+    "proposal_id": "2cf9b28c9690e02d75c2e890"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458272.8210618,
+    "proposal_id": "2cf9b28c9690e02d75c2e890",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458272.830764,
+    "proposal_id": "7b6047a443bde7624299fb45"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458272.83827,
+    "proposal_id": "7b6047a443bde7624299fb45",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458272.848923,
+    "proposal_id": "8e7d4ce638c5ca681c41534a"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458272.857813,
+    "proposal_id": "8e7d4ce638c5ca681c41534a",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458278.518005,
+    "proposal_id": "34202f46a661acffa248c8df",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458278.5265448,
+    "proposal_id": "f203ae2d07736ffdb75fff2c",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458278.534548,
+    "proposal_id": "f7975599beead75f8b58d0b5",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458278.542047,
+    "proposal_id": "f41cd9a72c40561db37d76b8",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458278.5496268,
+    "proposal_id": "2619157433a9cb877e68ad9a",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "stage",
+    "at": 1796458279.8506072,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458280.512565,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 13254
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458287.1726809,
+    "call": 1,
+    "latency_seconds": 6.648,
+    "actual_total_tokens": 6247
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "stage",
+    "at": 1796458287.205564,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458310.509546,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "stage",
+    "at": 1796458310.525328,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458310.606533,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 11130
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458314.090199,
+    "call": 2,
+    "latency_seconds": 3.478,
+    "actual_total_tokens": 4923
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458321.8122072,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11508
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458325.630448,
+    "call": 3,
+    "latency_seconds": 3.812,
+    "actual_total_tokens": 4425
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458330.091577,
+    "round": 1,
+    "proposed": 2,
+    "passed": 2
+   }
+  },
+  {
+   "run_id": "c6c8c17b709c40dc9ff581ecf9dfe6f6",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458330.101173,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "stage",
+    "at": 1796458337.0736709,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458337.267067,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 11587
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458338.974124,
+    "call": 1,
+    "latency_seconds": 1.699,
+    "actual_total_tokens": 4301
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "stage",
+    "at": 1796458338.989931,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458355.942107,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "stage",
+    "at": 1796458355.947823,
+    "message": "Revision round 1: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458356.05702,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 12274
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458362.152524,
+    "call": 2,
+    "latency_seconds": 6.091,
+    "actual_total_tokens": 6788
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458382.2405062,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "stage",
+    "at": 1796458382.2495239,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458382.32393,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11289
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458387.644762,
+    "call": 3,
+    "latency_seconds": 5.317,
+    "actual_total_tokens": 5901
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458400.3147662,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 11250
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458403.735735,
+    "call": 4,
+    "latency_seconds": 3.413,
+    "actual_total_tokens": 4956
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458411.557514,
+    "round": 2,
+    "proposed": 2,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "9300f13fe37243398eaa6f45d193a012",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458411.566596,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458435.1025221,
+    "proposal_id": "49f6fcfd6fbb6a7af8823dd5"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458435.111663,
+    "proposal_id": "49f6fcfd6fbb6a7af8823dd5",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458435.120513,
+    "proposal_id": "92a96f7d74b748967f4fdf95",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458435.132162,
+    "proposal_id": "44e535f1dfe078301e2c53e2"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458435.140047,
+    "proposal_id": "44e535f1dfe078301e2c53e2",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458435.147847,
+    "proposal_id": "df786de178dc206a3ad1c2c1",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "payload": {
+    "event": "stage",
+    "at": 1796458445.4775438,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458445.5308192,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 11638
+   }
+  },
+  {
+   "run_id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458447.373186,
+    "call": 1,
+    "latency_seconds": 1.839,
+    "actual_total_tokens": 4530
+   }
+  },
+  {
+   "run_id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "payload": {
+    "event": "stage",
+    "at": 1796458447.381247,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458452.258068,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "56fed1b66caa4ec394477219a6e5bd5c",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458452.266864,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "stage",
+    "at": 1796458456.1803641,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458456.230835,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 11650
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458459.427576,
+    "call": 1,
+    "latency_seconds": 3.193,
+    "actual_total_tokens": 5050
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "stage",
+    "at": 1796458459.435568,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458459.4519732,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "stage",
+    "at": 1796458459.458387,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458459.5685701,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 10554
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458463.889086,
+    "call": 2,
+    "latency_seconds": 4.316,
+    "actual_total_tokens": 5001
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458471.662936,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 10762
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458474.16079,
+    "call": 3,
+    "latency_seconds": 2.489,
+    "actual_total_tokens": 4286
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458481.680299,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "stage",
+    "at": 1796458481.688726,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458481.782308,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 11481
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458486.4707808,
+    "call": 4,
+    "latency_seconds": 4.683,
+    "actual_total_tokens": 5783
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458496.770033,
+    "attempt": 1,
+    "call": 5,
+    "estimated_reserved_tokens": 10533
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458499.915232,
+    "call": 5,
+    "latency_seconds": 3.139,
+    "actual_total_tokens": 4376
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458510.320446,
+    "round": 2,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "d122da84cf2a4014b59ed134fc23c18f",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458510.3304389,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458531.989377,
+    "proposal_id": "e2a188c40d6635596198f059",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458532.0029922,
+    "proposal_id": "83fc5a943066a30e58f66775"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458532.0127392,
+    "proposal_id": "83fc5a943066a30e58f66775",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458532.02048,
+    "proposal_id": "38cd1502417f6fd3cff05708",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "stage",
+    "at": 1796458537.641439,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458538.071879,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 12749
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458540.424096,
+    "call": 1,
+    "latency_seconds": 2.343,
+    "actual_total_tokens": 5051
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "stage",
+    "at": 1796458540.436182,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458546.179167,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "stage",
+    "at": 1796458546.186551,
+    "message": "Revision round 1: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458546.2988648,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 12134
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458549.437406,
+    "call": 2,
+    "latency_seconds": 3.132,
+    "actual_total_tokens": 5288
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458558.7196648,
+    "round": 1,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "stage",
+    "at": 1796458558.727793,
+    "message": "Revision round 2: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458558.841911,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 12173
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458562.351145,
+    "call": 3,
+    "latency_seconds": 3.503,
+    "actual_total_tokens": 5435
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458570.3290958,
+    "round": 2,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "744ef42fac4d4ec1a1279b1a188906fb",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458570.341579,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "stage",
+    "at": 1796458574.2300549,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458574.751494,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 13450
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458578.667861,
+    "call": 1,
+    "latency_seconds": 3.912,
+    "actual_total_tokens": 6634
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "stage",
+    "at": 1796458578.7217422,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458578.729516,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "stage",
+    "at": 1796458578.734546,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458578.848392,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 11617
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458581.486207,
+    "call": 2,
+    "latency_seconds": 2.633,
+    "actual_total_tokens": 4869
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458581.613697,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11296
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458589.580391,
+    "call": 3,
+    "latency_seconds": 7.961,
+    "actual_total_tokens": 5387
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458589.617493,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "stage",
+    "at": 1796458589.624328,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458589.721929,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 11596
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458594.5977411,
+    "call": 4,
+    "latency_seconds": 4.87,
+    "actual_total_tokens": 5061
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458594.7465348,
+    "attempt": 1,
+    "call": 5,
+    "estimated_reserved_tokens": 11029
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458597.952638,
+    "call": 5,
+    "latency_seconds": 3.201,
+    "actual_total_tokens": 4352
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458597.989113,
+    "round": 2,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "4da855cb287f4a10b0648112f3475cff",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458597.99685,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "stage",
+    "at": 1796458601.367135,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458601.427511,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 10419
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458604.3746781,
+    "call": 1,
+    "latency_seconds": 2.943,
+    "actual_total_tokens": 4021
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "stage",
+    "at": 1796458604.382967,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458612.3126888,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "stage",
+    "at": 1796458612.3202329,
+    "message": "Revision round 1: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458612.414551,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 10809
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458614.257041,
+    "call": 2,
+    "latency_seconds": 1.84,
+    "actual_total_tokens": 4298
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458621.220192,
+    "round": 1,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "stage",
+    "at": 1796458621.22809,
+    "message": "Revision round 2: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458621.301579,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 10848
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458623.925882,
+    "call": 3,
+    "latency_seconds": 2.619,
+    "actual_total_tokens": 4377
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458629.71952,
+    "round": 2,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "90edaa44972c4a9b81a4a40e1187eb72",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458629.729718,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458649.621515,
+    "proposal_id": "5220e41a71426913e876db8a"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458649.6303868,
+    "proposal_id": "5220e41a71426913e876db8a",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458649.638842,
+    "proposal_id": "d4c6784a5fcc637f65ca81db",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458649.646799,
+    "proposal_id": "a31ad85ed65e55977c540c1c",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458649.654324,
+    "proposal_id": "d6e90905d11119665298ef9a",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "stage",
+    "at": 1796458650.483459,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458650.637171,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 9860
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458652.344725,
+    "call": 1,
+    "latency_seconds": 1.701,
+    "actual_total_tokens": 2994
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "stage",
+    "at": 1796458652.3541539,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458657.267561,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "stage",
+    "at": 1796458657.278359,
+    "message": "Revision round 1: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458657.399286,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 11121
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458659.620437,
+    "call": 2,
+    "latency_seconds": 2.217,
+    "actual_total_tokens": 3734
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458664.1020002,
+    "round": 1,
+    "proposed": 1,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "stage",
+    "at": 1796458664.110135,
+    "message": "Revision round 2: fixing 1 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458664.202817,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11118
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458666.503932,
+    "call": 3,
+    "latency_seconds": 2.298,
+    "actual_total_tokens": 4029
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458670.373968,
+    "round": 2,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "4de1b29976524bdb87e9919efaa9421c",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458670.383801,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "stage",
+    "at": 1796458676.866432,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458677.09021,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 12868
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458682.5457559,
+    "call": 1,
+    "latency_seconds": 5.45,
+    "actual_total_tokens": 5615
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "stage",
+    "at": 1796458682.5650308,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458697.000781,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "stage",
+    "at": 1796458697.010203,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458697.128255,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 12254
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458700.895531,
+    "call": 2,
+    "latency_seconds": 3.763,
+    "actual_total_tokens": 5302
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458706.738282,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 12464
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458710.823444,
+    "call": 3,
+    "latency_seconds": 4.08,
+    "actual_total_tokens": 5326
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458716.7403672,
+    "round": 1,
+    "proposed": 2,
+    "passed": 2
+   }
+  },
+  {
+   "run_id": "e23cd94ca04f409cb1a48edd414e1bfc",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458716.7477279,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "f601c0dc708047be87e52595908d6abb",
+   "payload": {
+    "event": "stage",
+    "at": 1796458724.9965959,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "f601c0dc708047be87e52595908d6abb",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458725.268735,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 12964
+   }
+  },
+  {
+   "run_id": "f601c0dc708047be87e52595908d6abb",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458728.309642,
+    "call": 1,
+    "latency_seconds": 3.034,
+    "actual_total_tokens": 5221
+   }
+  },
+  {
+   "run_id": "f601c0dc708047be87e52595908d6abb",
+   "payload": {
+    "event": "stage",
+    "at": 1796458728.326281,
+    "message": "1 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "f601c0dc708047be87e52595908d6abb",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458736.520353,
+    "proposed": 1,
+    "passed": 1
+   }
+  },
+  {
+   "run_id": "f601c0dc708047be87e52595908d6abb",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458736.527332,
+    "proposal_count": 1
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458764.974445,
+    "proposal_id": "88b4da322ebf0d6e5ec2b218"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458764.9842079,
+    "proposal_id": "88b4da322ebf0d6e5ec2b218",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458764.9981499,
+    "proposal_id": "11414b67e0c0d29896b3af9f"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458765.006251,
+    "proposal_id": "11414b67e0c0d29896b3af9f",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458765.0201201,
+    "proposal_id": "e32d7216cb36387049bd2404"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458765.028503,
+    "proposal_id": "e32d7216cb36387049bd2404",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458765.043692,
+    "proposal_id": "65905cd16a11a2466948ca4f"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458765.051668,
+    "proposal_id": "65905cd16a11a2466948ca4f",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "stage",
+    "at": 1796458781.504203,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458781.673169,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 11718
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458784.9019048,
+    "call": 1,
+    "latency_seconds": 3.223,
+    "actual_total_tokens": 5341
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "stage",
+    "at": 1796458784.9098701,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796458796.968052,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "stage",
+    "at": 1796458796.9752681,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458797.0941088,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 11966
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458802.768363,
+    "call": 2,
+    "latency_seconds": 5.673,
+    "actual_total_tokens": 5773
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458811.863862,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11177
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458816.876839,
+    "call": 3,
+    "latency_seconds": 5.004,
+    "actual_total_tokens": 4950
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458816.890826,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "stage",
+    "at": 1796458816.895079,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458816.998084,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 12014
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458820.767822,
+    "call": 4,
+    "latency_seconds": 3.765,
+    "actual_total_tokens": 5743
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_request",
+    "at": 1796458832.80989,
+    "attempt": 1,
+    "call": 5,
+    "estimated_reserved_tokens": 11157
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "model_response",
+    "at": 1796458837.746242,
+    "call": 5,
+    "latency_seconds": 4.93,
+    "actual_total_tokens": 5154
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796458837.759949,
+    "round": 2,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "90752e9b41464f66a2adcab41816fa21",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796458837.764553,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458857.090954,
+    "proposal_id": "a6053a97a432367f11344432"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458857.100513,
+    "proposal_id": "a6053a97a432367f11344432",
+    "decision": "approved"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796458857.10912,
+    "proposal_id": "5d1a242dd5be2d7b3fb8c97a",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "2fd28a26f02541009663865d08520a1b",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796458867.8453162,
+    "proposal_ids": [
+     "a6053a97a432367f11344432",
+     "65905cd16a11a2466948ca4f",
+     "e32d7216cb36387049bd2404",
+     "11414b67e0c0d29896b3af9f",
+     "88b4da322ebf0d6e5ec2b218",
+     "5220e41a71426913e876db8a",
+     "83fc5a943066a30e58f66775",
+     "e2a188c40d6635596198f059",
+     "44e535f1dfe078301e2c53e2",
+     "92a96f7d74b748967f4fdf95",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "8e7d4ce638c5ca681c41534a",
+     "7b6047a443bde7624299fb45",
+     "2cf9b28c9690e02d75c2e890",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458920.615445,
+    "proposal_id": "92a96f7d74b748967f4fdf95"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458920.631128,
+    "proposal_id": "e2a188c40d6635596198f059"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458920.646452,
+    "proposal_id": "44e535f1dfe078301e2c53e2"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796458920.661993,
+    "proposal_id": "11414b67e0c0d29896b3af9f"
+   }
+  },
+  {
+   "run_id": "04d6ad2c88424131844842ddb0501cae",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796458930.4702861,
+    "proposal_ids": [
+     "11414b67e0c0d29896b3af9f",
+     "44e535f1dfe078301e2c53e2",
+     "e2a188c40d6635596198f059",
+     "92a96f7d74b748967f4fdf95",
+     "a6053a97a432367f11344432",
+     "65905cd16a11a2466948ca4f",
+     "e32d7216cb36387049bd2404",
+     "88b4da322ebf0d6e5ec2b218",
+     "5220e41a71426913e876db8a",
+     "83fc5a943066a30e58f66775",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "8e7d4ce638c5ca681c41534a",
+     "7b6047a443bde7624299fb45",
+     "2cf9b28c9690e02d75c2e890",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796459003.072664,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796459003.288269,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796461958.9724648,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796461959.226155,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796462018.351829,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796462018.6051211,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "stage",
+    "at": 1796462105.0022552,
+    "message": "Writing new slides from the report and the topic's slides"
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_request",
+    "at": 1796462105.926403,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 13217
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_response",
+    "at": 1796462110.5298839,
+    "call": 1,
+    "latency_seconds": 4.592,
+    "actual_total_tokens": 6442
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "stage",
+    "at": 1796462110.554167,
+    "message": "2 slide(s) proposed; running the quality checks and the fact-check"
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "initial_review",
+    "at": 1796462117.8020911,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "stage",
+    "at": 1796462117.812514,
+    "message": "Revision round 1: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_request",
+    "at": 1796462117.893762,
+    "attempt": 1,
+    "call": 2,
+    "estimated_reserved_tokens": 12043
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_response",
+    "at": 1796462120.770644,
+    "call": 2,
+    "latency_seconds": 2.871,
+    "actual_total_tokens": 5492
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_request",
+    "at": 1796462132.728599,
+    "attempt": 1,
+    "call": 3,
+    "estimated_reserved_tokens": 11582
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_response",
+    "at": 1796462134.66516,
+    "call": 3,
+    "latency_seconds": 1.924,
+    "actual_total_tokens": 4642
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796462134.6907158,
+    "round": 1,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "stage",
+    "at": 1796462134.697522,
+    "message": "Revision round 2: fixing 2 flagged slide(s)"
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_request",
+    "at": 1796462134.798187,
+    "attempt": 1,
+    "call": 4,
+    "estimated_reserved_tokens": 11464
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_response",
+    "at": 1796462137.65562,
+    "call": 4,
+    "latency_seconds": 2.853,
+    "actual_total_tokens": 5439
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_request",
+    "at": 1796462145.449428,
+    "attempt": 1,
+    "call": 5,
+    "estimated_reserved_tokens": 10871
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "model_response",
+    "at": 1796462148.3168151,
+    "call": 5,
+    "latency_seconds": 2.859,
+    "actual_total_tokens": 4503
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "revision_review",
+    "at": 1796462164.7024589,
+    "round": 2,
+    "proposed": 2,
+    "passed": 0
+   }
+  },
+  {
+   "run_id": "c73d023435be44ceb66d3b3d03854241",
+   "payload": {
+    "event": "checkpoint_saved",
+    "at": 1796462164.711859,
+    "proposal_count": 2
+   }
+  },
+  {
+   "run_id": "aa4c7d1fefbc41f8b2c40f936956dc5d",
+   "payload": {
+    "event": "stage",
+    "at": 1796462291.920904,
+    "message": "Assessing questions 1-1 of 1 against the original slides"
+   }
+  },
+  {
+   "run_id": "aa4c7d1fefbc41f8b2c40f936956dc5d",
+   "payload": {
+    "event": "model_request",
+    "at": 1796462291.924028,
+    "attempt": 1,
+    "call": 1,
+    "estimated_reserved_tokens": 4476
+   }
+  },
+  {
+   "run_id": "aa4c7d1fefbc41f8b2c40f936956dc5d",
+   "payload": {
+    "event": "model_response",
+    "at": 1796462293.4204621,
+    "call": 1,
+    "latency_seconds": 1.493,
+    "actual_total_tokens": 1351
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796462304.7229261,
+    "question": "How do image layers work in Docker?",
+    "gap_type": "covered"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796462307.481675,
+    "question": "How do image layers work in Docker?",
+    "gap_type": "scattered"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796463216.286752,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796463216.600938,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796463255.96448,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796463256.269269,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796463280.183077,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796463280.464436,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796540200.2931688,
+    "question": "Why does paravirtualization require modifying the guest OS?",
+    "gap_type": "covered"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796540204.3385541,
+    "question": "Why does paravirtualization require modifying the guest OS?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540560.87519,
+    "proposal_id": "44e535f1dfe078301e2c53e2"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540560.893708,
+    "proposal_id": "e32d7216cb36387049bd2404"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540560.909374,
+    "proposal_id": "7b6047a443bde7624299fb45"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540560.924287,
+    "proposal_id": "a6053a97a432367f11344432"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796540560.9324129,
+    "proposal_id": "331b5ce8a63ce819c4c663b0",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_decision",
+    "at": 1796540560.939308,
+    "proposal_id": "8106fa52db5f697b8abee70c",
+    "decision": "rejected"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540709.113628,
+    "proposal_id": "a6053a97a432367f11344432"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540709.1323662,
+    "proposal_id": "88b4da322ebf0d6e5ec2b218"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540709.148767,
+    "proposal_id": "83fc5a943066a30e58f66775"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540822.905417,
+    "proposal_id": "44e535f1dfe078301e2c53e2"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796540822.9233248,
+    "proposal_id": "2d499d5b368ad273c3a260ca"
+   }
+  },
+  {
+   "run_id": "e8379eb517d3436c85f6f771988f2b2d",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796540912.7963588,
+    "proposal_ids": [
+     "2d499d5b368ad273c3a260ca",
+     "44e535f1dfe078301e2c53e2",
+     "83fc5a943066a30e58f66775",
+     "88b4da322ebf0d6e5ec2b218",
+     "a6053a97a432367f11344432",
+     "7b6047a443bde7624299fb45",
+     "e32d7216cb36387049bd2404",
+     "11414b67e0c0d29896b3af9f",
+     "e2a188c40d6635596198f059",
+     "92a96f7d74b748967f4fdf95",
+     "65905cd16a11a2466948ca4f",
+     "5220e41a71426913e876db8a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "8e7d4ce638c5ca681c41534a",
+     "2cf9b28c9690e02d75c2e890"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796540961.715057,
+    "proposal_id": "2d499d5b368ad273c3a260ca"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796540968.635154,
+    "proposal_id": "44e535f1dfe078301e2c53e2"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796540976.551136,
+    "proposal_id": "83fc5a943066a30e58f66775"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796540981.236129,
+    "proposal_id": "88b4da322ebf0d6e5ec2b218"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796540990.775094,
+    "proposal_id": "a6053a97a432367f11344432"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796540995.501318,
+    "proposal_id": "7b6047a443bde7624299fb45"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541000.314823,
+    "proposal_id": "e32d7216cb36387049bd2404"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541007.496803,
+    "proposal_id": "11414b67e0c0d29896b3af9f"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541011.599232,
+    "proposal_id": "e2a188c40d6635596198f059"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541017.464482,
+    "proposal_id": "92a96f7d74b748967f4fdf95"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541022.928478,
+    "proposal_id": "65905cd16a11a2466948ca4f"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541030.598751,
+    "proposal_id": "5220e41a71426913e876db8a"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541038.173995,
+    "proposal_id": "49f6fcfd6fbb6a7af8823dd5"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541045.133703,
+    "proposal_id": "8e7d4ce638c5ca681c41534a"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_rechecked",
+    "at": 1796541051.550316,
+    "proposal_id": "2cf9b28c9690e02d75c2e890"
+   }
+  },
+  {
+   "run_id": "4ce9dab734144a78a4bcdf7e4b799619",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796541134.559084,
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "07d771309aa1445bb1700f7e5280c5a7",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796541145.356416,
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "8861a57c8f644cf5bbacb06865f40f02",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796541210.482054,
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "b31e7f1b34f34877bd0db6c3c503c284",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796541299.709197,
+    "proposal_ids": [
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "a6053a97a432367f11344432",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796541310.653109,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796541311.146525,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796550241.510901,
+    "proposal_id": "a6053a97a432367f11344432",
+    "fact_checked": true,
+    "blocked": false
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "proposal_edited",
+    "at": 1796550375.057358,
+    "proposal_id": "a6053a97a432367f11344432",
+    "fact_checked": true,
+    "blocked": false
+   }
+  },
+  {
+   "run_id": "8b8dde55df0e429983704a657fcfafbd",
+   "payload": {
+    "event": "export_saved",
+    "at": 1796550478.0161312,
+    "proposal_ids": [
+     "a6053a97a432367f11344432",
+     "2cf9b28c9690e02d75c2e890",
+     "8e7d4ce638c5ca681c41534a",
+     "49f6fcfd6fbb6a7af8823dd5",
+     "5220e41a71426913e876db8a",
+     "65905cd16a11a2466948ca4f",
+     "92a96f7d74b748967f4fdf95",
+     "e2a188c40d6635596198f059",
+     "11414b67e0c0d29896b3af9f",
+     "e32d7216cb36387049bd2404",
+     "7b6047a443bde7624299fb45",
+     "88b4da322ebf0d6e5ec2b218",
+     "83fc5a943066a30e58f66775",
+     "44e535f1dfe078301e2c53e2",
+     "2d499d5b368ad273c3a260ca"
+    ],
+    "source_sha256": "eca351e2d243e9db9dde04051d7895cc8d9e64b8233b4b1f7ffdc90df49ca516"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796550489.624299,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": "thin"
+   }
+  },
+  {
+   "run_id": "workspace",
+   "payload": {
+    "event": "teacher_label",
+    "at": 1796550490.140537,
+    "question": "What are the three main approaches to I/O virtualization?",
+    "gap_type": null
+   }
+  }
+ ],
+ "files": {
+  "teacher_labels.json": {
+   "How do image layers work in Docker?": {
+    "gap_type": "scattered",
+    "slide_numbers": "",
+    "annotator": "",
+    "notes": "",
+    "at": 1796462307
+   }
+  },
+  "question-assessment-10.json": {
+   "verdicts": [
+    {
+     "question": "How do image layers work in Docker?",
+     "verdict": "covered",
+     "reason": "Slide 146 explains that each Dockerfile instruction creates a read‑only layer, layers build upon parent layers, and only changed layers are rebuilt, detailing Docker image layer behavior.",
+     "slide_ids": [
+      146
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -7,6 +7,33 @@ evaluations and durable run history. Models are called through OpenRouter
 (or Groq): a writer model drafts slides and a fact-check model from another
 family checks them against the deck and 66 reference documents.
 
+## Setup on a new machine (after cloning)
+
+Needs Python 3.9+ and Node 20.19+ (or 22.12+). From `Confusion_Detectionv2`
+(macOS/Linux; on Windows use `.venv\Scripts\python`):
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cd 05_agentic_editor/frontend && npm install && npm run build && cd ../..   # the UI build is not in git
+.venv/bin/python 05_agentic_editor/workspace_snapshot.py load --deck cc-unit2  # the reviewed suggestions and approvals
+.venv/bin/python 05_agentic_editor/serve.py --port 8765
+```
+
+Open http://127.0.0.1:8765. Browsing, approving and downloading the deck
+need no API key. Live generation and fact-checking need a `.env` in
+`Confusion_Detectionv2` (copy `.env.example`) with `OPENROUTER_API_KEY` and
+`OPENROUTER_VERIFIER_MODEL_NAME`, or `GROQ_API_KEY`. The first start is slower:
+the reference documents' search index is built and an embedding model may be
+downloaded.
+
+The workspace database (`decks/<deck>/editor/workspace/`) is local and not
+in git; `decks/<deck>/editor/reviewed_workspace.json` is the shared copy of
+it. After reviewing, `workspace_snapshot.py save` updates that file to
+commit; `load --replace` overwrites local work with it (stop the server
+first). To check a setup: `cd 05_agentic_editor/frontend && npx playwright
+install chromium && npm run demo-check` must end "Demo flow passed".
+
 ## Start the React workspace
 
 From `Confusion_Detectionv2` (Windows PowerShell):

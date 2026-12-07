@@ -9,6 +9,7 @@ modified.
 ## Before the demo (5 minutes)
 
     cd Confusion_Detectionv2
+    # first time on this machine: the README's "Setup on a new machine" steps
     .venv/bin/python 05_agentic_editor/serve.py --port 8765
     # second terminal: checks every step below against the live data
     cd 05_agentic_editor/frontend

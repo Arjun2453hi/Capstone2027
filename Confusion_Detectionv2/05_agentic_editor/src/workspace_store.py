@@ -116,6 +116,51 @@ class WorkspaceStore:
             return [json.loads(r[0]) for r in db.execute("SELECT payload FROM events WHERE run_id=? ORDER BY seq", (key,))]
 
 
+    # A reviewed workspace as plain JSON, so it can be committed and loaded on
+    # another machine (the SQLite file itself is local and git-ignored).
+    SNAPSHOT_VERSION = 1
+    SNAPSHOT_FILES = ("teacher_labels.json", "question-assessment-*.json")
+
+    def snapshot(self):
+        with self.lock, self.connect() as db:
+            proposals = [{"id": r["id"], "source": r["source"], "decision": r["decision"], "updated": r["updated"],
+                          "payload": json.loads(r["payload"])}
+                         for r in db.execute("SELECT * FROM proposals ORDER BY id")]
+            runs = [{"id": r["id"], "updated": r["updated"], "payload": json.loads(r["payload"])}
+                    for r in db.execute("SELECT * FROM runs ORDER BY updated, id")]
+            events = [{"run_id": r["run_id"], "payload": json.loads(r["payload"])}
+                      for r in db.execute("SELECT * FROM events ORDER BY seq")]
+        files = {f.name: json.loads(f.read_text(encoding="utf-8"))
+                 for pattern in self.SNAPSHOT_FILES for f in sorted(self.directory.glob(pattern))}
+        return {"version": self.SNAPSHOT_VERSION, "proposals": proposals, "runs": runs, "events": events, "files": files}
+
+    def is_empty(self):
+        with self.lock, self.connect() as db:
+            return not any(db.execute(f"SELECT 1 FROM {t} LIMIT 1").fetchone() for t in ("proposals", "runs"))
+
+    def restore(self, snapshot, replace=False):
+        """Loads a snapshot. Refuses to overwrite a workspace with work in it
+        unless replace=True (which discards that work)."""
+        if snapshot.get("version") != self.SNAPSHOT_VERSION:
+            raise ValueError(f"Unsupported snapshot version: {snapshot.get('version')}")
+        if not replace and not self.is_empty():
+            raise ValueError("This workspace already has suggestions or runs; pass replace=True to overwrite it")
+        with self.lock, self.connect() as db:
+            for table in ("proposals", "runs", "events"):
+                db.execute(f"DELETE FROM {table}")
+            db.executemany("INSERT INTO proposals(id,payload,source,decision,updated) VALUES (?,?,?,?,?)",
+                           [(p["id"], json.dumps(p["payload"], ensure_ascii=False), p["source"], p["decision"], p["updated"])
+                            for p in snapshot["proposals"]])
+            db.executemany("INSERT INTO runs(id,payload,updated) VALUES (?,?,?)",
+                           [(r["id"], json.dumps(r["payload"]), r["updated"]) for r in snapshot["runs"]])
+            db.executemany("INSERT INTO events(run_id,payload) VALUES (?,?)",
+                           [(e["run_id"], json.dumps(e["payload"])) for e in snapshot["events"]])
+        for name, content in snapshot.get("files", {}).items():
+            if "/" in name or "\\" in name or name.startswith("."):
+                raise ValueError(f"Unsafe file name in snapshot: {name}")
+            (self.directory / name).write_text(json.dumps(content, ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"proposals": len(snapshot["proposals"]), "runs": len(snapshot["runs"]), "events": len(snapshot["events"])}
+
 class EvidenceCache:
     """TTL + LRU + byte budget. Cache PNG bytes, never open PDF/PPTX handles."""
     def __init__(self, max_bytes=12_000_000, max_entries=12, ttl_seconds=300, clock=time.monotonic):
